@@ -701,3 +701,16 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
   `002_problem-formulation.tex` in `../gw_research_paper`: five sentences replaced by three that state the training weight and point to §3, so the history is told in one place.
   The chapter already states the artifact and is unchanged.
   No result changes; training used w(ι) = sin²ι throughout.
+
+## Three small paper fixes in §4 and the appendix (2026-12-13 15:18 +05:00)
+
+- **Edited, in `../gw_research_paper`.**
+  `004_methods.tex`: removed a stray "an" before "independent circular-loss heads", and filled in the Tcn's missing receptive-field value.
+  `010_appendix1.tex`: eight hand-typed section numbers replaced by `\ref` to section labels.
+  One of them, §5.2 for the gradient-chain numbers, pointed to a subsection that does not exist; it now resolves to §V-A.
+- **Receptive field (verified).**
+  8191 samples for the default `tcn` trunk (stem kernel 7, stride 2; ten blocks of two kernel-3 convolutions, dilations 1 to 512).
+  A trace of input connectivity shows all 2048 output positions see the whole 4096-sample window.
+- **Not changed.**
+  The comment in `src/gwml/models/trunks/tcn.py` and `docs/models/tcn.md` still give about 4092 samples, which counts one convolution per block.
+  The chapter has no matching wording.

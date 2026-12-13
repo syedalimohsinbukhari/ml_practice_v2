@@ -673,3 +673,20 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
   `preregistration_lam_retune.md` (covers `poc_a` and `poc_b` only), `comments.md`, `formulae_reference.md`, `deep_comparison_task.md` (task specification).
 - **Not updated.**
   The `q_value` copy of `qvalue_carryover.md` (`PHIC_PSI_CARRYOVER.md`) does not carry the new addendum.
+
+## §6.4 SNR sentence corrected (2026-12-13 14:29 +05:00)
+
+- **Old claim.**
+  `tcn`/φ_c is the "sole monotonic-with-SNR improver", dismissed because its std_ratio "never stabilizes at any λ".
+- **Findings (verified against `snr_output/snr_stratification_20260916_113730.md` and `snr_stratification.py`).**
+  `monotonic` means the angular MAE does not rise from the low to the mid to the high SNR tercile.
+  Three of the eight φ_c/ψ combinations pass it: `tcn`/φ_c, `poc_b`/ψ and `cnn_attention`/ψ, so "sole" held only within φ_c.
+  `tcn` was run at λ = 0.01 only, so "at any λ" was false.
+  The high-SNR margins over chance are +0.0209, +0.0039 and +0.0109 rad, all far below the 0.10 rad floor.
+  `tcn`/φ_c terciles are 1.6321, 1.5739, 1.5499 rad; `poc_a`/φ_c, the same configuration, reads 1.5686, 1.5521, 1.6001 rad.
+- **Why the gate argument was dropped.**
+  It used a post hoc gate failure to discard one trend, while the paper says a post hoc pass certifies nothing and the null does not rest on the gate.
+  The replacement rests on effect size and on the failure to reproduce in the repeat run.
+- **Edited.**
+  Paper `006_results.tex` §6.4; chapter §6.4 (`.md` and `.tex`); `experiment_index.md`; dated addendum in `original_vs_redo_comparison.md`.
+  This closes the §6.4 item left open on 2026-12-07.

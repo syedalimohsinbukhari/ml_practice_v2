@@ -323,3 +323,10 @@ The original experiment's numbers were not recomputed.
 "The same 4-model certified set" (§ on the down-select) is a statement about run labels.
 In the redo, `poc_a` and `tcn` are the same configuration (**verified**: `config_tcn.yaml` differs from `config_baseline.yaml` only in `name` and `run_dir`), so the redo's four runs are three configurations.
 Whether the original's `poc_a` and `tcn` were the same configuration was not checked (**unknown**).
+
+## Addendum (2026-12-13 14:29 +05:00)
+
+The SNR-stratification row and the paragraph after it call `tcn`/`coa_phase` the "only monotonic improver" and dismiss it because its std_ratio never stabilized.
+For the redo, "only" holds within `coa_phase`: `poc_b` and `cnn_attention` are also monotonic on `polarization_angle` (**verified**, `snr_output/snr_stratification_20260916_113730.md`).
+The redo's paper and chapter no longer use the std_ratio dismissal; they rest on effect size and on the trend not reproducing in `poc_a`, the same configuration.
+The original's side of that comparison was not rechecked (**unknown**).

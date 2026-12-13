@@ -245,8 +245,9 @@ The honest summary is: inclination reads statistically distinguishable from the 
 | coa_phase | −0.0293 | −0.0328 | **+0.0209** | −0.0293 |
 | polarization_angle | −0.0004 | +0.0039 | +0.0078 | +0.0109 |
 
-`tcn`/coa_phase is the sole monotonic-with-SNR improver, and is dismissed for the same reason: it is the one model whose std_ratio never stabilizes at any λ tried (§7), so its ang_MAE trend is doubly uninterpretable as evidence of learning, not merely unconvincing on its own.
-No head/model combination clears this chapter's 0.10 rad materiality floor in the high-SNR tercile.
+No head/model combination clears this chapter's 0.10 rad materiality floor in the high-SNR tercile for φ_c or ψ.
+Three of the eight combinations improve monotonically with SNR (`tcn`/coa_phase, `poc_b`/polarization_angle, `cnn_attention`/polarization_angle), with a high-SNR margin over chance of at most 0.021 rad.
+The only such trend in φ_c, in `tcn`, does not reproduce in `poc_a`, the other run of the same configuration, whose high-SNR tercile is its worst.
 
 ### 6.5 Loss trajectory and failure signature
 

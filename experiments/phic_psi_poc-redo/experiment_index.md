@@ -1,7 +1,7 @@
 # φc/ψ Degeneracy PoC — Redo — Experiment Index
 
 **Branch**: `poc/phic-psi-degeneracy-redo`
-**Last updated**: 2026-12-07 10:45 +05:00
+**Last updated**: 2026-12-13 14:29 +05:00
 
 ---
 
@@ -81,9 +81,8 @@
 `config_tcn.yaml` differs from `config_baseline.yaml` only in `name`/`run_dir` (**verified**: `diff`), so the two Round-1 runs are repeat runs and the four analysed runs are three configurations on two trunks.
 Paper §4.2 and chapter §4.2 now say so, and "4 certified models" in the rows and dated entries below means four runs.
 The cause of their run-to-run difference (ψ circ_r 0.966 vs. 0.629) is **assumed** to be nondeterminism or data order and is not confirmed.
-Two further items are open and **unknown**:
-- §6.4's sentence on `tcn`/φ_c as the "sole monotonic-with-SNR improver" that "never stabilizes at any λ" has not been checked.
-  `tcn` was run at λ = 0.01 only, and `snr_stratification_20260916_113730.md` also flags ψ as monotonic for `poc_b` and `cnn_attention`.
+§6.4's sentence on `tcn`/φ_c was checked and rewritten on 2026-12-13 14:29 +05:00 (paper and chapter; see `NOTES.md`).
+One further item is open and **unknown**:
 - The `min_lr` difference (1e-7 in the `cnn_attention`/`cnn_baseline` configs, 1e-6 in the `tcn`-trunk configs) was kept out of the paper by decision on 2026-12-07.
   Settling it needs a rerun, and `history.csv` has no learning-rate column.
 

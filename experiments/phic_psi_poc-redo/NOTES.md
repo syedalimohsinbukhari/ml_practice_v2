@@ -690,3 +690,14 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
 - **Edited.**
   Paper `006_results.tex` §6.4; chapter §6.4 (`.md` and `.tex`); `experiment_index.md`; dated addendum in `original_vs_redo_comparison.md`.
   This closes the §6.4 item left open on 2026-12-07.
+
+## Paper §2 brought in line with §3 on the edge-on dip (2026-12-13 15:17 +05:00)
+
+- **Problem.**
+  Paper §2 still said the fitted weight's edge-on decline "cannot be distinguished from an artifact", while §3 says a later check found that it is one.
+- **Which is right (verified).**
+  §3: see the 2026-11-01 12:05 entry and `UNDERSTANDING.md` §3.9 (`curriculum_dip_output/curriculum_dip_20261101_115902.md`).
+- **Edited.**
+  `002_problem-formulation.tex` in `../gw_research_paper`: five sentences replaced by three that state the training weight and point to §3, so the history is told in one place.
+  The chapter already states the artifact and is unchanged.
+  No result changes; training used w(ι) = sin²ι throughout.

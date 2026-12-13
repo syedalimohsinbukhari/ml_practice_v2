@@ -67,3 +67,14 @@ Two clarifications since this summary was written:
   The three dropped trunks were never run through the ungated battery, and every configuration uses a single seed.
 - The paper is canonical in `../gw_research_paper` (commit `c67992b`); this directory no longer holds a copy.
   A prose summary for external review is in [`paper_summary.md`](paper_summary.md).
+
+## Addendum (2026-12-07 10:45 +05:00)
+
+The verdicts above are unchanged.
+Two corrections since this summary was written:
+
+- The "certified 4-model set" is four runs of three configurations.
+  `poc_a` and `tcn` are the same configuration (`config_tcn.yaml` differs from `config_baseline.yaml` only in `name` and `run_dir`; **verified**), so the 7-configuration Round-1 screen was seven runs of six distinct configurations.
+  Their run-to-run difference on ψ is recorded in `NOTES.md` (2026-12-07).
+- Item 2's statement that `poc_a`/`poc_b`'s `coa_phase`/`polarization_angle` predictions are genuinely mode-collapsed holds for `poc_b` on both heads but for `poc_a` only on `polarization_angle`.
+  `poc_a`'s `coa_phase` is graded XX, not COLLAPSE, in `analysis_output/analysis_report_20261019_125442.md` (**verified**).

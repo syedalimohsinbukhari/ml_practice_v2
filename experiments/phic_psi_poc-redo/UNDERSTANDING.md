@@ -17,7 +17,7 @@ Tag any such in-place change note with a `date: time` stamp (`YYYY-MM-DD HH:MM`,
 **Active**
 2. The degeneracy hypothesis under test, the circular (cosine) loss and unit-circle normalization, the von Mises–Fisher sky head, why inclination uses Huber loss, and homoscedastic uncertainty weighting (`transform_utils.py`, `trainer.py`, `losses.py`, `heads_spec.py`, `002_problem-formulation.tex`)
 3. Step 1.1 prerequisite-check math and the $\iota$-sweep plot, the curriculum weight, and why its edge-on dip is a unit artifact (§3.8–3.9) (`prereq_checks.py`, `curriculum.py`, `curriculum_dip_check.py`, `003_prereq_study.tex`)
-4. The dataset's inclination prior: $\iota$'s true $[0,2\pi)$ support, the face-on/edge-on over-representation direction, and the inclination control head's partial mode collapse (`004_methods.tex`, `003_prereq_study.tex`, `thesis/chapter_phic_psi_degeneracy.{md,tex}`, `inclination_stratification.py`, `ml-gw-search/mlgwsc-1/gen.py`)
+4. The dataset's inclination prior: $\iota$'s true $[0,2\pi)$ support, the face-on/edge-on over-representation direction, the inclination control head's partial mode collapse, and `poc_a` and `tcn` being one configuration (`004_methods.tex`, `003_prereq_study.tex`, `thesis/chapter_phic_psi_degeneracy.{md,tex}`, `inclination_stratification.py`, `ml-gw-search/mlgwsc-1/gen.py`)
 5. The positive controls, and why the sky-position head is a weak one (`005_diagnostics.tex`, `002_problem-formulation.tex`, `heads_spec.py`, `analyse_predictions.py`, `bootstrap_sky_separation.py`)
 
 **Deferred**
@@ -431,13 +431,28 @@ Inclination is used as a same-model noise-floor calibration for judging $\varphi
 It is neither a clean noise floor nor a genuinely recoverable signal.
 A predicted-vs-true scatter (`inclination_output/inclination_scatter_20260923_132228.{png,pdf}`) shows no diagonal trend toward either the true value or the exact $\iota\leftrightarrow2\pi-\iota$ mirror value (§4.1) in any of the four models.
 Instead, predictions cluster into a handful of preferred angles largely independent of the true value — partial mode collapse, quantified by this head's own circular resultant ($\text{circ}_r=0.32$–$0.60$ across models: `poc_a` 0.603, `poc_b` 0.534, `tcn` 0.432, `cnn_attention` 0.317), well short of the $\text{circ}_r>0.9$ full-collapse grade used for $\varphi_c$/$\psi$ elsewhere, but far above the $\approx0$ that either clean noise or genuine recovery would give.
-The ranking tracks each model's own $\varphi_c$/$\psi$ collapse severity exactly: `poc_a`/`poc_b` (COLLAPSE-graded on $\varphi_c$/$\psi$) show the highest inclination $\text{circ}_r$, `tcn`/`cnn_attention` (not collapsed there) the lowest — consistent with a shared training-dynamics cause across a model's periodic heads, not head-specific recoverable physics.
+The ranking tracks each run's own $\varphi_c$/$\psi$ collapse severity: `poc_a` ($\psi$ COLLAPSE-graded) and `poc_b` (COLLAPSE-graded on both heads) show the highest inclination $\text{circ}_r$, `tcn`/`cnn_attention` (not COLLAPSE-graded on either head) the lowest.
+`poc_a` and `tcn` are one configuration (§4.4), so this is a property of the run and its training dynamics, not of the architecture — consistent with a shared training-dynamics cause across a run's periodic heads, not head-specific recoverable physics.
 
 This does not threaten the paper's headline $\varphi_c$/$\psi$ null.
 That result rests on four methods measured directly on $\varphi_c$/$\psi$'s own predictions — collapse/histogram inspection, the gradient-chain trace, the label-permutation bootstrap, and the SNR/inclination-band stratification — none of which consume inclination's own recoverability.
 Inclination's role is always secondary/interpretive, and `008_discussion.tex`'s threats-to-validity list already reads §6.7 as descriptive rather than a formal calibration, independent of this finding.
 
 The investigative trail behind §4.1–4.3 (the backwards over-representation claim, the wrong-support table, the pycbc verification steps, the Monte Carlo hypothesis that didn't survive contact with the actual scatter, and the discovery that the paper's prior "verified against scatter plots" claim had no artifact behind it) is recorded in `NOTES.md`'s 2026-09-23 "Paper-review correction pass" entry, not here — this section states what's currently true and why, not how it was found.
+
+### 4.4 `poc_a` and `tcn` are one configuration
+
+Added 2026-12-07 10:45 +05:00.
+`config_tcn.yaml` and `config_baseline.yaml` differ only in `name` and `run_dir` (**verified**: `diff` of the two files).
+Both go through the same baseline-mode trainer path with the same seven heads, and `transforms.json` has the same hash in all four analysed runs (**verified**).
+So the Round-1 plain `tcn` run and `poc_a` are two training runs of one configuration, and the seven Round-1 runs are six distinct configurations.
+Their roles differ: `poc_a` is the registered control for `poc_b`, and `tcn` is the screen entry for its trunk (**verified**, `redo_procedure.md` line 57).
+The two runs differ visibly: ψ `circ_r` 0.966 vs. 0.629 (COLLAPSE vs. ~) and φ_c `circ_r` 0.532 vs. 0.836 (both XX), in opposite directions (**verified**, `analysis_output/analysis_report_20261019_125442.md`).
+The cause is **assumed** to be nondeterminism (`deterministic_ops: false`) or data order, since both used seed 42; it was not checked.
+Two consequences are worth remembering.
+First, collapse grades distinguish runs, not architectures, so reading "the `tcn` trunk collapses on ψ and the attention trunk does not" off the headline table would be wrong.
+Second, dropping `tcn` as a duplicate would shrink the bootstrap's Bonferroni family from 12 to 9 tests and move the threshold from 0.00417 to 0.00556, which would let `poc_b`'s ι (p = 0.0052) survive (**inferred**, from the p-values in `bootstrap_output/bootstrap_ang_mae_20260916_113955.md`).
+Both runs are therefore kept and counted as one configuration.
 
 ## 5. The positive controls, and why the sky-position head is a weak one
 

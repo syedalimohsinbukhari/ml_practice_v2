@@ -98,3 +98,10 @@ The null is for point-estimating regression on a dominant-mode, SNR 7–15 popul
 `experiments/q_recovery/` (item "Move" in §5) was copied to `q_value` in commit `0ace363` and has been removed from this branch, so it will not reach `master` through the phic PR.
 The three files were byte-identical on both branches at the time of the move.
 The copy of this document on `q_value` is the snapshot taken at `73793c4` and does not include this addendum.
+
+## Addendum 2026-12-07 10:45 +05:00
+
+Every "all four models" and "two distinct trunks" statement above counts four runs of three configurations.
+`poc_a` and `tcn` are the same configuration (`config_tcn.yaml` differs from `config_baseline.yaml` only in `name` and `run_dir`; **verified**).
+The per-head claim ledger's verdicts are unchanged.
+The copy of this document on `q_value` does not include this addendum.

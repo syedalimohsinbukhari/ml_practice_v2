@@ -623,3 +623,53 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
 - **Edited.**
   One sentence added to §7 of the paper and §7.1 of the chapter (`.md` and `.tex`).
   The note that the λ = 0.01 readings predate the pre-registration was deliberately not added.
+
+
+## `poc_a` and `tcn` identified as one configuration; paper and chapter reworded (2026-12-07 10:07 +05:00)
+
+- **Question.**
+  Whether `poc_a` and `tcn` differ in anything beyond the run, and whether the paper's model and configuration counts reflect that.
+- **Finding (verified).**
+  `diff` of `config_tcn.yaml` against `config_baseline.yaml` shows only `name` and `run_dir` differ.
+  Both go through the same baseline-mode trainer path with the same head list.
+  The two runs have identical 59-column `history.csv` structure, and `transforms.json` has the same hash in all four analysed runs.
+  No shared-code commit falls between the two runs.
+  Round 1 was therefore seven runs of six distinct configurations, and the four analysed runs are three configurations on two trunks.
+- **Roles (verified, `redo_procedure.md` line 57).**
+  `poc_a` is the registered control for `poc_b`; `tcn` is the screen entry for its trunk.
+  The four-run set was inherited from the original investigation and re-validated on positive-control R² alone.
+- **Run-to-run difference (verified from `analysis_output/analysis_report_20261019_125442.md`).**
+  ψ circ_r 0.966 vs. 0.629 (COLLAPSE vs. ~); φ_c circ_r 0.532 vs. 0.836 (both XX).
+  The cause is assumed to be nondeterminism (`deterministic_ops: false`) or data order, and is not confirmed.
+- **Dropping `tcn` was considered and not done.**
+  Inferred from the p-values in `bootstrap_output/bootstrap_ang_mae_20260916_113955.md`: the Bonferroni family would shrink from 12 to 9, the threshold would move from 0.00417 to 0.00556, and `poc_b`'s ι (p = 0.0052) would then survive.
+  Keeping both runs avoids a post hoc verdict change.
+- **Corrected in passing.**
+  Paper §6.1 and §6.7 and the chapter's equivalents said `poc_a` was COLLAPSE-graded on φ_c and ψ.
+  Table `tab:headline` grades `poc_a`'s φ_c as XX; only ψ is COLLAPSE.
+- **Not examined, still open.**
+  §6.4 says `tcn`/φ_c is the "sole monotonic-with-SNR improver" and that it "never stabilizes at any λ".
+  `tcn` was run at λ = 0.01 only, and `snr_stratification_20260916_113730.md` also flags ψ as monotonic for `poc_b` and `cnn_attention`.
+  The sentence is unchanged and needs its own check.
+- **Deliberately left out of the paper (decision 2026-12-07).**
+  The `cnn_attention` and `cnn_baseline` configs use `min_lr` 1e-7 where the `tcn`-trunk configs use 1e-6.
+  `history.csv` has no learning-rate column, so whether the floor was reached is unknown, and settling it needs a rerun.
+- **Edited.**
+  Paper: `001_introduction.tex`, `004_methods.tex` (§4.2 and §4.3, including the "why both runs are kept" sentences), `005_diagnostics.tex` and `006_results.tex` (captions, §6.1, §6.7), `008_discussion.tex` (threats to validity).
+  Chapter `.md` and `.tex` mirrored (§1, §4.2, Figure 5.4 and Table 6.1 captions, §6.1, §6.7, §8.3 bullet).
+  Records: `experiment_index.md`, `paper_summary.md`, `run_commands.md`.
+  The user's uncommitted edit on `004_methods.tex` line 35 and `main.tex` were not touched.
+- **Verified.**
+  Paper test compile (committed `main.tex` plus current section files, scratchpad): 15 pages, no errors or undefined references, one existing overfull hbox.
+  Chapter body compiled through a wrapper: 26 pages, no errors or undefined references.
+
+## Status propagated to the other md files (2026-12-07 10:45 +05:00)
+
+- **Updated in place (living docs).**
+  `paper_summary.md` (counts, λ scope, `poc_a`/`tcn` grading sentence, inclination sentence, uniform-battery sentence, new limitations bullet), `UNDERSTANDING.md` (§4.3 ranking sentence, topic list, new §4.4), `experiment_index.md` (header stamp, open-items paragraph reflowed to one sentence per line), `run_commands.md` (note before Stage 2b), `redo_procedure.md` (dated addendum after the status paragraph).
+- **Dated addenda only (snapshots).**
+  `closing_summary.md` (counts, and `poc_a`'s φ_c is XX, not COLLAPSE), `qvalue_carryover.md`, `original_vs_redo_comparison.md`, `review_inheritance_map.md`.
+- **Not touched (no affected statement).**
+  `preregistration_lam_retune.md` (covers `poc_a` and `poc_b` only), `comments.md`, `formulae_reference.md`, `deep_comparison_task.md` (task specification).
+- **Not updated.**
+  The `q_value` copy of `qvalue_carryover.md` (`PHIC_PSI_CARRYOVER.md`) does not carry the new addendum.

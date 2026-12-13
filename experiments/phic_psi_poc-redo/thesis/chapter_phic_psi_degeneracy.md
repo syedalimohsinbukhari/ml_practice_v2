@@ -27,7 +27,7 @@ This chapter asks:
 
 > **Can φ_c and ψ be recovered from strain alone by a deep neural network — individually, or through their better-conditioned sum/difference combinations — or is the degeneracy effectively exact for a realistic detection-scale population?**
 
-The answer is a **null result**: screened across five trunk architectures and established in full on four down-selected models drawn from two of them (`tcn` and `cnn_attention`), across two head parameterizations, three values of the magnitude-regularization coefficient (on the `tcn` models), and a comprehensive diagnostic battery, no model performed measurably better than random guessing on either angle, while the same networks simultaneously recovered chirp mass, merger time, and signal-to-noise ratio with high fidelity from the same shared features.
+The answer is a **null result**: screened across five trunk architectures and established in full on four down-selected runs (three configurations) on two of them (`tcn` and `cnn_attention`), across two head parameterizations, three values of the magnitude-regularization coefficient (on `poc_a` and `poc_b`), and a comprehensive diagnostic battery, no model performed measurably better than random guessing on either angle, while the same networks simultaneously recovered chirp mass, merger time, and signal-to-noise ratio with high fidelity from the same shared features.
 The pre-registered metric-health gate that would have certified a clean test never cleared on the two models it covers (§7).
 The null defended here instead rests on convergence across four independent lines of evidence — direct inspection of the prediction distributions, a code-level gradient-health trace ruling out an implementation bug, a formal label-permutation bootstrap, and population stratification by inclination and signal-to-noise ratio — applied uniformly to all four down-selected models, without excluding any on interpretability grounds.
 This study additionally surfaced two findings: a genuine, SNR-monotonic partial sky-localization skill in one architecture (`cnn_attention`), unrelated to the φ_c/ψ question, and the inclination control head, which had been assumed to be clean noise, turned out to be partially mode-collapsed: neither clean noise nor a small recoverable signal.
@@ -113,13 +113,22 @@ The injection convention behind the combination formula of §1 is traced directl
 ### 4.2 Trunk architectures
 
 Five one-dimensional trunk architectures (`tcn`, `cnn_baseline`, `cnn_attention`, `inception_time`, `resnet1d`) were screened, all mapping the (4096, 2) input to a pooled feature vector shared by every head.
-The Round-1 screen comprised seven configurations, the `tcn` trunk appearing in three of them (`baseline`, `poc`, and plain `tcn`).
+The Round-1 screen comprised seven runs of six distinct configurations, the `tcn` trunk appearing in three of the runs (`baseline`, `poc`, and plain `tcn`); the `baseline` and plain `tcn` runs share one configuration.
 All seven sat at the random-guessing level on φ_c and ψ in Round 1 (circular loss 0.99–1.02), so this round could not discriminate between them.
 Down-selection therefore used the positive controls instead: validation R² on chirp mass, merger time, and SNR (`NOTES.md`, "Round 1" and "Down-select re-validation").
 `cnn_baseline` (0.833 / 0.818 / 0.699) and `inception_time` (merger-time R² = 0.000) were measurably weaker, `resnet1d` (0.897 / 0.870 / 0.757) intermediate, while `tcn` (0.961 / 0.919 / 0.790) and `cnn_attention` (0.922 / 0.904 / 0.720) were carried forward.
 This selection used no numeric threshold.
-The four models analysed in the remainder of this chapter are therefore `poc_a`, `poc_b`, `tcn`, and `cnn_attention`, i.e., two distinct trunks; the three dropped trunks are not part of any later analysis.
+The four runs analysed in the remainder of this chapter are `poc_a`, `poc_b`, `tcn`, and `cnn_attention`.
+`poc_a` and `poc_b` are the registered control and primary pair on the `tcn` trunk; `tcn` and `cnn_attention` are the screen entries carried forward.
+`poc_a` and `tcn` are the same configuration (`mode: baseline` on the `tcn` trunk, identical heads, losses, and λ = 0.01), trained as two separate runs.
+The four runs therefore comprise three configurations on two trunks; the three dropped trunks are not part of any later analysis.
+In what follows, "model" means one trained run.
+The four-run set was inherited from the earlier investigation and re-validated on positive-control R² alone, not on the φ_c/ψ outcomes reported here.
+`poc_a` has a registered role as the matched control for `poc_b`, and `tcn` was carried forward from the screen as its trunk's entry.
+The two share one configuration and differ only in the run, so we count them as one configuration, not as two independent lines of evidence.
+Dropping either after the fact would be an analysis choice made with the results in view, and it would change the multiple-comparison family and with it one reported verdict (§6.3).
 `mode: baseline` and `mode: poc` on the primary `tcn` trunk give the named configurations `poc_a` and `poc_b`.
+The `tcn` run uses the same configuration as `poc_a`, and the two are kept under separate labels because they were trained and analysed separately.
 
 ### 4.3 Head parameterizations
 
@@ -169,7 +178,7 @@ Inclination is deliberately excluded from this positive-control list for a docum
 > **Figure 5.1.** True label distributions (Check 1) — `diagnostic_output/true_label_distributions.png`.
 > **Figure 5.2.** Combo/circular-loss trajectories for `poc_redo_b`, all 80 epochs — `diagnostic_output/combo_loss_trajectories.png`.
 > **Figure 5.3.** Uncertainty-weighting exp(−s) trajectories per head — `diagnostic_output/logvar_trajectories.png`.
-> **Figure 5.4.** Positive-control recovery (chirp mass, merger time, SNR) for the four Round-1 models — `analysis_output/scatter_{mchirp,merger_time,snr}_20261019_125442.png`.
+> **Figure 5.4.** Positive-control recovery (chirp mass, merger time, SNR) for the four Round-1 models — `analysis_output/scatter_{mchirp,merger_time,snr}_20261019_125442.png`. `poc_a` and `tcn` are two runs of one configuration.
 
 The machinery this study depends on is verifiably healthy.
 What it produces on the actual question of interest is presented next.
@@ -180,7 +189,7 @@ What it produces on the actual question of interest is presented next.
 
 At epoch 79 (last-10-epoch mean), `poc_redo_b`'s combination-space circular loss reads combo_A = 0.9999, combo_B = 0.9895 — both essentially at the ceiling value of 1 expected under random guessing.
 
-**Table 6.1 — Periodic-head recovery, four down-selected models, λ = 0.01, Round 1 (2026-09-15).** Source: `analysis_output/analysis_report_20261019_125442.md`.
+**Table 6.1 — Periodic-head recovery, four down-selected models, λ = 0.01, Round 1 (2026-09-15).** `poc_a` and `tcn` are two runs of one configuration. Source: `analysis_output/analysis_report_20261019_125442.md`.
 
 | Head | Model | circ_r | ang_MAE (rad) | Null | Health grade |
 |---|---|---|---|---|---|
@@ -193,8 +202,9 @@ At epoch 79 (last-10-epoch mean), `poc_redo_b`'s combination-space circular loss
 | polarization_angle | tcn | 0.629 | 0.788 | 0.785 | ~ |
 | polarization_angle | cnn_attention | 0.395 | 0.778 | 0.785 | ~ |
 
-`poc_a` and `poc_b` are, by the systematic COLLAPSE grade (circ_r > 0.9 **and** ang_MAE > 0.5 — a near-constant output that is also wrong), genuinely mode-collapsed: `poc_b`'s `polarization_angle` predictions place 99.9% of 5,000 validation samples in one 10°-wide histogram bin.
-`tcn` and `cnn_attention` fail differently — noisy and uninformative rather than collapsed — but ang_MAE sits at the null for both regardless of failure style.
+`poc_b` (both heads) and `poc_a` (ψ only) are, by the systematic COLLAPSE grade (circ_r > 0.9 **and** ang_MAE > 0.5 — a near-constant output that is also wrong), genuinely mode-collapsed: `poc_b`'s `polarization_angle` predictions place 99.9% of 5,000 validation samples in one 10°-wide histogram bin.
+`tcn` and `cnn_attention` are not COLLAPSE-graded on either head — noisy and uninformative rather than collapsed — but ang_MAE sits at the null for both regardless of failure style.
+`poc_a` and `tcn` are one configuration yet differ on ψ (COLLAPSE vs. ~), so that grade distinguishes runs, not architectures.
 A direct forward-pass snapshot on `poc_redo_b`'s real checkpoint makes the collapse concrete in three raw numbers rather than one aggregate statistic: three `combo_A_pred` angles from very different true angles (−1.45, −2.22, +1.76 rad) come back at 1.468, 1.496, 1.499 rad — nearly identical regardless of input (`diagnostic_output/diagnostic_checks_20260916_113913.log`).
 
 ### 6.2 Confound elimination
@@ -256,7 +266,8 @@ That premise does not survive this study's bootstrap evidence (§6.3): ι is not
 But neither is it a small, real, per-sample-recoverable signal, the reading originally given here — most clearly in `cnn_attention` (p = 0.0003, survives Bonferroni correction) and, at the uncorrected level only, in the other three models, with an effect size of roughly 0.02–0.04 rad, well below this chapter's 0.10 rad materiality floor either way.
 A predicted-vs-true inclination scatter (`inclination_output/inclination_scatter_20260923_132228.{png,pdf}`) shows no diagonal trend toward either the true value or the confirmed exact ι↔2π−ι waveform-mirror value (verified directly against the real IMRPhenomD generator via `pycbc.waveform.get_td_waveform`, not assumed) in any of the four models.
 Instead, predictions cluster into a handful of preferred angles largely independent of the true value — partial mode collapse, quantified by this head's own circular resultant (circ_r = 0.32–0.60 across the four models), well short of the circ_r > 0.9 full-collapse grade used elsewhere for φ_c/ψ, but far above the ≈0 that either clean noise or genuine recovery would give.
-Tellingly, the ranking tracks each model's own φ_c/ψ collapse severity: `poc_a`/`poc_b` (COLLAPSE-graded on φ_c/ψ) show the highest inclination circ_r, `tcn`/`cnn_attention` (not collapsed there) the lowest — consistent with a shared training-dynamics origin across a model's periodic heads, not head-specific recoverable physics.
+Tellingly, the ranking tracks each run's own φ_c/ψ collapse severity: `poc_a` (ψ COLLAPSE-graded) and `poc_b` (COLLAPSE-graded on both heads) show the highest inclination circ_r, `tcn`/`cnn_attention` (not COLLAPSE-graded on either head) the lowest.
+Because `poc_a` and `tcn` are one configuration, this is a property of the run and its training dynamics, not of the architecture — consistent with a shared training-dynamics origin across a run's periodic heads, not head-specific recoverable physics.
 The earlier claim that this scatter showed "a genuine, if noisy, diagonal trend" was not backed by a saved, checkable artifact when originally written; this correction is grounded in the actual plot, generated for the first time during this pass.
 
 This changes how the face-on/mixed/edge-on stratification below must be read.
@@ -385,6 +396,9 @@ Recorded in roughly descending order of concern.
 - **The down-selection from five trunk families to two (§4.2) used positive-control R² with no numeric threshold**, and the three dropped families were never run through the ungated battery (§8.2).
 - **The perturbation-trace probe (§6.6) is open, not closed**, and no salvage attempt was made.
 - **Waveform-provenance and inclination-prior gaps carried forward unresolved** (§4.1, §8.5): the dataset was not regenerated from a version-controlled generator, and the inclination prior remains uniform in ι rather than the astrophysically correct uniform in cos ι — over-representing face-on systems and under-representing edge-on systems, which mildly favors a null result rather than protecting against one (face-on is where the degeneracy is strongest), though the null itself does not depend on this skew since §6.7's inclination-band stratification checks the edge-on band directly and still finds no recovery clearing the materiality floor there; it should have been isotropic and was not.
+- **`poc_a` and `tcn` are two runs of one configuration, and they differ on ψ (circ_r 0.966 vs. 0.629; COLLAPSE vs. ~) and in circ_r on φ_c (0.532 vs. 0.836, both XX), in opposite directions.**
+  Run-to-run variation is therefore comparable to some between-configuration differences in Table 6.1, so single-run differences between configurations should be read with that spread in mind; the null itself does not rest on any such difference.
+  The cause of the run-to-run variation is not established.
 - **Design constraints**: single seed (42) per configuration, fixed 80-epoch budget, single dataset with a single noise realization per event.
 
 ### 8.4 Methodological lessons

@@ -317,3 +317,9 @@ These are listed for the user to decide, not decided here, per the task brief.
 The sky-position row in the numeric comparison (angular MAE 8.2° / 8.7° vs. 10.0° / 10.3° vs. 4.5° / 6.0° vs. 3.3° / 4.4°) comes from `analyse_predictions.py`'s sky block, which dotted (dec, ra) arrays as if they were unit vectors and so understated the error in both investigations.
 The corrected redo values are 77.5°-87.1° (see `NOTES.md`, "Sky-position control numbers corrected").
 The original experiment's numbers were not recomputed.
+
+## Addendum (2026-12-07 10:45 +05:00)
+
+"The same 4-model certified set" (§ on the down-select) is a statement about run labels.
+In the redo, `poc_a` and `tcn` are the same configuration (**verified**: `config_tcn.yaml` differs from `config_baseline.yaml` only in `name` and `run_dir`), so the redo's four runs are three configurations.
+Whether the original's `poc_a` and `tcn` were the same configuration was not checked (**unknown**).

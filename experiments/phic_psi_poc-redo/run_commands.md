@@ -38,7 +38,7 @@ Each config was trained individually. `run_full.py` chains train→plot→evalua
 |---|---|---|
 | `python experiments/phic_psi_poc-redo/train_poc.py experiments/phic_psi_poc-redo/config_baseline.yaml` | `trainer.py` (`SumDiffTrainer`, mode=baseline), `src/gwml/training/train.py`'s `_build_callbacks` (incl. `PeriodicCheckpoint`) | `history.csv`, `diagnostics.csv`, `best/final/epoch_*.weights.h5`, `transforms.json` |
 | `python experiments/phic_psi_poc-redo/train_poc.py experiments/phic_psi_poc-redo/config_poc.yaml` | same, mode=poc (corrected `2φc±2ψ` combo) | same |
-| `python experiments/phic_psi_poc-redo/train_poc.py experiments/phic_psi_poc-redo/config_tcn.yaml` | same, mode=baseline, tcn | same |
+| `python experiments/phic_psi_poc-redo/train_poc.py experiments/phic_psi_poc-redo/config_tcn.yaml` | same, mode=baseline, tcn — **identical to `config_baseline.yaml` apart from `name`/`run_dir`** | same |
 | `python experiments/phic_psi_poc-redo/train_poc.py experiments/phic_psi_poc-redo/config_cnn_baseline.yaml` | same, cnn_baseline trunk | same |
 | `python experiments/phic_psi_poc-redo/train_poc.py experiments/phic_psi_poc-redo/config_cnn_attention.yaml` | same, cnn_attention trunk | same |
 | `python experiments/phic_psi_poc-redo/train_poc.py experiments/phic_psi_poc-redo/config_inception_time.yaml` | same, inception_time trunk | same |
@@ -48,6 +48,8 @@ Each config was trained individually. `run_full.py` chains train→plot→evalua
 | *(not a literal command — see the caveat below before ever invoking `run_full.py`)* | `run_full.py` chains the three rows above for every discovered `config_*.yaml`. Its interface takes optional `--split`/`--configs` flags, shown above with bracket notation in earlier revisions of this table — **that bracket notation is not meant to be pasted as-is**: with the brackets stripped it becomes the bare, unscoped invocation the caveat below warns against. | — |
 
 Results: [`NOTES.md`](NOTES.md)'s "Round 1" section — down-select confirmed, central `combo_A`/`combo_B` result flagged UNINTERPRETABLE (see Stage 3). **These four models' checkpoints (`poc_a`, `poc_b`, `tcn`, `cnn_attention`) are also Stage 2b's entire input — nothing downstream of Stage 2 touches them again, so Stage 2b's results and Stage 3's gate both depend on these specific checkpoints staying exactly as they are.**
+
+Note (2026-12-07 10:45 +05:00): `poc_a` and `tcn` are the same configuration (`config_tcn.yaml` differs from `config_baseline.yaml` only in `name`/`run_dir`), so "four models" and "4 certified models" in this file mean four runs of three configurations.
 
 ## Stage 2b — redo-completeness checks against the certified 4-model set
 

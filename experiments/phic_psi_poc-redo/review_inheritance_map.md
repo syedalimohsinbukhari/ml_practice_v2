@@ -112,3 +112,10 @@ Section §6's three items need their restated numbers cited accurately (especial
 The first holds for what the pre-registration covers: `poc_redo_b` and `poc_redo_a`, at all three λ values taken as rounds (one of the twelve readings passes numerically and fails on scatter inspection).
 Applied after the fact to the two uncovered models at λ = 0.01, the same criterion is passed by `cnn_attention` on both heads and failed by `tcn` (`diagnostic_output/diagnostic_gate_all_models_20261130_104835.md`).
 That pass is not certification, but a review of the evidentiary architecture should be told about it.
+
+## Addendum 2026-12-07 10:45 +05:00
+
+The concern "seven architectures implies seven replications" (§1) has even less to inherit than stated: the redo's seven Round-1 runs are six distinct configurations, because `poc_a` and `tcn` are the same configuration (**verified**: `config_tcn.yaml` differs from `config_baseline.yaml` only in `name` and `run_dir`).
+That repeat pair also shows run-to-run spread (ψ circ_r 0.966 vs. 0.629; COLLAPSE vs. ~).
+Paper §4.2 and §8.3 and the chapter's equivalents now state both facts.
+A review of the evidentiary architecture should be told.

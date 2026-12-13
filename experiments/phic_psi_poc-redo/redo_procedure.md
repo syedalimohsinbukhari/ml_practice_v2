@@ -12,6 +12,10 @@ Every combo_A/combo_B result in the original investigation (Round 1, Runs 6–9b
 
 **Status (updated 2026-09-16, see `NOTES.md` for full narrative):** §0–§3 complete. §4's full 7-architecture sweep, down-select re-validation, and the λ-retune confirmatory check (λ=0.01/0.05/0.10, all three) are all complete — verdict "λ alone insufficient for TCN coa_phase/polarization_angle, post-formula-fix," per `preregistration_lam_retune.md`. §5's evaluation checklist is blocked on that result (see inline notes below) — the combo heads never reached an interpretable state, so R²/stratification/Run-C checks were never run.
 
+**Addendum (2026-12-07 10:45 +05:00):**
+`config_tcn.yaml` and `config_baseline.yaml` differ only in `name`/`run_dir` (**verified**), so the 7-architecture sweep was seven runs of six distinct configurations and the 4-model set is three configurations.
+See `NOTES.md`, 2026-12-07.
+
 - **[UNCHANGED — reuse]**: the original conclusion/artifact still holds, cite and reuse it, don't redo the work.
 - **[CORRECTED — redo needed]**: this step's original result depended on the wrong formula and must be rerun from scratch.
 - **[NEW]**: didn't exist in the original plan, added for this redo specifically.

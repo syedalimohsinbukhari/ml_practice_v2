@@ -185,3 +185,4 @@ structure.md
 *.synctex.gz
 experiments/paper/literature_review/*.pdf
 .mcp.json
+deeplearning_models

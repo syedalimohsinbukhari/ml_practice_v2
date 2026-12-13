@@ -105,3 +105,10 @@ A fresh chapter for the redo needs one targeted, real review round — not a ful
 Everything in §4 can be cited as already-satisfied without re-litigation.
 Everything in §5 needs an explicit decision — run the ablation/spot-check/regeneration/ridge-test, or state plainly in the new chapter that it remains open and why — rather than silently inheriting a "deferred" status neither side actually re-affirmed.
 Section §6's three items need their restated numbers cited accurately (especially the inclination-Bonferroni point), not just a pointer back to the original's precedent.
+
+## Addendum 2026-11-30 10:50 +05:00
+
+§1 and §3 say the gate "never passed once" and that there is "no certified subset in the redo of any size".
+The first holds for what the pre-registration covers: `poc_redo_b` and `poc_redo_a`, at all three λ values taken as rounds (one of the twelve readings passes numerically and fails on scatter inspection).
+Applied after the fact to the two uncovered models at λ = 0.01, the same criterion is passed by `cnn_attention` on both heads and failed by `tcn` (`diagnostic_output/diagnostic_gate_all_models_20261130_104835.md`).
+That pass is not certification, but a review of the evidentiary architecture should be told about it.

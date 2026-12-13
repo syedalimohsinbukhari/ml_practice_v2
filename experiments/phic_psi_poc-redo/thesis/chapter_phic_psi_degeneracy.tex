@@ -30,9 +30,9 @@
 % from the prior chapter's in one load-bearing way, disclosed in Sec 1
 % rather than left for the reader to discover in the Results: the prior
 % chapter certified its null on two models that passed a pre-registered
-% metric-health gate; in this redo, that gate never passed, at any
-% regularization strength tried, for either combination vector, in either
-% training mode. The null defended below rests on a broad, convergent
+% metric-health gate; in this redo, that gate never cleared on the two
+% models it covers (poc_b and its control poc_a), at any regularization
+% strength tried. The null defended below rests on a broad, convergent
 % battery of checks run across all four down-selected models instead.
 %
 % This chapter has NOT yet been through adversarial AI review (unlike the
@@ -85,7 +85,7 @@ This chapter asks:
 \end{quote}
 
 The answer is a \textbf{null result}: screened across five trunk architectures and established in full on four down-selected models drawn from two of them (\texttt{tcn} and \texttt{cnn\_attention}), across two head parameterizations, three values of the magnitude-regularization coefficient (on the \texttt{tcn} models), and a comprehensive diagnostic battery, no model performed measurably better than random guessing on either angle, while the same networks simultaneously recovered chirp mass, merger time, and signal-to-noise ratio with high fidelity from the same shared features.
-No model here ever cleared the pre-registered metric-health gate that would have certified it as a clean test.
+The pre-registered metric-health gate that would have certified a clean test never cleared on the two models it covers (\S\ref{sec:phicpsi:prereg}).
 The null defended here instead rests on convergence across four independent lines of evidence --- direct inspection of the prediction distributions, a code-level gradient-health trace ruling out an implementation bug, a formal label-permutation bootstrap, and population stratification by inclination and signal-to-noise ratio --- applied uniformly to all four down-selected models, without excluding any on interpretability grounds.
 This study additionally surfaced two findings: a genuine, SNR-monotonic partial sky-localization skill in one architecture (\texttt{cnn\_attention}), unrelated to the $\varphi_c/\psi$ question, and the inclination control head, which had been assumed to be clean noise, turned out to be partially mode-collapsed: neither clean noise nor a small recoverable signal.
 
@@ -318,7 +318,7 @@ A direct forward-pass snapshot on \texttt{poc\_redo\_b}'s real checkpoint makes 
 \label{sec:phicpsi:confounds}
 
 This section works through five confounds directly against the trained checkpoints: is the penalty active, does $\|v\|$-space invalidate the metrics, is the gradient path dead, is a sub-null MAE real signal, and does learning hide in loud events.
-This study's own pre-registered interpretability gate (\S\ref{sec:phicpsi:prereg}) never clears at any $\lambda$ tried, so this section reports the \emph{ungated} answers to these questions, run directly against the actual trained checkpoints rather than inferred from a passing gate.
+This study's own pre-registered interpretability gate (\S\ref{sec:phicpsi:prereg}), which covers \texttt{poc\_b} and \texttt{poc\_a}, never clears at any $\lambda$ tried, so this section reports the \emph{ungated} answers to these questions, run directly against the actual trained checkpoints rather than inferred from a passing gate.
 Loss wiring is confirmed correct in both training modes by direct code trace against \texttt{trainer.py}'s actual loss-dispatch logic, not merely by inspecting the (misleadingly generic) \texttt{head\_loss} dictionary listing.
 The gradient path is confirmed live end-to-end (\S\ref{sec:phicpsi:verification}).
 The collapse is confirmed genuine, not a metric artifact, by direct histogram inspection (\S\ref{sec:phicpsi:headline}).
@@ -457,6 +457,8 @@ The criterion was written down --- Step~0 $\text{std\_ratio}$ gate, Step~1 Bonfe
 
 Because the combination construction depends on \textbf{both} source vectors ($\varphi_c$ and $\psi$) jointly, the gate requires \textbf{all four readings} --- \texttt{poc\_redo\_b}'s coa\_phase and polarization\_angle, and \texttt{poc\_redo\_a}'s coa\_phase and polarization\_angle as the required control --- to pass.
 A single failing reading keeps the whole round uninterpretable.
+The pre-registration covers these two models only; \texttt{tcn} and \texttt{cnn\_attention} are outside it.
+It targets the combination angles, which only \texttt{poc\_b} constructs, and includes \texttt{poc\_a} as the matched control on the same trunk and $\lambda$.
 
 \subsection{Outcome across three $\lambda$ values}
 \label{sec:phicpsi:prereg:outcome}
@@ -494,7 +496,7 @@ A collapse near the $111^\circ$ seen for this head at $\lambda=0.01$ would read 
 $\text{std\_ratio}$ therefore certifies neither angular diversity nor, for a collapsed head, norm health: nothing about clearing the numeric threshold guarantees the scatter plot will look healthy.
 
 With every reading at $\lambda=0.10$ either failing outright or failing on inspection, the round closes: \textbf{$\lambda$ alone is insufficient to stabilize this pipeline's $\|v\|$-space for these heads.}
-Steps~1--3 of the pre-registration never ran, because Step~0 never cleared, at any of the three $\lambda$ values tried, for any of the twelve readings.
+Steps~1--3 of the pre-registration never ran, because no round cleared Step~0: eleven of the twelve readings fail the numeric thresholds, and a round needs all four of its readings to pass.
 
 \subsection{Verdict}
 \label{sec:phicpsi:prereg:verdict}
@@ -502,6 +504,18 @@ Steps~1--3 of the pre-registration never ran, because Step~0 never cleared, at a
 Per the pre-registered decision table, applied mechanically: this is filed as \textbf{UNINTERPRETABLE}, not as a null result and not as counter-evidence, on its own narrow terms --- a negative result about the retune mechanism specifically.
 It is not, on its own, the basis for this chapter's headline conclusion; \S\ref{sec:phicpsi:results}'s broader, ungated battery is.
 Section~\ref{sec:phicpsi:reconcile} reconciles why these two lines of evidence --- one gated and inconclusive, one ungated and convergent --- do not collapse into a single clean statement, rather than treating the gate's failure as either dispositive or irrelevant.
+
+\subsection{The same criterion outside the pre-registration}
+\label{sec:phicpsi:prereg:posthoc}
+
+After the fact, we applied the same numeric criterion to all four down-selected models at $\lambda=0.01$ (\texttt{diagnostic\_output/diagnostic\_gate\_all\_models\_20261130\_104835.md}).
+The script's two controls pass: \texttt{mchirp} clears the criterion in every run, and the \texttt{poc\_a}/\texttt{poc\_b} readings reproduce those of the pre-registered script.
+\texttt{tcn} fails on both heads (fraction of unhealthy epochs $0.700$ for coa\_phase and $0.175$ for polarization\_angle), as \texttt{poc\_a} and \texttt{poc\_b} do.
+\texttt{cnn\_attention} passes on both: none of its 80 epochs leaves the healthy band, and both late-window trends are within the limit ($-0.00068$ and $-0.00064$ per epoch; final $\text{std\_ratio}$ $0.683$ and $0.758$).
+It is not graded as collapsed (Table~\ref{tab:phicpsi:redo:headline}), and its scatter plots at epochs 40 and 80 (\texttt{runs/phic\_psi\_redo\_cnn\_attention/20260915\_054256/scatter/epoch\_\{0040,0080\}.png}) show broadly spread predictions, not the two flat bands of the $\lambda=0.10$ case.
+Its angular errors nevertheless show no significant improvement over the shuffled null (Table~\ref{tab:phicpsi:redo:bootstrap}).
+This chapter reports the pass but does not treat it as certification.
+The criterion was never registered for this model, Steps~1--3 are defined on the combination angles, which this model does not construct, and the $\lambda=0.10$ case shows that a numeric pass alone is not proof of health.
 
 
 \section{Discussion}
@@ -511,7 +525,9 @@ Section~\ref{sec:phicpsi:reconcile} reconciles why these two lines of evidence -
 \label{sec:phicpsi:reconcile}
 
 This chapter's own two lines of evidence do not collapse into one, and the tension between them is argued here rather than asserted away.
-A pre-registered metric-health gate (\S\ref{sec:phicpsi:prereg}) was meant to license a clean, certified test of the degeneracy: \textbf{no model, at any $\lambda$, ever passed it} (\S\ref{sec:phicpsi:prereg:outcome}) --- there is no certified subset of any size to build that argument on.
+A pre-registered metric-health gate (\S\ref{sec:phicpsi:prereg}) was meant to license a clean, certified test of the degeneracy on \texttt{poc\_b}, with \texttt{poc\_a} as its control.
+\textbf{It never cleared at any $\lambda$ tried} (\S\ref{sec:phicpsi:prereg:outcome}), so there is no pre-registered, certified result to build that argument on.
+\texttt{cnn\_attention} does pass the same numeric criterion when it is applied after the fact (\S\ref{sec:phicpsi:prereg:posthoc}), but it was outside the pre-registration, so that pass certifies nothing.
 
 The null defended in \S\ref{sec:phicpsi:results} instead rests on a different, and in one respect broader, evidentiary base: four independent methods --- direct collapse/histogram inspection, a code-level gradient-health trace, a formal bootstrap, and population stratification --- run uniformly across all four down-selected models, without excluding any model on interpretability grounds.
 This substitution is defended, not merely adopted, on two grounds.
@@ -543,7 +559,8 @@ The memorization-gap check was run uniformly across all four down-selected model
 Recorded in roughly descending order of concern.
 
 \begin{itemize}
-\item \textbf{No model here cleared the pre-registered metric-health gate, at any $\lambda$.}
+\item \textbf{The pre-registered metric-health gate never cleared on the two models it covers, at any $\lambda$.}
+The one pass found elsewhere (\texttt{cnn\_attention}) is post hoc (\S\ref{sec:phicpsi:prereg:posthoc}).
 \S\ref{sec:phicpsi:reconcile} argues why the broader battery is nonetheless trustworthy; a skeptical reader may reasonably weigh this differently.
 \item \textbf{\texttt{poc\_b}'s individual coa\_phase/polarization\_angle bootstrap numbers rest on ground-truth-assisted branch reconstruction, not previously disclosed.}
 \texttt{bootstrap\_ang\_mae.py}'s \texttt{transforms.inverse} call, for poc-mode models, routes through the branch-disambiguation machinery of \texttt{formulae\_reference.md} \S A.8, which by construction needs the true angle to select the correct branch among the naive eight reconstruction candidates.
@@ -595,7 +612,7 @@ The cross-detector amplitude-ratio/antenna-pattern hypothesis was never directly
 We set out to determine whether the coalescence phase and polarization angle of compact-binary signals are recoverable from strain by direct neural regression, individually or in their physically motivated sum/difference combinations.
 The answer is \textbf{no}.
 Every configuration tested converged to the optimal constant or noise-like predictor at the analytic random-guessing error on both angles, while the same shared representation recovered chirp mass, merger time, signal-to-noise ratio, and --- for one architecture --- a genuine partial sky-localization skill, from the same features.
-No model here passed the pre-registered metric-health gate; the null instead rests on convergence across direct collapse inspection, a code-level gradient-health trace, a formal permutation bootstrap, and population stratification, applied uniformly across every down-selected model rather than to a certified subset --- a defensible basis for the conclusion, argued explicitly in \S\ref{sec:phicpsi:reconcile}, but one that has not yet been through independent adversarial scrutiny.
+The pre-registered metric-health gate never cleared on the two models it covers; the null instead rests on convergence across direct collapse inspection, a code-level gradient-health trace, a formal permutation bootstrap, and population stratification, applied uniformly across every down-selected model rather than to a certified subset --- a defensible basis for the conclusion, argued explicitly in \S\ref{sec:phicpsi:reconcile}, but one that has not yet been through independent adversarial scrutiny.
 Two findings exist only because this study looked further than strictly necessary to answer its own central question: \texttt{cnn\_attention}'s real, SNR-verified sky-localization skill, and inclination's departure from the ``clean noise floor'' role this study's own methodology initially assumed for it: its head is partially mode-collapsed, neither clean noise nor a recoverable signal.
 Neither changes the central verdict; both sharpen, honestly, what it does and does not claim.
 The degeneracy remains, on the evidence presented here, effectively exact for this population as a point-estimation problem.
@@ -626,6 +643,7 @@ All paths relative to \texttt{experiments/phic\_psi\_poc-redo/}.
         Table~\ref{tab:phicpsi:redo:inclination}; partial-collapse finding (\S\ref{sec:phicpsi:inclination}) & \texttt{inclination\_output/inclination\_stratification\_20260923\_132228.md}, scatter \texttt{inclination\_output/inclination\_scatter\_20260923\_132228.\{png,pdf\}} \\
         Table~\ref{tab:phicpsi:redo:sky} & \texttt{bootstrap\_output/bootstrap\_sky\_separation\_20260918\_151359.md}, \texttt{snr\_output/snr\_stratification\_sky\_position\_20260918\_153412.md} \\
         Table~\ref{tab:phicpsi:redo:gate}, false-positive story & \texttt{diagnostic\_output/diagnostic\_logvar\_gate\_20260916\_085902.md}; scatter PNGs \\
+        Post hoc gate readings (\S\ref{sec:phicpsi:prereg:posthoc}) & \texttt{diagnostic\_gate\_all\_models.py}, \texttt{diagnostic\_output/diagnostic\_gate\_all\_models\_20261130\_104835.\{log,md,png,pdf\}}; \texttt{cnn\_attention} scatter PNGs \\
         Fig.~\ref{fig:phicpsi:redo:memorization} & \texttt{diagnostic\_output/redo\_models\_train\_val\_loss.\{png,pdf\}} \\
         Undisclosed \texttt{poc\_b} reconstruction property (\S8.3) & \texttt{bootstrap\_ang\_mae.py}, \texttt{formulae\_reference.md} \S A.8 \\
         \bottomrule

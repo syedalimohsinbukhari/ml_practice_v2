@@ -3,7 +3,7 @@
 > **Draft status.** Chapter number, cross-references to other chapters, and citation keys (`[@…]`) are placeholders to be resolved against the thesis bibliography.
 > All quantitative values are taken verbatim from this study's experiment record on branch `poc/phic-psi-degeneracy-redo` (primary sources: `NOTES.md`, `closing_summary.md`, and the auto-generated reports under `experiments/phic_psi_poc-redo/`); a claim-to-artifact map is given in the chapter appendix.
 
-> **A note on evidentiary architecture.** A pre-registered metric-health gate was meant to license a clean, certified test of the degeneracy: it never passed — at any regularization strength tried, for either combination vector, in either training mode.
+> **A note on evidentiary architecture.** A pre-registered metric-health gate was meant to license a clean, certified test of the degeneracy: on the two models it covers (`poc_b` and its control `poc_a`), it never cleared at any regularization strength tried.
 > The null defended below therefore rests on a different kind of evidence: a broad, convergent battery of checks run across all four down-selected models, not a narrow gated subset.
 > This is disclosed up front because it is the single most important qualifier on this chapter's argument, not a detail to be buried in the Discussion.
 
@@ -28,7 +28,7 @@ This chapter asks:
 > **Can φ_c and ψ be recovered from strain alone by a deep neural network — individually, or through their better-conditioned sum/difference combinations — or is the degeneracy effectively exact for a realistic detection-scale population?**
 
 The answer is a **null result**: screened across five trunk architectures and established in full on four down-selected models drawn from two of them (`tcn` and `cnn_attention`), across two head parameterizations, three values of the magnitude-regularization coefficient (on the `tcn` models), and a comprehensive diagnostic battery, no model performed measurably better than random guessing on either angle, while the same networks simultaneously recovered chirp mass, merger time, and signal-to-noise ratio with high fidelity from the same shared features.
-No model here ever cleared the pre-registered metric-health gate that would have certified it as a clean test.
+The pre-registered metric-health gate that would have certified a clean test never cleared on the two models it covers (§7).
 The null defended here instead rests on convergence across four independent lines of evidence — direct inspection of the prediction distributions, a code-level gradient-health trace ruling out an implementation bug, a formal label-permutation bootstrap, and population stratification by inclination and signal-to-noise ratio — applied uniformly to all four down-selected models, without excluding any on interpretability grounds.
 This study additionally surfaced two findings: a genuine, SNR-monotonic partial sky-localization skill in one architecture (`cnn_attention`), unrelated to the φ_c/ψ question, and the inclination control head, which had been assumed to be clean noise, turned out to be partially mode-collapsed: neither clean noise nor a small recoverable signal.
 
@@ -200,7 +200,7 @@ A direct forward-pass snapshot on `poc_redo_b`'s real checkpoint makes the colla
 ### 6.2 Confound elimination
 
 This section works through five confounds directly against the trained checkpoints: is the penalty active, does |v|-space invalidate the metrics, is the gradient path dead, is a sub-null MAE real signal, and does learning hide in loud events.
-This study's own pre-registered interpretability gate (§7) never clears at any λ tried, so this section reports the *ungated* answers to these questions, run directly against the actual trained checkpoints rather than inferred from a passing gate.
+This study's own pre-registered interpretability gate (§7), which covers `poc_b` and `poc_a`, never clears at any λ tried, so this section reports the *ungated* answers to these questions, run directly against the actual trained checkpoints rather than inferred from a passing gate.
 
 Loss wiring is confirmed correct in both training modes by direct code trace against `trainer.py`'s actual loss-dispatch logic, not merely by inspecting the (misleadingly generic) `head_loss` dictionary listing.
 The gradient path is confirmed live end-to-end (§5.2).
@@ -299,6 +299,8 @@ The criterion was written down — Step 0 std_ratio gate, Step 1 Bonferroni-corr
 
 Because the combination construction depends on **both** source vectors (φ_c and ψ) jointly, the gate requires **all four readings** — `poc_redo_b`'s coa_phase and polarization_angle, and `poc_redo_a`'s coa_phase and polarization_angle as the required control — to pass.
 A single failing reading keeps the whole round uninterpretable.
+The pre-registration covers these two models only; `tcn` and `cnn_attention` are outside it.
+It targets the combination angles, which only `poc_b` constructs, and includes `poc_a` as the matched control on the same trunk and λ.
 
 ### 7.2 Outcome across three λ values
 
@@ -326,7 +328,8 @@ std_ratio pools both vector components, so a head collapsed at one encoded angle
 A collapse near the 111° seen for this head at λ = 0.01 would read about 0.92, consistent with the observed 0.930.
 std_ratio therefore certifies neither angular diversity nor, for a collapsed head, norm health: nothing about clearing the numeric threshold guarantees the scatter plot will look healthy.
 
-With every reading at λ = 0.10 either failing outright or failing on inspection, the round closes: **λ alone is insufficient to stabilize this pipeline's |v|-space for these heads.** Steps 1–3 of the pre-registration never ran, because Step 0 never cleared, at any of the three λ values tried, for any of the twelve readings.
+With every reading at λ = 0.10 either failing outright or failing on inspection, the round closes: **λ alone is insufficient to stabilize this pipeline's |v|-space for these heads.**
+Steps 1–3 of the pre-registration never ran, because no round cleared Step 0: eleven of the twelve readings fail the numeric thresholds, and a round needs all four of its readings to pass.
 
 ### 7.3 Verdict
 
@@ -334,12 +337,25 @@ Per the pre-registered decision table, applied mechanically: this is filed as **
 It is not, on its own, the basis for this chapter's headline conclusion; §6's broader, ungated battery is.
 Section 8.1 reconciles why these two lines of evidence — one gated and inconclusive, one ungated and convergent — do not collapse into a single clean statement, rather than treating the gate's failure as either dispositive or irrelevant.
 
+### 7.4 The same criterion outside the pre-registration
+
+After the fact, we applied the same numeric criterion to all four down-selected models at λ = 0.01 (`diagnostic_output/diagnostic_gate_all_models_20261130_104835.md`).
+The script's two controls pass: `mchirp` clears the criterion in every run, and the `poc_a`/`poc_b` readings reproduce those of the pre-registered script.
+`tcn` fails on both heads (fraction of unhealthy epochs 0.700 for coa_phase and 0.175 for polarization_angle), as `poc_a` and `poc_b` do.
+`cnn_attention` passes on both: none of its 80 epochs leaves the healthy band, and both late-window trends are within the limit (−0.00068 and −0.00064 per epoch; final std_ratio 0.683 and 0.758).
+It is not graded as collapsed (Table 6.1), and its scatter plots at epochs 40 and 80 (`runs/phic_psi_redo_cnn_attention/20260915_054256/scatter/epoch_{0040,0080}.png`) show broadly spread predictions, not the two flat bands of the λ = 0.10 case.
+Its angular errors nevertheless show no significant improvement over the shuffled null (Table 6.3).
+This chapter reports the pass but does not treat it as certification.
+The criterion was never registered for this model, Steps 1–3 are defined on the combination angles, which this model does not construct, and the λ = 0.10 case shows that a numeric pass alone is not proof of health.
+
 ## 8. Discussion
 
 ### 8.1 Reconciling two lines of evidence that do not collapse into one
 
 This chapter's own two lines of evidence do not collapse into one, and the tension between them is argued here rather than asserted away.
-A pre-registered metric-health gate (§7) was meant to license a clean, certified test of the degeneracy: **no model, at any λ, ever passed it** (§7.2) — there is no certified subset of any size to build that argument on.
+A pre-registered metric-health gate (§7) was meant to license a clean, certified test of the degeneracy on `poc_b`, with `poc_a` as its control.
+**It never cleared at any λ tried** (§7.2), so there is no pre-registered, certified result to build that argument on.
+`cnn_attention` does pass the same numeric criterion when it is applied after the fact (§7.4), but it was outside the pre-registration, so that pass certifies nothing.
 
 The null defended in §6 instead rests on a different, and in one respect broader, evidentiary base: four independent methods — direct collapse/histogram inspection, a code-level gradient-health trace, a formal bootstrap, and population stratification — run uniformly across all four down-selected models, without excluding any model on interpretability grounds.
 This substitution is defended, not merely adopted, on two grounds.
@@ -361,7 +377,9 @@ The memorization-gap check was run uniformly across all four down-selected model
 
 Recorded in roughly descending order of concern.
 
-- **No model here cleared the pre-registered metric-health gate, at any λ.** §8.1 argues why the broader battery is nonetheless trustworthy; a skeptical reader may reasonably weigh this differently.
+- **The pre-registered metric-health gate never cleared on the two models it covers, at any λ.**
+  The one pass found elsewhere (`cnn_attention`) is post hoc (§7.4).
+  §8.1 argues why the broader battery is nonetheless trustworthy; a skeptical reader may reasonably weigh this differently.
 - **`poc_b`'s individual coa_phase/polarization_angle bootstrap numbers rest on ground-truth-assisted branch reconstruction, not previously disclosed.** `bootstrap_ang_mae.py`'s `transforms.inverse` call, for poc-mode models, routes through the branch-disambiguation machinery of `formulae_reference.md` §A.8, which by construction needs the true angle to select the correct branch among the naive eight reconstruction candidates. It does not change the verdict — `poc_b` reads non-significant for both heads regardless, and ground-truth-assisted branch selection can only bias a reconstruction toward looking *more* accurate than a blind one, never less — but it is disclosed here explicitly, per this chapter's own citation-discipline standard.
 - **ι's noise-floor comparison (§6.7) mixes two non-identically-distributed loss paths.** ι is trained with Huber loss on a raw two-vector; φ_c/ψ with circular loss on a normalized vector. The two heads' finite-sample fluctuation distributions are not strictly comparable even before accounting for the fact that ι itself is partially mode-collapsed rather than cleanly random — a second, independent reason (beyond the noise-floor reframing already applied) to read §6.7 as descriptive rather than as a formal statistical calibration.
 - **The down-selection from five trunk families to two (§4.2) used positive-control R² with no numeric threshold**, and the three dropped families were never run through the ungated battery (§8.2).
@@ -404,7 +422,7 @@ Never run; this is the single most consequential of the open items, since it bea
 We set out to determine whether the coalescence phase and polarization angle of compact-binary signals are recoverable from strain by direct neural regression, individually or in their physically motivated sum/difference combinations.
 The answer is **no**.
 Every configuration tested converged to the optimal constant or noise-like predictor at the analytic random-guessing error on both angles, while the same shared representation recovered chirp mass, merger time, signal-to-noise ratio, and — for one architecture — a genuine partial sky-localization skill, from the same features.
-No model here passed the pre-registered metric-health gate; the null instead rests on convergence across direct collapse inspection, a code-level gradient-health trace, a formal permutation bootstrap, and population stratification, applied uniformly across every down-selected model rather than to a certified subset — a defensible basis for the conclusion, argued explicitly in §8.1, but one that has not yet been through independent adversarial scrutiny.
+The pre-registered metric-health gate never cleared on the two models it covers; the null instead rests on convergence across direct collapse inspection, a code-level gradient-health trace, a formal permutation bootstrap, and population stratification, applied uniformly across every down-selected model rather than to a certified subset — a defensible basis for the conclusion, argued explicitly in §8.1, but one that has not yet been through independent adversarial scrutiny.
 Two findings exist only because this study looked further than strictly necessary to answer its own central question: `cnn_attention`'s real, SNR-verified sky-localization skill, and inclination's departure from the "clean noise floor" role this study's own methodology initially assumed for it: its head is partially mode-collapsed, neither clean noise nor a recoverable signal.
 Neither changes the central verdict; both sharpen, honestly, what it does and does not claim.
 The degeneracy remains, on the evidence presented here, effectively exact for this population as a point-estimation problem.
@@ -433,6 +451,7 @@ All paths relative to `experiments/phic_psi_poc-redo/`.
 | Table 6.7, inclination reframing (§6.7) | `inclination_output/inclination_stratification_20260916_113601.md`, `inclination_control_stratification_20260916_113639.md`; partial-collapse finding: `inclination_output/inclination_stratification_20260923_132228.md`, scatter `inclination_output/inclination_scatter_20260923_132228.{png,pdf}` |
 | Table 6.8, sky-position finding (§6.8) | `bootstrap_output/bootstrap_sky_separation_20260918_151359.md`, `snr_output/snr_stratification_sky_position_20260918_153412.md` |
 | Table 7.2, std_ratio false-positive (§7.2) | `diagnostic_output/diagnostic_logvar_gate_20260916_085902.md`; scatter PNGs at `runs/phic_psi_lam010_retune_b/20260915_181803/scatter/epoch_{0005,0080}.png` |
+| Post hoc gate readings (§7.4) | `diagnostic_gate_all_models.py`, `diagnostic_output/diagnostic_gate_all_models_20261130_104835.{log,md,png,pdf}`; scatter PNGs at `runs/phic_psi_redo_cnn_attention/20260915_054256/scatter/epoch_{0040,0080}.png` |
 | Memorization-gap table (§8.2) | `diagnostic_output/redo_models_train_val_loss.{png,pdf}`; `NOTES.md` "Second batch ported" table |
 | Undisclosed poc_b reconstruction property (§8.3) | `bootstrap_ang_mae.py` lines ~200/216; `formulae_reference.md` §A.8; `closing_summary.md` |
 

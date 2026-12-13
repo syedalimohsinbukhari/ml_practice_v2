@@ -100,6 +100,14 @@ Depends on Stage 2's `poc_redo_a`/`poc_redo_b` checkpoints specifically (reads t
 
 Result: gate **FAILS** on both heads, both runs → UNINTERPRETABLE, not NULL. Full numbers in [`NOTES.md`](NOTES.md).
 
+Post hoc (✅ done 2026-11-30, outside the pre-registration):
+
+| Command | Reads | Writes |
+|---|---|---|
+| `python experiments/phic_psi_poc-redo/diagnostic_gate_all_models.py` | `history.csv` of the four analysed Round-1 runs (pinned timestamps) — no model loading | `diagnostic_output/diagnostic_gate_all_models_<ts>.{log,md,png,pdf}` |
+
+Result: `cnn_attention` passes on both heads; `poc_a`, `poc_b` and `tcn` fail. Certifies nothing; see [`NOTES.md`](NOTES.md).
+
 ## Stage 4 — λ=0.05 retune (GPU required, ✅ done 2026-09-15)
 
 Depends on Stage 3's FAIL verdict. Criterion fixed in [`preregistration_lam_retune.md`](preregistration_lam_retune.md) before these commands were ever run.

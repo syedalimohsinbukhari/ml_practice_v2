@@ -581,3 +581,45 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
   Whether the log-R decreases come from near-singular sky draws.
   Whether any other dimensionless normalisation gives a different shape from log R.
   Whether `prereq_checks.py` shares the duplicated-endpoint grid; not checked.
+
+## Gate-coverage wording corrected; post hoc gate readings on all four models (2026-11-30 10:50 +05:00)
+
+- **Problem.**
+  The paper (abstract, §8, conclusion) and the chapter said that no model passed the pre-registered gate, and §8 that there was no certified subset of any size.
+  Verified against `preregistration_lam_retune.md`: Step 0 covers `poc_redo_b` and its control `poc_redo_a` only, so `tcn` and `cnn_attention` had never been put through it.
+- **Check.**
+  New script `diagnostic_gate_all_models.py` imports `std_ratio_gate` and its thresholds from `diagnostic_logvar_gate.py` and applies them to the four analysed Round-1 runs.
+  Output: `diagnostic_output/diagnostic_gate_all_models_20261130_104835.{log,md,png,pdf}`.
+- **Controls (both passed).**
+  `mchirp` clears the gate in all four runs, and the `poc_a`/`poc_b` readings reproduce `diagnostic_logvar_gate_20260915_101447.md`.
+- **Result (verified).**
+  `poc_a`, `poc_b` and `tcn` fail (`tcn`: both heads).
+  `cnn_attention` passes on both heads: 0 of 80 epochs outside [0.5, 2.0], late trends −0.00068 and −0.00064 per epoch, final std_ratio 0.683 and 0.758.
+  Its scatter plots at epochs 40 and 80 show broadly spread predictions, not the flat bands of the λ=0.10 false pass; other epochs were not inspected.
+- **Reading.**
+  The pass is post hoc and certifies nothing: the criterion was not registered for this model, and Steps 1–3 are defined on combination angles it does not construct.
+  The φc/ψ null is unaffected: `cnn_attention` shows no significant improvement over the shuffled null (p = 0.976 and 0.091).
+- **Edited.**
+  Paper `000_abstract.tex`, `006_results.tex`, `007_pre-registered-lambda-retune.tex` (new subsection), `008_discussion.tex`, `009_conclusion.tex`, `010_appendix1.tex`.
+  Chapter `.md` and `.tex` (same changes, new §7.4).
+  `experiment_index.md`, `run_commands.md`, `paper_summary.md`, and a dated addendum on `review_inheritance_map.md`.
+  The "twelve readings" sentence was corrected too: eleven fail the thresholds and one passes them.
+- **Not changed.**
+  The commented-out contributions paragraph in `001_introduction.tex` still says the gate "failed for every model"; correct it before uncommenting.
+  `closing_summary.md` and `original_vs_redo_comparison.md` already scope the gate to `poc_redo_b`.
+  The slide deck was not edited.
+  The `cnn_attention` entry above saying this redo "has certified nothing" stands: a post hoc pass is not certification.
+
+## Stated reason for the gate's scope added to §7 (2026-12-06 14:59 +05:00)
+
+- **Question.**
+  Whether any document states why `cnn_attention` was not covered by the Step 0 gate.
+  Searched the redo's records and scripts, commit `c652563`, `redo_procedure.md` and the original pre-registration.
+- **Finding (verified).**
+  No sentence names `cnn_attention`.
+  The stated reason is the pre-registration's scope: the primary tests are `poc_redo_b`'s `combo_A`/`combo_B`, and `poc_redo_a` is the required control on the same trunk and λ.
+  `cnn_attention` is baseline mode on another trunk, so it builds no combination angles and is not that control.
+  This explains why it was not covered; it does not show the criterion could not be applied to it.
+- **Edited.**
+  One sentence added to §7 of the paper and §7.1 of the chapter (`.md` and `.tex`).
+  The note that the λ = 0.01 readings predate the pre-registration was deliberately not added.

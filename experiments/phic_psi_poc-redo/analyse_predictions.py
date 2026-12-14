@@ -542,16 +542,24 @@ def plot_scalar_scatter(per_model, head, png_path, pdf_path):
     colors = plt.cm.tab10(np.linspace(0, 1, max(n_models, 10)))
     cols = min(n_models, 2)
     rows = (n_models + cols - 1) // cols
-    fig, axes = plt.subplots(rows, cols, figsize=(4 * cols, 3.5 * rows), squeeze=False)
+    fig, axes = plt.subplots(rows, cols, figsize=(4 * cols, 3.5 * rows), sharex=True, sharey=True, squeeze=False)
+    # One range for every panel, so that models compare directly and inner ticks can be dropped.
+    lims = [min(min(t.min(), p.min()) for t, p, _ in per_model.values()),
+            max(max(t.max(), p.max()) for t, p, _ in per_model.values())]
     for idx, (label, (t, p, stats)) in enumerate(per_model.items()):
         ax = axes[idx // cols][idx % cols]
         ax.scatter(t, p, s=0.5, alpha=0.3, color=colors[idx])
-        lims = [min(t.min(), p.min()), max(t.max(), p.max())]
         ax.plot(lims, lims, "k--", linewidth=0.5, alpha=0.5)
         ax.set_title(f"{MODEL_LABELS[label.split(' (')[0]]}\nR²={stats.get('r2', 0):.3f}  MAE={stats.get('mae', 0):.3f}",
                      fontsize=9)
-        ax.set_xlabel(f"{SCALAR_AXES[head]} true", fontsize=8)
-        ax.set_ylabel(f"{SCALAR_AXES[head]} predicted", fontsize=8)
+        # Ticks and labels on the outer edges only: x under the lowest panel of each column, y on the left column.
+        lowest, leftmost = idx + cols >= n_models, idx % cols == 0
+        ax.tick_params(axis="x", which="both", bottom=lowest, top=False, labelbottom=lowest)
+        ax.tick_params(axis="y", which="both", left=leftmost, right=False, labelleft=leftmost)
+        if lowest:
+            ax.set_xlabel(f"{SCALAR_AXES[head]} true", fontsize=8)
+        if leftmost:
+            ax.set_ylabel(f"{SCALAR_AXES[head]} predicted", fontsize=8)
     for j in range(n_models, rows * cols):
         axes[j // cols][j % cols].set_visible(False)
     fig.tight_layout()

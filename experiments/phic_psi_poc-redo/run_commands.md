@@ -161,7 +161,7 @@ Run in this order; the last command changes nothing and must print `in sync`.
 | `python experiments/phic_psi_poc-redo/scripts/sync_paper_assets.py` | `scripts/paper_registry.yaml` and the files it lists | figures and `generated/` tables in `../gw_research_paper` |
 | `python experiments/phic_psi_poc-redo/scripts/sync_paper_assets.py --check` | the same, plus the paper's `.tex` files | nothing; exit 1 if anything is out of sync |
 
-## Relabelled scalar scatter figures (added 2026-12-14 11:30 +05:00, not yet run)
+## Relabelled scalar scatter figures (added 2026-12-14 11:30 +05:00; ✅ run 2026-12-14 11:44 +05:00)
 
 | Command | Where | Writes |
 |---|---|---|

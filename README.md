@@ -21,7 +21,7 @@ trunk with configurable output heads and a pluggable model zoo.
 ## Quick start (lab GPU machine)
 
 ```bash
-uv sync                                        # deps from pyproject.toml
+uv sync --locked                               # exact versions from uv.lock
 pytest -m "not slow"                           # quick test suite
 python scripts/train.py configs/smoke.yaml     # pre-flight end-to-end check
 python scripts/run_all.py configs/resnet1d.yaml  # train + plot_run + evaluate

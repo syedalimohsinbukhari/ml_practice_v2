@@ -20,8 +20,8 @@ Usage::
 from __future__ import annotations
 
 MODEL_LABELS: dict[str, str] = {
-    "poc_a": "POC_A",
-    "poc_b": "POC_B",
+    "poc_a": r"POC$_\text{A}$",
+    "poc_b": r"POC$_\text{B}$",
     "tcn": "TCN",
     "cnn_baseline": r"CNN$_\text{baseline}$",
     "cnn_attention": r"CNN$_\text{attention}$",

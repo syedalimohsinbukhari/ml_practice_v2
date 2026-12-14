@@ -161,6 +161,15 @@ Run in this order; the last command changes nothing and must print `in sync`.
 | `python experiments/phic_psi_poc-redo/scripts/sync_paper_assets.py` | `scripts/paper_registry.yaml` and the files it lists | figures and `generated/` tables in `../gw_research_paper` |
 | `python experiments/phic_psi_poc-redo/scripts/sync_paper_assets.py --check` | the same, plus the paper's `.tex` files | nothing; exit 1 if anything is out of sync |
 
+## Relabelled scalar scatter figures (added 2026-12-14 11:30 +05:00, not yet run)
+
+| Command | Where | Writes |
+|---|---|---|
+| `python experiments/phic_psi_poc-redo/replot_scalar_scatter.py dump` | GPU machine (inference) | `analysis_output/scalar_predictions_20261019_125442.npz` |
+| `python experiments/phic_psi_poc-redo/replot_scalar_scatter.py plot` | CPU | `analysis_output/scatter_{mchirp,merger_time,snr}_20261019_125442.{png,pdf}` |
+
+Then run `scripts/sync_paper_assets.py` and its `--check`.
+
 ## ⚠ Caveat: `run_full.py`'s default glob now matches every stage's configs, not just Stage 2's
 
 `run_full.py` with no `--configs` flag discovers every `config_*.yaml` in this directory — Stage 2's original seven, plus all four `config_lam0{05,10}_retune_{a,b}.yaml`. Running it bare again would retrain **everything**, and the blast radius is wider than just "wastes GPU time on already-done configs":

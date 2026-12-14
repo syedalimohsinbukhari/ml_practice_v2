@@ -44,6 +44,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "experiments" / "phic_psi_poc-redo"))
 sys.path.insert(0, str(ROOT))
 from experiments.plot_style import update_style
+from model_labels import MODEL_LABELS
 
 # ---------------------------------------------------------------------------
 # Logging: tee stdout to both console and a timestamped log file
@@ -523,6 +524,42 @@ def main():
 # Plot generation
 # ======================================================================
 
+# Axis symbols for the scalar heads.
+SCALAR_AXES = {
+    "mchirp": r"$\mathcal{M}_c$",
+    "merger_time": r"$t_\mathrm{merger}$ [s]",
+    "snr": "SNR",
+}
+
+
+def plot_scalar_scatter(per_model, head, png_path, pdf_path):
+    """True-vs-predicted scatter of one scalar head, one panel per model.
+
+    ``per_model`` maps a ``CONFIGS`` label to ``(true, predicted, stats)``.
+    Panels are titled with the display names in ``model_labels.py``; there is no figure title, the caption has it.
+    """
+    n_models = len(per_model)
+    colors = plt.cm.tab10(np.linspace(0, 1, max(n_models, 10)))
+    cols = min(n_models, 2)
+    rows = (n_models + cols - 1) // cols
+    fig, axes = plt.subplots(rows, cols, figsize=(4 * cols, 3.5 * rows), squeeze=False)
+    for idx, (label, (t, p, stats)) in enumerate(per_model.items()):
+        ax = axes[idx // cols][idx % cols]
+        ax.scatter(t, p, s=0.5, alpha=0.3, color=colors[idx])
+        lims = [min(t.min(), p.min()), max(t.max(), p.max())]
+        ax.plot(lims, lims, "k--", linewidth=0.5, alpha=0.5)
+        ax.set_title(f"{MODEL_LABELS[label.split(' (')[0]]}\nR²={stats.get('r2', 0):.3f}  MAE={stats.get('mae', 0):.3f}",
+                     fontsize=9)
+        ax.set_xlabel(f"{SCALAR_AXES[head]} true", fontsize=8)
+        ax.set_ylabel(f"{SCALAR_AXES[head]} predicted", fontsize=8)
+    for j in range(n_models, rows * cols):
+        axes[j // cols][j % cols].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(png_path, bbox_inches="tight")
+    fig.savefig(pdf_path, bbox_inches="tight")
+    plt.close(fig)
+
+
 def _generate_plots(results, out_dir, ts):
     """Generate PNG visualizations for all models × heads."""
     labels = list(results.keys())
@@ -600,40 +637,14 @@ def _generate_plots(results, out_dir, ts):
         print(f"Plot: {png_path} / {pdf_path}")
 
     # ---- Plot 2: Scalar heads — true vs predicted scatter ----
-    for h, xlabel in [("mchirp", r"$\mathcal{M}_c$ true"),
-                       ("merger_time", "$t_{merger}$ true [s]"),
-                       ("snr", "SNR true")]:
-        cols = min(n_models, 2)
-        rows = (n_models + cols - 1) // cols
-        fig, axes = plt.subplots(rows, cols, figsize=(4*cols, 3.5*rows),
-                                 squeeze=False)
-        idx = 0
-        for label, r in results.items():
-            if h not in r.get("_pred", {}):
-                continue
-            ax = axes[idx // cols][idx % cols]
-            t = np.ravel(r["_true"][h])
-            p = np.ravel(r["_pred"][h])
-            ax.scatter(t, p, s=0.5, alpha=0.3, color=MODEL_COLORS[idx])
-            # Diagonal
-            lims = [min(t.min(), p.min()), max(t.max(), p.max())]
-            ax.plot(lims, lims, "k--", linewidth=0.5, alpha=0.5)
-            stats = r.get(h, {})
-            ax.set_title(f"{label}\nR²={stats.get('r2',0):.3f}  MAE={stats.get('mae',0):.3f}",
-                        fontsize=9)
-            ax.set_xlabel(xlabel, fontsize=8)
-            ax.set_ylabel(f"{h} predicted", fontsize=8)
-            idx += 1
-        # Hide unused subplots
-        for j in range(idx, rows * cols):
-            axes[j // cols][j % cols].set_visible(False)
-        fig.suptitle(f"True vs Predicted — {h}", fontsize=13, fontweight="bold")
-        fig.tight_layout()
+    for h in SCALAR_AXES:
+        per_model = {
+            label: (np.ravel(r["_true"][h]), np.ravel(r["_pred"][h]), r.get(h, {}))
+            for label, r in results.items() if h in r.get("_pred", {})
+        }
         png_path = out_dir / f"scatter_{h}_{ts}.png"
         pdf_path = out_dir / f"scatter_{h}_{ts}.pdf"
-        fig.savefig(png_path, bbox_inches="tight")
-        fig.savefig(pdf_path, bbox_inches="tight")
-        plt.close(fig)
+        plot_scalar_scatter(per_model, h, png_path, pdf_path)
         print(f"Plot: {png_path} / {pdf_path}")
 
     # ---- Plot 3: Health check heatmap ----

@@ -189,7 +189,7 @@ Five one-dimensional trunk architectures (\texttt{tcn}, \texttt{cnn\_baseline}, 
 The Round-1 screen comprised seven runs of six distinct configurations, the \texttt{tcn} trunk appearing in three of the runs (\texttt{baseline}, \texttt{poc}, and plain \texttt{tcn}); the \texttt{baseline} and plain \texttt{tcn} runs share one configuration.
 All seven sat at the random-guessing level on $\varphi_c$ and $\psi$ in Round~1 (circular loss $0.99$--$1.02$), so this round could not discriminate between them.
 Down-selection therefore used the positive controls instead: validation $R^2$ on chirp mass, merger time, and SNR (\texttt{NOTES.md}, ``Round~1'' and ``Down-select re-validation'').
-\texttt{cnn\_baseline} ($0.833 / 0.818 / 0.699$) and \texttt{inception\_time} (merger-time $R^2 = 0.000$) were measurably weaker, \texttt{resnet1d} ($0.897 / 0.870 / 0.757$) intermediate, while \texttt{tcn} ($0.961 / 0.919 / 0.790$) and \texttt{cnn\_attention} ($0.922 / 0.904 / 0.720$) were carried forward.
+\texttt{cnn\_baseline} and \texttt{inception\_time} (which did not learn merger time at all) were measurably weaker and \texttt{resnet1d} intermediate, while \texttt{tcn} and \texttt{cnn\_attention} were carried forward (Table~\ref{tab:phicpsi:redo:screen}).
 This selection used no numeric threshold.
 The four runs analysed in the remainder of this chapter are \texttt{poc\_a}, \texttt{poc\_b}, \texttt{tcn}, and \texttt{cnn\_attention}.
 \texttt{poc\_a} and \texttt{poc\_b} are the registered control and primary pair on the \texttt{tcn} trunk; \texttt{tcn} and \texttt{cnn\_attention} are the screen entries carried forward.
@@ -202,6 +202,8 @@ The two share one configuration and differ only in the run, so we count them as 
 Dropping either after the fact would be an analysis choice made with the results in view, and it would change the multiple-comparison family and with it one reported verdict (\S\ref{sec:phicpsi:bootstrap}).
 \texttt{mode: baseline} and \texttt{mode: poc} on the primary \texttt{tcn} trunk give the named configurations \texttt{poc\_a} and \texttt{poc\_b}.
 The \texttt{tcn} run uses the same configuration as \texttt{poc\_a}, and the two are kept under separate labels because they were trained and analysed separately.
+
+\input{tab_screen}
 
 \subsection{Head parameterizations}
 \label{sec:phicpsi:heads}
@@ -646,6 +648,7 @@ All paths relative to \texttt{experiments/phic\_psi\_poc-redo/}.
         Claim / table / figure & Artifact \\
         \midrule
         Round-1 screen and down-selection (\S4.2) & \texttt{NOTES.md}, ``Round~1'' and ``Down-select re-validation'' \\
+        Table~\ref{tab:phicpsi:redo:screen} & \texttt{runs/*/history.csv}, final epoch, via \texttt{scripts/make\_tables.py} \\
         Analytic sweep (\S3, Fig.~\ref{fig:phicpsi:redo:sweep}) & \texttt{sweep\_1\_1\_ratio\_vs\_iota.\{csv,png\}}, \texttt{prereq\_checks\_output/} \\
         Curriculum-weight edge-on dip is a unit artifact (\S3) & \texttt{curriculum\_dip\_check.py}, \texttt{curriculum\_dip\_output/curriculum\_dip\_20261101\_115902.\{log,md\}} \\
         Combination construction (\S4.3) & \texttt{formulae\_reference.md} \S A.1.5/A.2; \texttt{trainer.py} \\

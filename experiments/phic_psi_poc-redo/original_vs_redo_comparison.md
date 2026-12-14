@@ -330,3 +330,13 @@ The SNR-stratification row and the paragraph after it call `tcn`/`coa_phase` the
 For the redo, "only" holds within `coa_phase`: `poc_b` and `cnn_attention` are also monotonic on `polarization_angle` (**verified**, `snr_output/snr_stratification_20260916_113730.md`).
 The redo's paper and chapter no longer use the std_ratio dismissal; they rest on effect size and on the trend not reproducing in `poc_a`, the same configuration.
 The original's side of that comparison was not rechecked (**unknown**).
+
+## Addendum (2026-12-13 23:46 +05:00)
+
+- §2.11 compares how far the periodic heads and `mchirp` move after one gradient step.
+  The step updates only the φc/ψ head weights and the combination log-variances, so `mchirp`'s head is never stepped and the ratio is not a comparison between heads (**verified**, both investigations' `diagnostic_checks.py`).
+  That the φc/ψ head weights move still holds.
+- The gradient checks (Checks 4 and 6) were run on `poc_b` only, in both investigations' scripts (**verified**, source).
+  Verdict B's "certified 4-model set" does not apply to them.
+- The reading of `inclination` as a small real signal (§3.5 and §6) is superseded for the redo by the 2026-09-23 scatter: partial mode collapse, no diagonal trend (`UNDERSTANDING.md` §4.3).
+  The original's side was not rechecked (**unknown**).

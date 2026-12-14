@@ -18,7 +18,7 @@ Tag any such in-place change note with a `date: time` stamp (`YYYY-MM-DD HH:MM`,
 2. The degeneracy hypothesis under test, the circular (cosine) loss and unit-circle normalization, the von Mises–Fisher sky head, why inclination uses Huber loss, and homoscedastic uncertainty weighting (`transform_utils.py`, `trainer.py`, `losses.py`, `heads_spec.py`, `002_problem-formulation.tex`)
 3. Step 1.1 prerequisite-check math and the $\iota$-sweep plot, the curriculum weight, and why its edge-on dip is a unit artifact (§3.8–3.9) (`prereq_checks.py`, `curriculum.py`, `curriculum_dip_check.py`, `003_prereq_study.tex`)
 4. The dataset's inclination prior: $\iota$'s true $[0,2\pi)$ support, the face-on/edge-on over-representation direction, the inclination control head's partial mode collapse, and `poc_a` and `tcn` being one configuration (`004_methods.tex`, `003_prereq_study.tex`, `thesis/chapter_phic_psi_degeneracy.{md,tex}`, `inclination_stratification.py`, `ml-gw-search/mlgwsc-1/gen.py`)
-5. The positive controls, and why the sky-position head is a weak one (`005_diagnostics.tex`, `002_problem-formulation.tex`, `heads_spec.py`, `analyse_predictions.py`, `bootstrap_sky_separation.py`)
+5. The diagnostics: the positive controls, why the sky-position head is a weak one, the label audit, and what the gradient trace does and does not show (`005_diagnostics.tex`, `002_problem-formulation.tex`, `heads_spec.py`, `analyse_predictions.py`, `bootstrap_sky_separation.py`, `diagnostic_checks.py`)
 
 **Deferred**
 - P.1. $\pi/4$ / $3\pi/4$ reference-point plot annotations (removed from the figure 2026-09-22 11:20)
@@ -35,8 +35,8 @@ Tag any such in-place change note with a `date: time` stamp (`YYYY-MM-DD HH:MM`,
 
 ### 2.1 The unit-circle encoding, and three different normalization implementations
 
-Every periodic head (`002_problem-formulation.tex` §1.5) outputs a raw two-vector $\mathbf{v}\in\mathbb{R}^2$, which the paper says is projected onto the unit circle by $\hat{\mathbf{u}} = \mathbf{v}/\max(\|\mathbf{v}\|,\varepsilon)$, $\varepsilon=10^{-8}$.
-In code, this normalization exists in **three** slightly different forms, and only one of them literally matches that formula.
+Every periodic head (`002_problem-formulation.tex`, "Circular regression framework") outputs a raw two-vector $\mathbf{v}\in\mathbb{R}^2$, which the paper says is projected onto the unit circle by $\hat{\mathbf{u}} = \mathbf{v}/\sqrt{\max(\|\mathbf{v}\|^2,\varepsilon)}$, $\varepsilon=10^{-8}$.
+In code, this normalization exists in **three** slightly different forms, and the training one is the one that matches that formula.
 
 The one actually used in training (`transform_utils.py:131-136`, `tf_normalize_unit`):
 
@@ -46,7 +46,7 @@ norm = tf.sqrt(tf.maximum(sq, eps))        # max on ‖v‖², not ‖v‖
 return z / norm
 ```
 
-This clamps $\|v\|^2$, not $\|v\|$: the effective floor becomes $\|v\| \to \sqrt{\max(\|v\|^2,\varepsilon)}$, i.e. with $\varepsilon=10^{-8}$ the real floor on $\|v\|$ is $\sqrt{10^{-8}}=10^{-4}$ — four orders of magnitude looser than $\max(\|v\|,10^{-8})$ as literally written in the paper.
+This clamps $\|v\|^2$, not $\|v\|$, so with $\varepsilon=10^{-8}$ the floor on $\|v\|$ is $\sqrt{10^{-8}}=10^{-4}$, four orders of magnitude higher than in $\max(\|v\|,10^{-8})$.
 
 A second, NumPy-only variant (`transform_utils.py:28-44`, `normalize_unit`, used by validation scripts, not training) uses an *additive* epsilon instead of a clamp at all:
 
@@ -54,8 +54,8 @@ A second, NumPy-only variant (`transform_utils.py:28-44`, `normalize_unit`, used
 norm = np.sqrt(z[..., 0] ** 2 + z[..., 1] ** 2) + eps
 ```
 
-Its docstring claims it "reuses the same epsilon convention as the vMF head's `mu_raw` normalisation" (`src/gwml/training/losses.py:52-55`) — and that vMF normalization genuinely does implement the paper's literal $\max(\|v\|,\varepsilon)$ form, unclamped-square, unlike either periodic-head variant above.
-So the periodic-head normalization (the one $\varphi_c$/$\psi$/$\text{combo}_A$/$\text{combo}_B$ actually train through) is the odd one out relative to both the paper text and the vMF head it claims consistency with.
+Its docstring claims it "reuses the same epsilon convention as the vMF head's `mu_raw` normalisation" (`src/gwml/training/losses.py:52-55`) — and that vMF normalization uses $\max(\|v\|,\varepsilon)$, a floor on the norm itself, unlike either periodic-head variant above.
+So the periodic-head normalization (the one $\varphi_c$/$\psi$/$\text{combo}_A$/$\text{combo}_B$ actually train through) matches the paper and differs from the vMF head, although the NumPy helper's docstring suggests one shared convention.
 
 This is harmless in practice: it only changes behavior when $\|v\|$ is within $10^{-8}$–$10^{-4}$ of zero, which isn't the collapse mode actually observed anywhere in this study — collapsed heads concentrate at a fixed *angle* with a well-behaved $\|v\|$ (that's the entire premise of the $\sigma_\text{head,target}$/std-ratio diagnostic, §3.5's sibling concept for the raw-magnitude axis rather than the sweep-ratio axis), not at the origin.
 
@@ -435,7 +435,7 @@ The ranking tracks each run's own $\varphi_c$/$\psi$ collapse severity: `poc_a` 
 `poc_a` and `tcn` are one configuration (§4.4), so this is a property of the run and its training dynamics, not of the architecture — consistent with a shared training-dynamics cause across a run's periodic heads, not head-specific recoverable physics.
 
 This does not threaten the paper's headline $\varphi_c$/$\psi$ null.
-That result rests on four methods measured directly on $\varphi_c$/$\psi$'s own predictions — collapse/histogram inspection, the gradient-chain trace, the label-permutation bootstrap, and the SNR/inclination-band stratification — none of which consume inclination's own recoverability.
+That result rests on four methods measured directly on $\varphi_c$/$\psi$'s own predictions — collapse/histogram inspection, the gradient-chain trace (run on `poc_b` only, §5.6), the label-permutation bootstrap, and the SNR/inclination-band stratification — none of which consume inclination's own recoverability.
 Inclination's role is always secondary/interpretive, and `008_discussion.tex`'s threats-to-validity list already reads §6.7 as descriptive rather than a formal calibration, independent of this finding.
 
 The investigative trail behind §4.1–4.3 (the backwards over-representation claim, the wrong-support table, the pycbc verification steps, the Monte Carlo hypothesis that didn't survive contact with the actual scatter, and the discovery that the paper's prior "verified against scatter plots" claim had no artifact behind it) is recorded in `NOTES.md`'s 2026-09-23 "Paper-review correction pass" entry, not here — this section states what's currently true and why, not how it was found.
@@ -454,7 +454,7 @@ First, collapse grades distinguish runs, not architectures, so reading "the `tcn
 Second, dropping `tcn` as a duplicate would shrink the bootstrap's Bonferroni family from 12 to 9 tests and move the threshold from 0.00417 to 0.00556, which would let `poc_b`'s ι (p = 0.0052) survive (**inferred**, from the p-values in `bootstrap_output/bootstrap_ang_mae_20260916_113955.md`).
 Both runs are therefore kept and counted as one configuration.
 
-## 5. The positive controls, and why the sky-position head is a weak one
+## 5. The diagnostics: positive controls and verification on trained checkpoints
 
 ### 5.1 What the sky-position head is, and how it is counted
 
@@ -486,6 +486,70 @@ The script now converts to unit vectors first and uses `angular_separation`; the
 The general lesson is to be suspicious of a localization metric whose median is exactly zero, and to cross-check any control number against a second script that uses the shared helper.
 
 The investigation behind this (how the discrepancy was noticed, the original experiment's copy of the same bug, the 2,000- vs 5,000-sample reruns) is recorded in `NOTES.md`'s 2026-10-19 entries, not here.
+
+### 5.5 The label audit: what "labels are clean" rests on
+
+Added 2026-12-13 23:45 +05:00.
+The question is whether the pipeline itself feeds the network near-constant angles, which would explain a constant prediction with no physics involved.
+Check 1 of `diagnostic_checks.py` loads both splits and reports the circular resultant $\bar R$ of each angle, before and after `TargetTransforms`.
+For $\varphi_c$, $\psi$ and $\iota$ the largest value is $0.0128$ ($\psi$, validation), and no histogram bin holds more than $5.9\%$ of the samples against $5\%$ for uniform (**verified**, `diagnostic_output/true_label_stats.csv`).
+Right ascension is not in that table.
+Its $\bar R$ ($0.0013$ training, $0.0086$ validation) appears only in the titles of `diagnostic_output/true_label_distributions.png` (**verified**, figure inspected).
+
+Three panels of that figure show only part of the data (**verified**, `_plot_true_labels` and the dataset values).
+The histogram ranges are $[0,\pi]$ for declination, $\iota$ and $\psi$, but declination spans $[-\pi/2,\pi/2]$ and the stored $\iota$ and $\psi$ span $[0,2\pi)$, so about half the samples fall outside each axis.
+The $\bar R$ in the $\iota$ and $\psi$ titles uses every sample.
+The declination title ($0.34$) is meaningless, because declination is not periodic.
+The sky itself is isotropic: $\sin\delta$ has mean $0.002$ and standard deviation $0.575$ on the training split against $0$ and $0.577$ for a uniform sphere, which is why the $\approx90^\circ$ null of §5.2 holds (**verified**, `combined_repackaged.hdf`).
+
+### 5.6 The gradient evidence: what ran, and on which model
+
+Added 2026-12-13 23:45 +05:00.
+The claim is that the training signal reaches the angular heads through the combination construction, so the collapse is not a wiring bug.
+Three checks in `diagnostic_checks.py` bear on it, and they do not cover the same models.
+
+| Check | What it does | Models |
+|---|---|---|
+| 2, loss wiring | builds each trainer from its config and lists the registered losses and log-variances; loads no weights | all four |
+| 4, gradient routing | one optimizer step on the $\varphi_c$/$\psi$ head weights and the combo log-variances | `poc_b` only |
+| 6, gradient chain | gradient norm of the loss at each stage from the combo vectors back to the raw head outputs | `poc_b` only |
+
+Both gradient checks hardcode `config_poc.yaml` (**verified**, source), so "gradient trace" always means `poc_b`.
+The other three runs train through `_baseline_total_loss`, which was not traced on a trained checkpoint.
+That their training signal is connected is **inferred** from indirect evidence, chiefly `cnn_attention`'s training circular loss falling to about $0.55$ on these two heads.
+
+The chain, from `diagnostic_output/diagnostic_checks_20260916_113913.log` (**verified**):
+
+| Gradient with respect to | Norm |
+|---|---|
+| `combo_A_pred` / `combo_B_pred` | 0.425 / 0.356 |
+| $\mathbf z_{2\varphi_c}$, after `double_angle` | 0.375 |
+| $\mathbf z_{\varphi_c}$ / $\mathbf z_\psi$, after normalization | 0.750 / 0.504 |
+| raw $\varphi_c$ / $\psi$ head outputs | 0.570 / 0.514 |
+| raw inclination head output | 0.728 |
+
+In Check 4 the gradient norms on the two heads' kernels were $0.83$ and $1.11$, and both heads' weights moved after the step (**verified**, same log).
+
+### 5.7 What the gradient checks do not show
+
+Added 2026-12-13 23:45 +05:00.
+They show that gradient is non-zero at every stage, which rules out a disconnected path, and nothing stronger.
+
+- **One checkpoint.** Both use `best.weights.h5`, the lowest-`val_loss` epoch, which for `poc_b` is epoch 61 of 80 (**inferred** from the local `history.csv`). Nothing is known about early training.
+- **Small batch.** Check 6 uses 8 validation samples.
+- **The magnitude penalty is left out.** Check 6 rebuilds the loss by hand and omits `_magnitude_penalty`, so its raw-output norms are not the training gradient exactly (**verified**, source).
+- **No positive control in the chain.** The comparison is with the inclination head, which is itself partly collapsed (§4.3), so it is a size reference and not a healthy baseline.
+- **The one-step prediction changes are not a comparison of heads.** Only the $\varphi_c$/$\psi$ head weights and the combo log-variances are updated, so the `mchirp` head is never stepped. Its small change ($3.3\times10^{-4}$, against $1.6\times10^{-2}$ for $\varphi_c$) most likely comes from the batch-norm statistics that the training-mode forward pass updates (**inferred**: the trunk has `BatchNormalization`). The ratio between them says nothing about which head the loss can move.
+- **Connected is not learning.** The three samples printed by Check 6 have nearly the same $\text{combo}_A$ prediction ($\approx(0.995, 0.10)$) against very different true values, which is the collapse seen from inside the loss.
+
+### 5.8 Why the baseline trainers list a Huber loss for $\varphi_c$ and $\psi$
+
+Added 2026-12-13 23:45 +05:00.
+Check 2's output lists `huber_loss` under `coa_phase` and `polarization_angle` for the three baseline-mode runs, and its own hint calls that a fault.
+It is not one.
+The parent trainer registers a loss for every head, but `_baseline_total_loss` computes the circular loss for these two heads directly, and `_other_heads_loss` skips them (**verified**, `trainer.py`).
+The registered Huber entries are never called.
+`poc` mode deletes them in `_patch_log_vars`, which is why `poc_b`'s list looks different.
 
 ---
 

@@ -78,3 +78,16 @@ Two corrections since this summary was written:
   Their run-to-run difference on ψ is recorded in `NOTES.md` (2026-12-07).
 - Item 2's statement that `poc_a`/`poc_b`'s `coa_phase`/`polarization_angle` predictions are genuinely mode-collapsed holds for `poc_b` on both heads but for `poc_a` only on `polarization_angle`.
   `poc_a`'s `coa_phase` is graded XX, not COLLAPSE, in `analysis_output/analysis_report_20261019_125442.md` (**verified**).
+
+## Addendum (2026-12-13 23:46 +05:00)
+
+The central verdict is unchanged.
+Three statements above are stronger than the artifacts support:
+
+- Item 2 presents four methods run against the four runs.
+  The gradient checks (4 and 6) were run on `poc_b` only; loss wiring (Check 2) covers all four (**verified**, `diagnostic_checks.py`).
+- The `inclination` paragraph reads it as a small real signal with a diagonal trend.
+  The scatter of 2026-09-23 shows no diagonal trend; the head is partly mode-collapsed (**verified**, `inclination_output/inclination_scatter_20260923_132228.png`, `UNDERSTANDING.md` §4.3).
+  Under the 12-test Bonferroni threshold (0.00417) only `cnn_attention` (p = 0.0003) stays significant (**verified**, `bootstrap_output/bootstrap_ang_mae_20260916_113955.md`).
+- The Step 0 gate "never cleared" for what the pre-registration covers, `poc_a` and `poc_b`.
+  Applied after the fact, `cnn_attention` passes it, which certifies nothing (**verified**, `diagnostic_output/diagnostic_gate_all_models_20261130_104835.md`).

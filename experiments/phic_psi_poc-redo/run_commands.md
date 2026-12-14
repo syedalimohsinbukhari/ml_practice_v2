@@ -24,6 +24,12 @@ Stage 2b was prepared *after* Stage 5 chronologically (2026-09-16), which is why
 |---|---|---|
 | `python experiments/phic_psi_poc-redo/prereq_checks.py` | `curriculum.py` (corrected `h_plus`/`h_cross`, `derive_w_iota`), Step 1.1 sign/combo sweep, Step 1.6 histogram (reads `combined_repackaged.hdf`) | `sweep_1_1_ratio_vs_iota.{csv,png,pdf}`, `prereq_checks_output/prereq_checks_<ts>.log` |
 
+Follow-up (✅ done 2026-11-01, added here 2026-12-13 23:46 +05:00):
+
+| Command | Runs / reads | Writes |
+|---|---|---|
+| `python experiments/phic_psi_poc-redo/curriculum_dip_check.py` | `curriculum.py`; CPU-only test of whether the fitted weight's edge-on dip is a unit artifact | `curriculum_dip_output/curriculum_dip_<ts>.{log,md}` |
+
 ## Stage 1 — Standalone validation (CPU-only, ✅ done 2026-09-14)
 
 | Command | Runs / reads | Writes |
@@ -57,7 +63,7 @@ Note (2026-12-07 10:45 +05:00): `poc_a` and `tcn` are the same configuration (`c
 
 ### Stage 2b (i) — GPU/eval work (✅ eleven of twelve done 2026-09-18)
 
-Each script CPU-wiring-verified before handoff (config resolution, `best.weights.h5`/`transforms.json` presence, pure-math sanity on synthetic values). No ordering dependency between these nine — each reads Stage 2's checkpoints independently and writes to its own output directory — **except `perturbation_trace_standalone.py`, noted separately below.**
+Each script CPU-wiring-verified before handoff (config resolution, `best.weights.h5`/`transforms.json` presence, pure-math sanity on synthetic values). No ordering dependency between these scripts — each reads Stage 2's checkpoints independently and writes to its own output directory — **except `perturbation_trace_standalone.py`, noted separately below.**
 
 | Command | Runs | Status |
 |---|---|---|
@@ -83,6 +89,17 @@ Full synthesis of the first six: `NOTES.md`'s 2026-09-18 entry. The rose plot, M
 |---|---|---|---|
 | 1 | `python experiments/phic_psi_poc-redo/perturbation_trace_standalone.py early` | Fresh init + ~1 epoch warmup, then the trace — **calibrates the instrument itself** | mchirp must read **DIRECTIONAL**. Per this repo's positive-control rule (CLAUDE.md: "a probe whose positive control fails at the stage under test is untrusted") and the script's own docstring: if mchirp reads AMBIGUOUS/OSCILLATORY even under fresh-init calibration, the trace methodology is unsound and step 2's table must not be used for anything. **Run 2026-09-18 → [`perturbation_trace_output/`](perturbation_trace_output/): FAILED — mchirp reads AMBIGUOUS for all 4 models.** |
 | 2 | `python experiments/phic_psi_poc-redo/perturbation_trace_standalone.py` (defaults to `final`) | Traces the converged Stage 2 checkpoints — the actual question (is coa_phase/polarization_angle directional-but-slow, or oscillating around a constant?) | **Not run** — step 1's calibration failed on its own terms, so per this table's own rule `final` is not run and its output would be untrusted anyway. See `NOTES.md`'s recommendation: the central question is already answered with high confidence by the other five Stage 2b(i) results; `final` is only worth running after the classifier's thresholds are recalibrated, which is unstarted follow-up work, not a quick rerun. |
+
+Reruns and re-plots after 2026-09-18 (added here 2026-12-13 23:46 +05:00):
+
+| Command | Runs / reads | Status |
+|---|---|---|
+| `python experiments/phic_psi_poc-redo/inclination_stratification.py` (rerun) | GPU; adds the predicted-vs-true inclination scatter | done 2026-09-23 → `inclination_output/inclination_{stratification,scatter}_20260923_132228.*`; tables identical to the 2026-09-16 run |
+| `python experiments/phic_psi_poc-redo/analyse_predictions.py` (rerun) | GPU; sky metric fixed, all 5,000 validation samples | done 2026-10-19 → `analysis_output/analysis_report_20261019_125442.md`, supersedes the 2026-09-16 report's sky table |
+| `python experiments/phic_psi_poc-redo/heatmap_throwaway.py` | CPU; re-plot from the saved CSVs | done → `heatmap_throwaway_output/` |
+| `python experiments/phic_psi_poc-redo/histogram_throwaway.py dump`, then `plot` | `dump` on GPU, `plot` on CPU | done → `histogram_throwaway_output/` (`polarization_angle`) |
+
+Checks 4 and 6 of `diagnostic_checks.py` use `config_poc.yaml` only, so the gradient trace covers `poc_b` and not the other three runs.
 
 ### Stage 2b (ii) — CPU-only, done 2026-09-16
 

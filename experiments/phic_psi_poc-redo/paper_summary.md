@@ -66,11 +66,11 @@ We therefore filed the pre-registered path as uninterpretable, not as a null and
 The null instead rests on four checks that do not depend on the gate:
 
 - **Prediction inspection.** Histograms of the predicted angles, to see whether predictions collapse into a few bins.
-- **Gradient trace.** A code-level check that the training signal reaches the angular heads end to end.
+- **Gradient trace.** A code-level check, run on the combination model only, that the training signal reaches the angular heads end to end.
 - **Permutation bootstrap.** Whether angular error beats that of shuffled labels.
 - **Stratification.** Recovery by SNR tercile and inclination band, with no band clearing a pre-set 0.10 rad materiality floor.
 
-These were run uniformly on all four runs (three configurations), without excluding any on interpretability grounds.
+Inspection, bootstrap and stratification were run on all four runs (three configurations), without excluding any on interpretability grounds; the gradient trace covers one run.
 We argue that this is a legitimate substitute, but it is a substitute.
 It was assembled after the pre-registered route failed, so it carries less confirmatory weight than a fully pre-registered test would.
 The gate's failure also yielded a methodological lesson we report as a contribution: passing an interpretability gate is not proof that the property it stands for holds.

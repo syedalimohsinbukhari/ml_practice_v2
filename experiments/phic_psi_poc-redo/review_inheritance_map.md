@@ -119,3 +119,10 @@ The concern "seven architectures implies seven replications" (§1) has even less
 That repeat pair also shows run-to-run spread (ψ circ_r 0.966 vs. 0.629; COLLAPSE vs. ~).
 Paper §4.2 and §8.3 and the chapter's equivalents now state both facts.
 A review of the evidentiary architecture should be told.
+
+## Addendum 2026-12-13 23:46 +05:00
+
+- §6's inclination row says the redo found a small real signal.
+  The 2026-09-23 scatter shows partial mode collapse with no diagonal trend (`UNDERSTANDING.md` §4.3); the point that the noise-floor argument cannot be cited as precedent still holds.
+- The gradient-chain check in the ungated battery was run on `poc_b` only (**verified**, `diagnostic_checks.py`), not on all four runs.
+  A review of the evidentiary architecture should be told.

@@ -348,8 +348,8 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
 - [x] λ=0.10 trained on the lab GPU machine and Step 0 gate rerun (2026-09-16) — **FAILS, 3 of 4 readings** (one, `lam010_retune_b`/coa_phase, passes for the first time). Per the preregistration's own decision table: **λ alone insufficient for TCN coa_phase/polarization_angle, post-formula-fix.** λ-retune line of attack exhausted — see "λ=0.10 retune" section above.
 - [ ] **Open decision point, not yet made:** the preregistration commits only through λ=0.10 and explicitly does not authorize a new ad hoc λ value after seeing this result. Steps 1–3 (bootstrap significance, effect size, SNR stratification) never ran — Step 0 never cleared at any tried λ. Whether to pursue a different stabilization mechanism (not λ alone), accept this as the redo's terminal state on this architecture, or something else, is a call for the user to make, not a threshold to invent post hoc.
 - [x] Redo-completeness audit (2026-09-16) — every original `.py` checked against this directory; disposition in `experiment_index.md`.
-- [x] `inclination_stratification.py`, `inclination_control_stratification.py`, `snr_stratification.py` ported, repointed at the redo's certified 4-model set, CPU-wiring-verified. Not yet run (GPU/eval) — queued for the lab GPU machine.
-- [x] `perturbation_trace_standalone.py`, `analyse_predictions.py`, `diagnostic_checks.py` ported (with corrections — see the audit entry above), CPU-wiring-verified. Not yet run — GPU/eval work, queued for the lab GPU machine.
+- [x] `inclination_stratification.py`, `inclination_control_stratification.py`, `snr_stratification.py` ported, repointed at the redo's certified 4-model set, CPU-wiring-verified. Run on the lab GPU machine on 2026-09-18 (status updated 2026-12-13 23:46 +05:00).
+- [x] `perturbation_trace_standalone.py`, `analyse_predictions.py`, `diagnostic_checks.py` ported (with corrections — see the audit entry above), CPU-wiring-verified. Run on the lab GPU machine on 2026-09-18, the perturbation trace for its `early` stage only (status updated 2026-12-13 23:46 +05:00).
 - [x] `plot_certified_memorization.py` ported and adapted (uniform 4-model application, not the original's 2-model "certified" framing), **actually run** (CPU-only) — found `cnn_attention`'s train/val memorization divergence on `coa_phase`/`polarization_angle`, see finding above.
 - [x] `bootstrap_ang_mae.py` ported 2026-09-16, repointed at the redo's certified 4-model set, CPU-wiring-verified (config resolution + a statistical-logic sanity check: synthetic perfect-fit case reads significant at z≈24σ, synthetic independent-random case correctly reads not significant at p=0.68). **This closes the redo-completeness audit** — every original `.py` check now has a redo counterpart, except the per-λ training-launcher wrappers, which the redo's config-based workflow already covers directly.
 - [x] All six Stage 2b(i) GPU scripts, plus `perturbation_trace_standalone.py early`, run on the lab GPU machine (2026-09-18) — see the dated entry above. **`coa_phase`/`polarization_angle` read as a formal statistical null (bootstrap p≥0.65 for every model but one, which is p=0.09/not significant), and `poc_a`/`poc_b`'s collapse is confirmed as a genuine constant-output pathology, not an implementation bug (gradient chain healthy end-to-end).** Stratification checks (inclination, SNR) agree — no model clears the 0.10 rad materiality floor anywhere.
@@ -714,3 +714,45 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
 - **Not changed.**
   The comment in `src/gwml/models/trunks/tcn.py` and `docs/models/tcn.md` still give about 4092 samples, which counts one convolution per block.
   The chapter has no matching wording.
+
+## §5 walk-through and documentation sweep (2026-12-13 23:46 +05:00)
+
+- **Scope.**
+  Paper §5 (`005_diagnostics.tex`) checked against its artifacts and code, written up as `UNDERSTANDING.md` §5.5–5.8, and the other docs in this directory brought up to date.
+  The presentation deck was left out on request.
+- **Numbers in paper §5 (verified).**
+  The label resultants, the six gradient norms and the three control ranges match their artifacts.
+- **Gradient-trace coverage (verified, source).**
+  Checks 4 and 6 load `config_poc.yaml` only, so the trace covers `poc_b` and not the other three runs.
+  The chapter, `paper_summary.md` and the earlier summaries said the four ungated methods ran on all four runs.
+- **One-step perturbation comparison (verified for the code, inferred for the cause).**
+  Only the φc/ψ head weights and combo log-variances are updated, so the chapter's "periodic heads move far more than the scalar control" compared stepped heads with an unstepped one.
+  `mchirp`'s small change is most likely the batch-norm statistics updating.
+  The sentence was removed from the chapter.
+- **"Healthy inclination-head baseline".**
+  Contradicts the head's partial mode collapse; reworded in the chapter.
+- **Label figure.**
+  Three panels cut off about half the samples; the chapter caption now says so, the script is unchanged.
+  The dataset itself is fine: declination spans both hemispheres and the sky is isotropic.
+- **Paper §2 and `UNDERSTANDING.md` §2.1.**
+  §2.1 still said the training normalization departs from the paper's formula; the paper now states the squared-norm clamp, so §2.1 was rewritten.
+- **Stale statuses.**
+  The inclination scatter and the throwaway histogram had both been run; index rows corrected, `model_labels.py` row added.
+- **Unaffected.**
+  The φc/ψ null: collapse inspection, the bootstrap and the stratifications did run on all four runs.
+- **Not done.**
+  No edit to the paper repository, no training or evaluation run, nothing committed.
+
+## Paper brought in line on gradient-trace coverage (2026-12-14 09:53 +05:00)
+
+- **Edited, in `../gw_research_paper` (uncommitted).**
+  `000_abstract.tex`, `006_results.tex`, `008_discussion.tex` and `009_conclusion.tex`: the gradient trace is stated to cover `poc_b` only.
+  `005_diagnostics.tex`: names `poc_b` as the only traced checkpoint, and no longer calls the inclination head a healthy baseline.
+- **Also in the chapter (`.md` and `.tex`).**
+  One sentence in §8.1 that the earlier pass missed, because it writes "gradient-chain" with a hyphen: the exclusion of an implementation bug is now limited to `poc_b`'s combination construction.
+- **Check (verified).**
+  `latexmk` build of the paper: 15 pages, no errors or undefined references.
+  Graphics were in draft mode, from the uncommitted change in `main.tex`, so figures were not checked.
+- **Left alone.**
+  The uncommitted `000_preamble.tex` and `main.tex` changes, which predate this session.
+

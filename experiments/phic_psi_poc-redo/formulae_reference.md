@@ -22,6 +22,8 @@ normalize_unit(z):
     return (s/r, c/r)
 ```
 
+Note (2026-12-13 23:46 +05:00): the training code's TensorFlow version is `r = sqrt(max(s*s + c*c, eps))`, a clamp on the squared norm rather than an added `eps`; the form above is the NumPy helper's (`UNDERSTANDING.md` §2.1).
+
 ### A.1.5 Angle doubling — new for this redo
 
 ```
@@ -110,6 +112,8 @@ Same recipe as the original, re-run against the corrected A.5:
 
 **Do not carry forward the original's `w = 1 − cos²ι` default or its empirical-fit numbers** — both were derived from the uncorrected A.5 antenna-pattern model and must be re-derived from the corrected one before use.
 
+Note (2026-12-13 23:46 +05:00): the re-derivation was run on 2026-09-14, and training used `w = 1 − cos²ι` chosen on the corrected model's results, not the empirical fit (`NOTES.md`, "Design decisions"; `UNDERSTANDING.md` §3.8–3.9).
+
 ### A.8 Reconstruction branch-handling — derived, then corrected after implementation (2026-09-14)
 
 > **⚠ Correction, same day.** The first version of this section (below, struck through in spirit but kept for the record per this repo's frozen-vs-living-docs discipline of not silently erasing a wrong turn) claimed a fixed closed-form rule — "candidate branch indices `k` (for φc) and `j` (for ψ) must share parity" — for which 4 of the naive 8 reconstruction candidates are jointly consistent. **That rule is wrong.** Implementing it in `transform_utils.py` and adding a runtime assertion that checks the closed-form prediction against a brute-force re-encode-and-check immediately failed on real (random) inputs. A 20,000-trial numerical sweep confirmed: exactly 4 of 8 candidates are *always* jointly consistent (that count is real and holds), but *which* 4 (i.e. whether φc-branch-parity-even pairs with ψ-branch `j=0` or `j=1`) is ~50/50 and **not recoverable from `combo_A`/`combo_B` alone** — it depends on an integer wrap-count that `arctan2`'s mod-2π reduction destroys before it reaches the reconstruction code. The algebraic derivation below implicitly anchored the candidate indexing at the true φc/ψ themselves rather than at `arctan2`'s arbitrary representative; that assumption is what silently broke it. **Net effect: no closed-form shortcut exists. The reconstruction must brute-force all 8 candidates and re-encode-check every time**, exactly as the original (`φc±2ψ`) version always did — this section's only lasting correction to the original is the branch *count* (4-fold φc / 2-fold ψ instead of 2-fold φc / 4-fold ψ), not a new shortcut. `transform_utils.py`'s `reconstruct_phic_psi` implements the brute-force version; verified against 5,000 random trials, 100% recovery, always exactly 4 survivors.
@@ -134,7 +138,7 @@ Same logic gives `U` mod π, i.e. `2φc` mod π, i.e. `φc` mod π/2 — a **4-f
 
 ## B. Model architecture — bare outline only
 
-No per-layer formulae here by design — see `src/gwml/models.py` for actual layer definitions.
+No per-layer formulae here by design — see `src/gwml/models/` for actual layer definitions.
 
 ### B.1 Trunk options
 

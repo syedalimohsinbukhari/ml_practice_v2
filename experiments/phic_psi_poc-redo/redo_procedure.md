@@ -84,3 +84,9 @@ Same structure as the original plan's §5 checklist:
 ## 7. Reference formulae
 
 See [`formulae_reference.md`](formulae_reference.md) for the exact formulae used at each step above — use as given, do not re-derive ad hoc, same discipline the original plan's Appendix A required.
+
+## Addendum (2026-12-13 23:46 +05:00)
+
+The status paragraph near the top stops at 2026-09-16.
+The ungated Stage 2b checks ran on 2026-09-18 and the investigation's active phase was closed the same day; see [`closing_summary.md`](closing_summary.md) and its addenda.
+The three unticked §5 items remain not run as written.

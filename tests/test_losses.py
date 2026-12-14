@@ -6,6 +6,7 @@ import pytest
 from conftest import TINY_TRUNK_CFGS
 from gwml.data.loader import snr_sample_weights
 from gwml.data.transforms import HEAD_ORDER, PARAM_COLUMNS
+from gwml.heads_spec import HEAD_SPECS
 from gwml.models import build_model
 from gwml.training.losses import MultiHeadTrainer
 
@@ -98,8 +99,11 @@ def test_collapse_metrics_present_per_head():
     trainer = _tiny_trainer({"weighting": "uncertainty"})
     names = {m.name for m in trainer.metrics}
     for head in HEAD_ORDER:
-        assert f"r2_{head}" in names
-        assert f"std_ratio_{head}" in names
+        if HEAD_SPECS[head].loss == "vmf":
+            assert f"kappa_{head}" in names
+        else:
+            assert f"r2_{head}" in names
+            assert f"std_ratio_{head}" in names
 
 
 def test_std_ratio_metric_matches_numpy():

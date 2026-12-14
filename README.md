@@ -18,6 +18,36 @@ trunk with configurable output heads and a pluggable model zoo.
 | [`docs/models/*.md`](docs/models/) | one per trunk: architecture, rationale, provenance, config knobs |
 | [`structure.md`](structure.md) | HDF5 file layout |
 
+## Dependencies
+
+`uv.lock` holds the exact version of every package, and `.python-version` pins the Python version.
+The ranges in `pyproject.toml` only limit how far an upgrade can move the direct dependencies.
+
+To set up or update any other PC, pull the latest commit and install exactly what is locked:
+
+```bash
+git pull
+uv sync --locked
+```
+
+To upgrade, do it on one machine only (the lab GPU machine):
+
+```bash
+uv lock --upgrade                              # newest versions the constraints allow
+uv sync --locked
+pytest -m "not slow"
+```
+
+If the tests pass, commit and push `uv.lock`.
+To undo an upgrade that has not been committed:
+
+```bash
+git restore uv.lock && uv sync --locked
+```
+
+Do not run `uv lock --upgrade` on the other PCs, because its result depends on what has been released by that day.
+The NVIDIA driver is not covered by the lock.
+
 ## Quick start (lab GPU machine)
 
 ```bash

@@ -1,0 +1,63 @@
+# Source-of-truth registry for every figure and table the paper (../gw_research_paper) uses;
+# read by sync_paper_assets.py.
+#
+# `source` is relative to the experiment root (experiments/phic_psi_poc-redo/).
+# `dest` is relative to the paper root. Figures sit next to the .tex sources; generated tables go to generated/,
+# and the section files `\input` them from there.
+#
+# Nothing is silently dropped: add, move or retire an entry in the same change as the paper's
+# \input or \includegraphics.
+#   active          -- copied by the sync script.
+#   unused          -- has a source here, but the paper does not use it.
+#   no_known_source -- in the paper, with no generating script; listed so it is clear this was checked.
+
+figures:
+    active:
+        sweep_ratio_vs_iota:
+            source: sweep_1_1_ratio_vs_iota.png
+            dest: sweep_1_1_ratio_vs_iota.png
+            producer: prereq_checks.py (CPU)
+            used_in: 003_prereq_study.tex
+        scatter_mchirp:
+            source: analysis_output/scatter_mchirp_20261019_125442.png
+            dest: scatter_mchirp_20261019_125442.png
+            producer: "analyse_predictions.py (GPU: model inference)"
+            used_in: 005_diagnostics.tex
+    unused: {}
+    no_known_source: {}
+
+tables:
+    active:
+        screen:
+            source: tables_output/generated/tab_screen.tex
+            dest: generated/tab_screen.tex
+            producer: scripts/make_tables.py (CPU)
+            used_in: 004_methods.tex
+        headline:
+            source: tables_output/generated/tab_headline.tex
+            dest: generated/tab_headline.tex
+            producer: scripts/make_tables.py (CPU)
+            used_in: 006_results.tex
+        bootstrap:
+            source: tables_output/generated/tab_bootstrap.tex
+            dest: generated/tab_bootstrap.tex
+            producer: scripts/make_tables.py (CPU)
+            used_in: 006_results.tex
+        sky:
+            source: tables_output/generated/tab_sky.tex
+            dest: generated/tab_sky.tex
+            producer: scripts/make_tables.py (CPU)
+            used_in: 006_results.tex
+        gate:
+            source: tables_output/generated/tab_gate.tex
+            dest: generated/tab_gate.tex
+            producer: scripts/make_tables.py (CPU)
+            used_in: 007_pre-registered-lambda-retune.tex
+    unused: {}
+    no_known_source:
+        population:
+            file: 004_methods.tex
+            note: Injection distributions, typed from the generator settings; not a run output.
+        claim_map:
+            file: 010_appendix1.tex
+            note: Claim-to-artifact map; prose, not numbers.

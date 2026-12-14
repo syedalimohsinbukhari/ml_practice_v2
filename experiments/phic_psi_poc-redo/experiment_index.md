@@ -1,7 +1,7 @@
 # φc/ψ Degeneracy PoC — Redo — Experiment Index
 
 **Branch**: `poc/phic-psi-degeneracy-redo`
-**Last updated**: 2026-12-14 09:53 +05:00
+**Last updated**: 2026-12-14 10:37 +05:00
 
 ---
 
@@ -74,7 +74,8 @@
 | `../gw_research_paper/references.bib` | 28 verified keys, carried from `thesis/references.bib` (itself from the original's `paper/paper1/references.bib`). |
 | [`paper_summary.md`](paper_summary.md) | **(2026-09-30)** Prose summary of the paper for external review (prospective supervisor): question, method, findings, how strong the evidence is (gate failure and the ungated substitute), limitations, and questions for the reviewer. Replaces the earlier annotated claim/section-table version, which is not kept in the repo. |
 | [`qvalue_carryover.md`](qvalue_carryover.md) | **(2026-10-19 16:03 +05:00)** Dated snapshot for the `q_value` branch: what this experiment established, the head-set decisions it bears on, stale text on `q_value`, what to cherry-pick (route B) and what to leave. Draft, not yet reviewed or copied to `q_value`. |
-| [`scripts/collect_figures.py`](scripts/collect_figures.py), [`scripts/figures_registry.yaml`](scripts/figures_registry.yaml) | Copy every figure `\includegraphics`'d by the paper (currently `sweep_1_1_ratio_vs_iota`, `scatter_mchirp`) from this experiment's `*_output/` directories into the root of `../gw_research_paper`. Moved here from the removed `paper/` directory on 2026-10-19; destination is now the sibling repo only. `--dry-run` verified after the move (prints both copies, writes nothing). |
+| [`scripts/sync_paper_assets.py`](scripts/sync_paper_assets.py), [`scripts/paper_registry.yaml`](scripts/paper_registry.yaml) | **(2026-12-14 10:37 +05:00)** The one way figures and tables reach `../gw_research_paper`: the registry lists each source and its place in the paper (`active`, `unused`, `no_known_source`), and the script only copies. `--dry-run` lists changes; `--check` exits 1 on a stale generated table, a paper copy that differs from its source, or an unregistered figure or typed table. Replaces `collect_figures.py` and `figures_registry.yaml`. Needs PyYAML. |
+| [`scripts/make_tables.py`](scripts/make_tables.py) | **(2026-12-14 10:37 +05:00)** Generates the paper's five numeric tables into `tables_output/generated/` and the chapter's screen table (`thesis/tab_screen.tex` and the marked block in the chapter `.md`) from `history.csv` and the report files, with source files pinned by timestamp. It never writes into the paper repo; `sync_paper_assets.py` does the copying. Never hand-edit a generated table. Log and summary → `tables_output/`. Needs the local `runs/` directory. |
 
 ## What's still open?
 

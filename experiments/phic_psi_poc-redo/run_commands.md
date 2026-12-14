@@ -151,6 +151,16 @@ Depends on Stage 4's FAIL verdict. Last λ value `preregistration_lam_retune.md`
 
 **Gate failed at λ=0.10 → per the preregistration's own Step 0 section: "λ alone insufficient for this architecture/head, post-formula-fix."** No further λ value is authorized. The one reading that did pass (`lam010_retune_b`/coa_phase) was checked against its training-time scatter plots (`runs/phic_psi_lam010_retune_b/20260915_181803/scatter/epoch_{0005,0080}.png`, already written by the training run, no extra GPU work) and found to be a std_ratio false-positive — a mode-collapsed constant output, not real per-sample learning. See `NOTES.md`'s 2026-09-16 correction for detail. This closes the λ-retune line of attack; Steps 1–3 never ran.
 
+## Paper figures and tables (CPU-only, updated 2026-12-14 10:37 +05:00)
+
+Run in this order; the last command changes nothing and must print `in sync`.
+
+| Command | Reads | Writes |
+|---|---|---|
+| `python experiments/phic_psi_poc-redo/scripts/make_tables.py` | pinned `runs/*/history.csv` and the `analysis_output/`, `bootstrap_output/`, `snr_output/`, `diagnostic_output/` reports | `tables_output/generated/tab_*.tex`, `thesis/tab_screen.tex`, the marked block in the chapter `.md`, `tables_output/tables_<ts>.{log,md}` |
+| `python experiments/phic_psi_poc-redo/scripts/sync_paper_assets.py` | `scripts/paper_registry.yaml` and the files it lists | figures and `generated/` tables in `../gw_research_paper` |
+| `python experiments/phic_psi_poc-redo/scripts/sync_paper_assets.py --check` | the same, plus the paper's `.tex` files | nothing; exit 1 if anything is out of sync |
+
 ## ⚠ Caveat: `run_full.py`'s default glob now matches every stage's configs, not just Stage 2's
 
 `run_full.py` with no `--configs` flag discovers every `config_*.yaml` in this directory — Stage 2's original seven, plus all four `config_lam0{05,10}_retune_{a,b}.yaml`. Running it bare again would retrain **everything**, and the blast radius is wider than just "wastes GPU time on already-done configs":

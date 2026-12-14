@@ -172,6 +172,7 @@ structure.md
 !**/inclination_*.log
 !**/prereq_checks_*.log
 !**/curriculum_dip_*.log
+!**/tables_*.log
 
 # LaTeX build artifacts
 *.aux

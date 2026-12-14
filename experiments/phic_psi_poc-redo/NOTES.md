@@ -756,3 +756,32 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
 - **Left alone.**
   The uncommitted `000_preamble.tex` and `main.tex` changes, which predate this session.
 
+## Paper tables generated from run outputs; trunk-screen table added (2026-12-14 10:30 +05:00)
+
+- **New.**
+  `scripts/make_tables.py` writes the paper's five numeric tables; the section files `\input` them.
+  The new one, the Round-1 screen, is in paper §4 and chapter §4.2, and replaces the inline R² triples.
+- **Existing tables unchanged (verified).**
+  Before the swap, the generated rows of the headline, bootstrap, sky and gate tables were identical to the typed ones.
+- **Screen table convention.**
+  Final-epoch (80) values from `history.csv` for every column.
+  §5 quotes the control R² at best weights, so the two differ (`cnn_attention` SNR 0.720 here, 0.749 there); the caption says so.
+  The down-selection numbers already in the text were final-epoch (**verified**).
+- **Build (verified).**
+  The paper builds (15 pages); the chapter fragment builds inside a wrapper that moves its `\usepackage` lines into a preamble.
+  On its own it stops at `\usepackage before \documentclass`, as the committed version also does.
+- **Not generated.**
+  The chapter's other tables are still typed; the paper's population table and appendix map hold no run results.
+
+## Registry and sync for paper figures and tables (2026-12-14 10:37 +05:00)
+
+- **Pattern.**
+  Taken from the GRB project's `codes-for-paper/` (read only): generators write inside the research repo, a registry maps each file to its place in the paper, and one script copies.
+- **Changed from the entry above.**
+  `make_tables.py` no longer writes into the paper; its tables live in `tables_output/generated/` and are copied to the paper's `generated/`.
+  `collect_figures.py` and `figures_registry.yaml` are replaced by `sync_paper_assets.py` and `paper_registry.yaml`.
+- **Added beyond the reference.**
+  `--check`, which also flags a figure or typed table the registry does not list.
+- **PyYAML.**
+  Declared in `pyproject.toml` but absent from this venv, so the old collect script could not run here; installed with `uv pip install`, on the author's instruction, without changing `pyproject.toml` or `uv.lock`.
+

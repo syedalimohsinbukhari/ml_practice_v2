@@ -100,3 +100,14 @@ This is what makes the deliverable "deep" rather than a repeat of the brief chat
 
 - No new training runs, no new diagnostic scripts, no new checkpoints.
 - No changes to either investigation's own recorded conclusions or verdicts — this task documents and reconciles, it does not relitigate what either investigation already decided.
+
+## Addendum (2026-12-23 14:01 +05:00)
+
+Applies to the context bullet about `poc_b`'s reconstruction property.
+
+- The "undisclosed ground-truth-assisted branch reconstruction" property of `poc_b`'s individual-angle bootstrap numbers is not real.
+  `bootstrap_ang_mae.py` passes the raw head output to `transforms.inverse`, a plain `arctan2` with no access to the truth; `reconstruct_phic_psi` (`formulae_reference.md` A.8) is called only from `validation_script.py` (**verified**, source, both investigations' copies of the bootstrap script).
+  Truth-assisted branch choice would have brought even an uninformative predictor to π/8 ≈ 0.39 rad on φc; `poc_b` reads 1.572 against chance 1.571 (**verified**, arithmetic against `bootstrap_output/bootstrap_ang_mae_20260916_113955.md`).
+- The real limitation runs the other way.
+  poc-mode training sees only 2φc ± 2ψ, which does not fix the individual heads' branch, so exact learning of the combinations would still read chance on each individual angle (**inferred**).
+  For `poc_b`, the individual-angle tests are therefore silent about the combinations; the evidence there is the flat combo loss (UNINTERPRETABLE under the gate) and the near-constant collapse of both heads (`NOTES.md`, entry of 2026-12-23 14:01 +05:00).

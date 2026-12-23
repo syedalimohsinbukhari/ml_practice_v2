@@ -340,3 +340,14 @@ The original's side of that comparison was not rechecked (**unknown**).
   Verdict B's "certified 4-model set" does not apply to them.
 - The reading of `inclination` as a small real signal (§3.5 and §6) is superseded for the redo by the 2026-09-23 scatter: partial mode collapse, no diagonal trend (`UNDERSTANDING.md` §4.3).
   The original's side was not rechecked (**unknown**).
+
+## Addendum (2026-12-23 14:01 +05:00)
+
+Applies to §3.3, §4 and §5.
+
+- The "undisclosed ground-truth-assisted branch reconstruction" property of `poc_b`'s individual-angle bootstrap numbers is not real.
+  `bootstrap_ang_mae.py` passes the raw head output to `transforms.inverse`, a plain `arctan2` with no access to the truth; `reconstruct_phic_psi` (`formulae_reference.md` A.8) is called only from `validation_script.py` (**verified**, source, both investigations' copies of the bootstrap script).
+  Truth-assisted branch choice would have brought even an uninformative predictor to π/8 ≈ 0.39 rad on φc; `poc_b` reads 1.572 against chance 1.571 (**verified**, arithmetic against `bootstrap_output/bootstrap_ang_mae_20260916_113955.md`).
+- The real limitation runs the other way.
+  poc-mode training sees only 2φc ± 2ψ, which does not fix the individual heads' branch, so exact learning of the combinations would still read chance on each individual angle (**inferred**).
+  For `poc_b`, the individual-angle tests are therefore silent about the combinations; the evidence there is the flat combo loss (UNINTERPRETABLE under the gate) and the near-constant collapse of both heads (`NOTES.md`, entry of 2026-12-23 14:01 +05:00).

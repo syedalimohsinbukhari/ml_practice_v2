@@ -1,0 +1,23 @@
+pycbc 2.9.0; IMRPhenomD m1=35.0 m2=25.0, f_lower=20.0 Hz, 6 sky positions, 16-point sweeps, seed 20261223
+ι=0.050 cos=+0.999  pycbc spread A=1.0000 B=0.0000   toy A=1.0000 B=0.0000
+ι=0.400 cos=+0.921  pycbc spread A=1.0000 B=0.0017   toy A=1.0000 B=0.0017
+ι=0.785 cos=+0.707  pycbc spread A=0.9996 B=0.0294   toy A=0.9996 B=0.0294
+ι=1.200 cos=+0.362  pycbc spread A=0.9768 B=0.2140   toy A=0.9768 B=0.2140
+ι=1.550 cos=+0.021  pycbc spread A=0.7358 B=0.6772   toy A=0.7359 B=0.6771
+ι=2.742 cos=-0.921  pycbc spread A=0.0017 B=1.0000   toy A=0.0017 B=1.0000
+ι=3.092 cos=-0.999  pycbc spread A=0.0000 B=1.0000   toy A=0.0000 B=1.0000
+ι=5.883 cos=+0.921  pycbc spread A=1.0000 B=0.0017   toy A=1.0000 B=0.0017
+
+Relative strain change under shifts (max over ι × 3 sky positions):
+  φc+π (C2, expect 0)                  min=5.414e-15 max=7.922e-15
+  φc+π/2, ψ+π/2 (C2, expect 0)         min=4.977e-15 max=7.330e-15
+  φc+π/2 alone (control, expect 2)     min=2.000e+00 max=2.000e+00
+  ψ+π/2 alone (control, expect 2)      min=2.000e+00 max=2.000e+00
+
+Controls (shift alone negates strain): PASS
+Toy reproduction (combo_A for cos ι > 0.5): PASS
+Real generator, cos ι > 0.5: well-constrained = ['combo_A']
+Real generator, cos ι < -0.5: well-constrained = ['combo_B']
+config_poc.yaml assignment for cos ι ≥ 0: combo_B
+
+Report: /home/syedalimohsinbukhari/PycharmProjects/ml_practice_v2/experiments/phic_psi_poc-redo/pycbc_combo_check_output/pycbc_combo_check_20261223_150143.md

@@ -170,6 +170,16 @@ Run in this order; the last command changes nothing and must print `in sync`.
 
 Then run `scripts/sync_paper_assets.py` and its `--check`.
 
+## Post-audit checks (added 2026-12-23 15:10 +05:00)
+
+| Command | Where | Writes |
+|---|---|---|
+| `../ml-gw-search/.venv/bin/python experiments/phic_psi_poc-redo/pycbc_combo_check.py` | CPU, needs pycbc (✅ run 2026-12-23 15:10) | `pycbc_combo_check_output/pycbc_combo_check_<ts>.{log,md}` |
+| `python experiments/phic_psi_poc-redo/combo_bootstrap.py` | GPU machine (inference, four runs) | `combo_bootstrap_output/combo_bootstrap_<ts>.{log,md}`, `combo_predictions_<ts>.npz` |
+| `python experiments/phic_psi_poc-redo/inclination_cos_eval.py` | GPU machine (inference, four runs) | `inclination_output/inclination_cos_<ts>.{log,md}`, `inclination_cos_scatter_<ts>.{png,pdf}`, `inclination_cos_predictions_<ts>.npz` |
+
+Both GPU scripts read the Round-1 checkpoints through `latest_run_dir`, like every Stage 2b script, and check that they reproduce the 2026-09-16 individual-angle numbers; a mismatch is flagged in the report.
+
 ## ⚠ Caveat: `run_full.py`'s default glob now matches every stage's configs, not just Stage 2's
 
 `run_full.py` with no `--configs` flag discovers every `config_*.yaml` in this directory — Stage 2's original seven, plus all four `config_lam0{05,10}_retune_{a,b}.yaml`. Running it bare again would retrain **everything**, and the blast radius is wider than just "wastes GPU time on already-done configs":

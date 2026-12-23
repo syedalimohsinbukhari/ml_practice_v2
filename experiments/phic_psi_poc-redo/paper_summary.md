@@ -83,7 +83,8 @@ The gate's failure also yielded a methodological lesson we report as a contribut
   `poc_a` and `tcn` are two runs of one configuration and differ on $\psi$ ($\text{circ}_r$ 0.966 vs. 0.629; collapsed vs. not).
   Single-run differences between configurations should be read with that spread in mind; the null does not rest on any such difference.
   The cause of the spread is not established.
-- **Reconstructed branch.** The combination model's individual-head bootstrap numbers rely on ground-truth-assisted branch reconstruction, which does not change the verdict but is disclosed.
+- **Combination model's individual angles.** The combination model is trained only on $2\varphi_c \pm 2\psi$, which does not fix its individual angles' branch, so even exact learning of the combinations would leave its individual-angle errors at chance.
+  For that model the evidence is the flat combination loss and the near-constant collapse of both heads, not the individual-angle tests.
 - **Probe parked.** A perturbation-trace probe failed its own positive control on every model and is parked, not closed.
 - **Unrun checks.** A synthetic-data ablation, a high-SNR ($25$–$30$) validation set or Fisher-matrix bound to separate degeneracy from a sensitivity floor, dataset regeneration from a version-controlled generator, and a joint $(\hat\varphi_c, \hat\psi)$ scatter to test for the degenerate ridge were all not run.
 - **No adversarial review yet.** The manuscript states that it has not been through independent adversarial review.

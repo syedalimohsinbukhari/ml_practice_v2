@@ -232,6 +232,7 @@ Histograms confirm this visually, not just via the summary statistic (`analysis_
 **`coa_phase`/`polarization_angle`: not statistically distinguishable from chance in any of the 4 models** (α=0.05) — most read *worse* than the shuffle-null, consistent with the collapse finding above (a constant/wrong-population-bias output should indeed read at-or-below chance, not indistinguishably-at-chance). This is the clean, formal, ungated version of "the loss looks flat" — a real significance test, independent of whether the preregistration's Step 0 std_ratio gate ever cleared (it didn't, at any λ), and it agrees with every other method in this batch.
 
 **Caveat specific to `poc_b`:** `preregistration_lam_retune.md`'s own Step 1 section already flagged that `poc_b`'s individual `coa_phase`/`polarization_angle` predictions aren't raw model outputs — they're reconstructed from `combo_A`/`combo_B` via the branch-disambiguation machinery (`formulae_reference.md` A.8), which **uses ground truth to pick the closest-matching branch among 8 candidates**, and that document explicitly says not to build a significance test on this reconstruction for exactly that reason. `bootstrap_ang_mae.py` does test it anyway (ported directly from the original, which had the same property against its own then-wrong formula). This matters for interpretation, but it cuts in the safe direction here: ground-truth-assisted branch selection can only make a reconstructed prediction look *more* accurate than a genuinely blind one, not less — so if anything this test is biased toward finding false-positive significance for `poc_b`, and it still came back non-significant. The null holds up despite, not because of, the caveat. **`poc_a`/`tcn`/`cnn_attention`'s null readings have no such caveat** — those are baseline-mode models with direct individual-head supervision, no reconstruction involved.
+  **[Superseded 2026-12-23 14:01 +05:00: this caveat is wrong; `bootstrap_ang_mae.py` reads the raw heads without the truth, and the real limitation runs the other way. See the entry of that date below.]**
 
 **`inclination` is significant, positively, for all 4 models — an unflagged assumption in this investigation's own methodology needs a caveat now.** `inclination_stratification.py` (this redo's, and the original's) explicitly frames inclination as "the known-uninformative inclination head," used as a same-model noise floor for judging whether `coa_phase`/`polarization_angle`'s band-to-band deviations are real. That framing is not quite right: inclination carries a small but statistically real signal from strain in every model tested here, most strongly for `cnn_attention` (p=0.0003, z=+3.58σ). **Effect size, however, is small — observed ang_MAE is only ~0.02–0.04 rad better than the null mean, well below this investigation's own pre-established 0.10 rad materiality floor** (`preregistration_lam_retune.md`'s Step 2, reused here as the relevant yardstick even though this isn't a preregistered test). Read together: inclination is a small, real, population-level bias, not literally pure noise, but also not a practically meaningful recovered signal — "small-but-real, sub-floor" is the accurate description, not "uninformative." This doesn't overturn anything already concluded (the `coa_phase`/`polarization_angle` null stands either way), but any future argument that leans on inclination as a strict noise floor should carry this caveat.
 
@@ -785,3 +786,62 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
 - **PyYAML.**
   Declared in `pyproject.toml` but absent from this venv, so the old collect script could not run here; installed with `uv pip install`, on the author's instruction, without changing `pyproject.toml` or `uv.lock`.
 
+## `poc_b` reconstruction caveat corrected; three chapter fixes (2026-12-23 14:01 +05:00)
+
+- **No ground-truth branch reconstruction in the bootstrap (verified, source).**
+  `bootstrap_ang_mae.py` passes `trainer.predict` output to `transforms.inverse`, which for periodic heads is a plain `arctan2` on the raw head (`src/gwml/data/transforms.py`, `inverse_head`).
+  `reconstruct_phic_psi` (A.8) is called only from the two `validation_script.py` files.
+  `poc_b` has raw `coa_phase`/`polarization_angle` heads; poc mode builds the combinations from them (`trainer.py`, `_build_combo_vectors`).
+- **The numbers agree (verified, arithmetic).**
+  Truth-assisted choice among the four φc branches would bring an uninformative predictor to π/8 ≈ 0.39 rad; `poc_b` reads 1.572 against chance 1.571.
+- **The real limitation (inferred, checked by an ad hoc simulation not kept in the repo).**
+  2φc ± 2ψ is unchanged by (φc + π, ψ) and (φc + π/2, ψ + π/2), so poc-mode training does not tie the individual heads to the true branch.
+  A model that learned both combinations exactly, with a branch independent of the truth, scores π/2 and π/4 on the individual angles, which is chance (simulation: 1.569 and 0.788 rad).
+  So `poc_b`'s individual-angle results (collapse table, bootstrap, SNR and inclination stratification) say nothing about the combinations.
+  The evidence for `poc_b` is the flat combo loss, itself UNINTERPRETABLE under the gate, and the near-constant collapse of both heads (circ_r 0.971, 1.000), which forces near-constant combinations.
+  The ridge test remains the direct check.
+- **Corrected in place.**
+  Chapter §8.3 and appendix (`.md` and `.tex`), paper `008_discussion.tex`, `paper_summary.md`, `experiment_index.md`.
+  Dated addenda in `closing_summary.md`, `original_vs_redo_comparison.md` and `deep_comparison_task.md`.
+  `preregistration_lam_retune.md` is untouched, and its Step 1 already had this right: `poc_b`'s individual heads get no individual gradient, so it prescribed a bootstrap on the combination angles instead, gated behind Step 0, which never passed.
+  That combination-angle bootstrap, run post hoc, would be the cheapest direct test (not run; needs the GPU machine).
+- **Chapter §6.5 (and paper).**
+  "Combo loss flat for every model" narrowed to `poc_b`, the only model that trains on or logs the combinations; the std_ratio failure signature scoped to `poc_a`, `poc_b` and post hoc `tcn`, with `cnn_attention` passing the gate and still at chance (`diagnostic_output/diagnostic_gate_all_models_20261130_104835.md`).
+- **Chapter §6.6 (and paper).**
+  `cnn_attention` reads DIRECTIONAL on φc and ψ in `perturbation_trace_early_20260916_114129.md` (t = −0.56, +0.94); now reported per case, carrying no weight.
+- **Chapter §6.7.**
+  The `tcn`/φc edge-on deviation (−0.0457) no longer attributed to "the model with the unresolved std_ratio pathology", since `poc_a` and `poc_b` fail the gate too; it is worse than chance and `poc_a`, the same configuration, reads +0.0028.
+  The paper has no such sentence.
+- **Not done.**
+  Nothing committed, no training or evaluation run.
+
+## External audit checked; real-generator combination check; two GPU scripts prepared (2026-12-23 15:10 +05:00)
+
+- **Audit.**
+  `antigravity_audit/ANTIGRAVITY_AUDIT.md` (2026-12-21), an independent read of this directory without access to `src/gwml/`, `runs/` or the dataset.
+  Its C3 is the branch-reconstruction error corrected in the entry above, found independently.
+- **C1, inverted combination assignment (verified, real generator).**
+  `pycbc_combo_check.py` follows `ml-gw-search/mlgwsc-1/gen.py` (IMRPhenomD, f_lower 20 Hz, H1/L1 `project_wave`) and sweeps one combination with the other fixed.
+  The strain depends on combo_A (2φc+2ψ) where cos ι > 0 and on combo_B where cos ι < 0; at ι = 0.05 the sweep spreads are 1.0000 vs 0.0000, at π/4 0.9996 vs 0.0294 (`pycbc_combo_check_output/pycbc_combo_check_20261223_150143.md`).
+  The toy model in `curriculum.py` gives the same numbers to four decimals, so the audit's handedness worry does not apply; the toy model was right and Step 1.1 misread it.
+  `prereq_checks.py`'s own ι = 0 harness already held 2φc+2ψ fixed and found the signal constant, which contradicts its sweep verdict.
+  `config_poc.yaml` (and both λ retunes) weight combo_B fully for cos ι ≥ 0 and combo_A by sin²ι, i.e. the observable combination gets zero weight face-on and 0.5 at 45°.
+  Why the sweep picked combo_B (Pearson correlation on a wrapped angle, scale-blind, duplicated endpoint) is the audit's explanation, **not checked**.
+- **C2, exact 4-fold invariance (verified, real generator).**
+  Strain change under (φc+π, ψ) and (φc+π/2, ψ+π/2) is at most 8e-15 relative; single shifts negate it (control, exactly 2).
+  So the individual angles cannot be learned at any ι or SNR; the baseline-mode nulls are expected by construction.
+  With the `poc_b` result above, nothing in the ungated battery tests whether 2φc ± 2ψ is recoverable; that rests on `poc_b` alone, trained with the inverted assignment.
+- **M1, std_ratio (verified for `poc_b` ψ only).**
+  Raw ψ norms in the Check 6 log are 0.75–0.83; a constant vector near (−0.37, −0.72) gives r·|sin(θ₀ − π/4)| ≈ 0.25, the gate's 0.251.
+  The low reading is the collapse angle, not a shrinking norm; `poc_a`/`tcn` not checked (needs `history.csv` and predictions).
+- **m1 (verified).** Fig. 5.2 has seven panels and legend labels φc ± 2ψ from `diagnostic_checks.py`'s own label table.
+- **M2 (inclination, cos ι): plausible, untested.** `analysis_output/scalar_predictions_20261019_125442.npz` holds no inclination predictions.
+- **Not checked:** M3, M4 (single seed, `min_lr` and down-selection already on record), m2, m4–m7.
+- **Changed.**
+  Chapter §6.5 (std_ratio sentence), Fig. 5.2 caption, a new first bullet in §8.3 and two appendix rows, `.md` and `.tex`; paper `006_results.tex` and `008_discussion.tex` (paper builds, 15 pages).
+  The conclusion sections are not rewritten yet; that waits for the two GPU results.
+- **New scripts.**
+  `combo_bootstrap.py` (combination-angle permutation test, observable vs. unobservable combination by sign of cos ι, in bands) and `inclination_cos_eval.py` (cos ι recovery), sharing `posthoc_common.py`; both include an mchirp positive control and `combo_bootstrap.py` a reproduction check of the 2026-09-16 individual numbers.
+  Dry-run on CPU with synthetic predictions that learn only the observable combination with random branches: observable z ≈ +100; the unobservable control stayed near chance (z −0.5 to −0.1) for three runs but read z = +3.1 pooled and +2.4 face-on for `poc_a`, not explained (probably a random-number artefact of the synthetic data, **not checked**). So the test detects what the individual-angle test cannot. Not run on the checkpoints.
+  `.gitignore` negations added for `pycbc_combo_check_*.log` and `combo_bootstrap_*.log`.
+- **Not done.** Nothing committed; no training.

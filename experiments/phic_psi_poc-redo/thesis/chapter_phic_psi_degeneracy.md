@@ -192,7 +192,7 @@ Sky position is a weaker control: its mean great-circle separation is 77.5°–8
 Inclination is deliberately excluded from this positive-control list for a documented, code-level reason — its Huber-loss, non-normalized path is architecturally distinct from φ_c/ψ's — not omitted quietly; its own, more nuanced result is presented on its own terms in §6.7.
 
 > **Figure 5.1.** True label distributions (Check 1) — `diagnostic_output/true_label_distributions.png`. The declination, inclination and polarization panels show only part of each stored range, so about half the samples are not plotted; the resultants for inclination and polarization use all samples, and the declination value is not meaningful for a non-periodic angle.
-> **Figure 5.2.** Combo/circular-loss trajectories for `poc_redo_b`, all 80 epochs — `diagnostic_output/combo_loss_trajectories.png`.
+> **Figure 5.2.** Circular-loss trajectories for all seven Round-1 runs over 80 epochs, training and validation: the two combination losses for `poc_b`, the individual φ_c and ψ losses for the other six — `diagnostic_output/combo_loss_trajectories.png`. The legend's φ_c ± 2ψ labels are stale; the plotted combinations are 2φ_c ± 2ψ (`diagnostic_checks.py` keeps its own label table).
 > **Figure 5.3.** Uncertainty-weighting exp(−s) trajectories per head — `diagnostic_output/logvar_trajectories.png`.
 > **Figure 5.4.** Positive-control recovery (chirp mass, merger time, SNR) for the four Round-1 models — `analysis_output/scatter_{mchirp,merger_time,snr}_20261019_125442.png`. `poc_a` and `tcn` are two runs of one configuration.
 
@@ -267,12 +267,15 @@ The only such trend in φ_c, in `tcn`, does not reproduce in `poc_a`, the other 
 
 ### 6.5 Loss trajectory and failure signature
 
-Across all 80 epochs, combination-space circular loss is flat within noise for every model.
-The failure signature these checkpoints show is std_ratio settling low from early training (§7), not validation loss creeping upward late in training.
+Across all 80 epochs, `poc_b`'s combination-space circular loss is flat within noise (Fig. 5.2); `poc_b` is the only one of the four models trained on, and logging, the combinations.
+The pre-registered gate's criterion fails in `poc_a`, `poc_b` and, post hoc, `tcn` (§7), but a low std_ratio is not by itself evidence of a shrinking raw output: for a collapsed head it reads the collapse angle (§7.2).
+For `poc_b`'s ψ head the raw norms are 0.75–0.83 (`diagnostic_output/diagnostic_checks_20260916_113913.log`), and a constant output at its collapse angle gives std_ratio ≈ 0.25, the value on which it fails the gate (0.251).
+`cnn_attention` does not share it: its std_ratio stays inside the gate band for all 80 epochs (§7.4), yet its φ_c/ψ ang_MAE sits at the null all the same (Table 6.1).
 
 ### 6.6 The perturbation-trace probe: parked, not closed
 
 This study's calibration stage for the multi-step perturbation trace failed on its own pre-declared terms for **every one of the four models**: the mchirp positive control never reads DIRECTIONAL even under the favorable fresh-init-plus-warmup conditions designed to make it read that way (`perturbation_trace_output/perturbation_trace_early_20260916_114129.md`).
+One exception within that untrusted output is reported here rather than averaged away: `cnn_attention` reads DIRECTIONAL on both φ_c and ψ at the `early` stage, while its own mchirp control does not, and neither probe-loss change is significant (t = −0.56 for φ_c, +0.94 for ψ), so the escalation rule is not triggered and the reading carries no weight.
 No salvage was attempted: `final` was never run, because its output would be untrusted by this study's own rule regardless.
 The probe is stated here as **parked, not closed** — an open instrument-calibration problem, not a resolved confound — and is carried forward as future work (§8.5) rather than presented with any closure language.
 
@@ -297,7 +300,8 @@ It is no longer a clean noise-floor test; it is a descriptive comparison against
 | coa_phase | +0.0028 | +0.0123 | −0.0457 | +0.0039 |
 | polarization_angle | −0.0019 | +0.0043 | −0.0240 | −0.0063 |
 
-No model clears the 0.10 rad floor in either direction; the largest-magnitude deviation (`tcn`/coa_phase, −0.0457) is again the model with the unresolved std_ratio pathology, consistent with instability rather than recovery.
+No model clears the 0.10 rad floor in either direction.
+The largest-magnitude deviation (`tcn`/coa_phase, −0.0457) is worse than chance, not better, and `poc_a`, the other run of the same configuration, reads +0.0028 in the same cell, so it does not reproduce across runs.
 A companion check on a known-good, non-angular control (chirp mass, banded the same way) shows small band-to-band spread (MAE spread 0.051–0.081, R² spread 0.006–0.017 across the four models; `inclination_output/inclination_control_stratification_20260916_113639.md`) — ruling out the banding scheme itself as an alternative explanation for the deviations above, independent of the noise-floor reframing.
 
 ### 6.8 A new finding: `cnn_attention`'s partial sky-localization skill
@@ -405,10 +409,24 @@ The memorization-gap check was run uniformly across all four down-selected model
 
 Recorded in roughly descending order of concern.
 
+- **The poc-mode run was trained with the combination assignment inverted, and the individual angles cannot be learned by construction; both found after the conclusions in this chapter were written.**
+  On the dataset's own generator (PyCBC IMRPhenomD, H1 and L1 projection), the strain depends on 2φ_c + 2ψ where cos ι > 0 and on 2φ_c − 2ψ where cos ι < 0, as `curriculum.py`'s toy model also gives; Step 1.1 named the opposite, so `config_poc.yaml` weights 2φ_c − 2ψ fully for cos ι ≥ 0 and 2φ_c + 2ψ only by sin²ι (`pycbc_combo_check_output/pycbc_combo_check_20261223_150143.md`).
+  The same check confirms that the strain is exactly invariant under (φ_c + π, ψ) and (φ_c + π/2, ψ + π/2), with relative change below 10⁻¹⁴, so no regression on the individual angles can beat chance at any inclination or SNR.
+  The baseline-mode results in Tables 6.1, 6.3, 6.4 and 6.7 are therefore expected by construction and say nothing about the combinations.
+  Whether the combinations can be recovered rests on `poc_b` alone, trained under the inverted assignment; the conclusion is to be revisited once the combination-angle bootstrap (`combo_bootstrap.py`) has run.
 - **The pre-registered metric-health gate never cleared on the two models it covers, at any λ.**
   The one pass found elsewhere (`cnn_attention`) is post hoc (§7.4).
   §8.1 argues why the broader battery is nonetheless trustworthy; a skeptical reader may reasonably weigh this differently.
-- **`poc_b`'s individual coa_phase/polarization_angle bootstrap numbers rest on ground-truth-assisted branch reconstruction, not previously disclosed.** `bootstrap_ang_mae.py`'s `transforms.inverse` call, for poc-mode models, routes through the branch-disambiguation machinery of `formulae_reference.md` §A.8, which by construction needs the true angle to select the correct branch among the naive eight reconstruction candidates. It does not change the verdict — `poc_b` reads non-significant for both heads regardless, and ground-truth-assisted branch selection can only bias a reconstruction toward looking *more* accurate than a blind one, never less — but it is disclosed here explicitly, per this chapter's own citation-discipline standard.
+- **`poc_b`'s individual coa_phase/polarization_angle results cannot detect learning of the combinations.**
+  An earlier draft of this section stated instead that these bootstrap numbers rest on ground-truth-assisted branch reconstruction; that was wrong.
+  `bootstrap_ang_mae.py` reads `poc_b`'s raw φ_c and ψ heads through `transforms.inverse`, a plain arctan2 on the head output with no access to the true angles (`src/gwml/data/transforms.py`, `inverse_head`); the truth-using reconstruction of `formulae_reference.md` §A.8 is called only from `validation_script.py` (verified by code inspection).
+  The reported numbers agree: choosing among the four φ_c branches with the truth would bring even an uninformative predictor down to ang_MAE = π/8 ≈ 0.39 rad, against the observed 1.572 rad (Table 6.1).
+  The real limitation runs the other way.
+  `poc_b` is supervised only on 2φ_c ± 2ψ, which is unchanged by the joint shifts (φ_c + π, ψ) and (φ_c + π/2, ψ + π/2), so nothing ties its individual heads to the true branch.
+  A model that had learned both combinations exactly but picked its branch independently of the truth would still score π/2 on φ_c and π/4 on ψ, exactly the chance values (inferred from the branch structure).
+  For `poc_b`, the individual-angle rows of Tables 6.1, 6.3, 6.4 and 6.7 are therefore not evidence about the combinations.
+  That evidence is the flat combination loss (§6.1), which the gate leaves formally uninterpretable (§7), and the collapse itself: both heads are near-constant (circ_r 0.971 and 1.000), so the combinations they imply are near-constant too, as the forward-pass snapshot in §6.1 shows directly.
+  The joint ridge check (§8.5 (iv)) would test the combinations without relying on either.
 - **ι's noise-floor comparison (§6.7) mixes two non-identically-distributed loss paths.** ι is trained with Huber loss on a raw two-vector; φ_c/ψ with circular loss on a normalized vector. The two heads' finite-sample fluctuation distributions are not strictly comparable even before accounting for the fact that ι itself is partially mode-collapsed rather than cleanly random — a second, independent reason (beyond the noise-floor reframing already applied) to read §6.7 as descriptive rather than as a formal statistical calibration.
 - **The down-selection from five trunk families to two (§4.2) used positive-control R² with no numeric threshold**, and the three dropped families were never run through the ungated battery (§8.2).
 - **The perturbation-trace probe (§6.6) is open, not closed**, and no salvage attempt was made.
@@ -485,9 +503,13 @@ All paths relative to `experiments/phic_psi_poc-redo/`.
 | Table 7.2, std_ratio false-positive (§7.2) | `diagnostic_output/diagnostic_logvar_gate_20260916_085902.md`; scatter PNGs at `runs/phic_psi_lam010_retune_b/20260915_181803/scatter/epoch_{0005,0080}.png` |
 | Post hoc gate readings (§7.4) | `diagnostic_gate_all_models.py`, `diagnostic_output/diagnostic_gate_all_models_20261130_104835.{log,md,png,pdf}`; scatter PNGs at `runs/phic_psi_redo_cnn_attention/20260915_054256/scatter/epoch_{0040,0080}.png` |
 | Memorization-gap table (§8.2) | `diagnostic_output/redo_models_train_val_loss.{png,pdf}`; `NOTES.md` "Second batch ported" table |
-| Undisclosed poc_b reconstruction property (§8.3) | `bootstrap_ang_mae.py` lines ~200/216; `formulae_reference.md` §A.8; `closing_summary.md` |
+| Inverted combination assignment; exact 4-fold invariance (§8.3) | `pycbc_combo_check.py`, `pycbc_combo_check_output/pycbc_combo_check_20261223_150143.{log,md}` |
+| `poc_b` individual-angle results blind to combinations (§8.3) | `bootstrap_ang_mae.py` lines ~210–212; `src/gwml/data/transforms.py` `inverse_head`; `trainer.py` `_build_combo_vectors`; `formulae_reference.md` §A.8 |
 
-One number in this chapter is *derived* rather than printed in its source artifact, flagged here under this chapter's own traceability rule: the Bonferroni threshold 0.00417 in §6.3/§6.7 is 0.05/12, arithmetic on the twelve bootstrap tests, not a value stated in `bootstrap_ang_mae_20260916_113955.md` itself.
+Three numbers in this chapter are *derived* rather than printed in a source artifact, flagged here under this chapter's own traceability rule.
+The Bonferroni threshold 0.00417 in §6.3/§6.7 is 0.05/12, arithmetic on the twelve bootstrap tests, not a value stated in `bootstrap_ang_mae_20260916_113955.md` itself.
+The π/8 ≈ 0.39 rad in §8.3 is the mean distance from a uniformly placed prediction to the nearest of four points spaced π/2 apart, whose error is uniform on [0, π/4].
+The std_ratio ≈ 0.25 in §6.5 is r·|sin(θ₀ − π/4)| for `poc_b`'s raw ψ vectors in the Check 6 log (about (−0.37, −0.72), norm ≈ 0.8).
 
 ## Suggested citation keys (to resolve against thesis bibliography)
 

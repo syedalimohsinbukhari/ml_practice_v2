@@ -173,6 +173,8 @@ structure.md
 !**/prereq_checks_*.log
 !**/curriculum_dip_*.log
 !**/tables_*.log
+!**/pycbc_combo_check_*.log
+!**/combo_bootstrap_*.log
 
 # LaTeX build artifacts
 *.aux

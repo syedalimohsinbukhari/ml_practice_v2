@@ -270,7 +270,7 @@ Inclination is deliberately excluded from this positive-control list for a docum
 \begin{figure}[tbp]
     \centering
     \includegraphics[width=0.9\textwidth]{combo_loss_trajectories.png}
-    \caption{Combo/circular-loss trajectories for \texttt{poc\_redo\_b}, all 80 epochs.}
+    \caption{Circular-loss trajectories for all seven Round-1 runs over 80 epochs, training and validation: the two combination losses for \texttt{poc\_b}, the individual $\varphi_c$ and $\psi$ losses for the other six. The legend's $\varphi_c \pm 2\psi$ labels are stale; the plotted combinations are $2\varphi_c \pm 2\psi$ (\texttt{diagnostic\_checks.py} keeps its own label table).}
     \label{fig:phicpsi:redo:comboloss}
 \end{figure}
 
@@ -389,13 +389,16 @@ The only such trend in $\varphi_c$, in \texttt{tcn}, does not reproduce in \text
 \subsection{Loss trajectory and failure signature}
 \label{sec:phicpsi:lam0}
 
-Across all 80 epochs, combination-space circular loss is flat within noise for every model.
-The failure signature these checkpoints show is $\text{std\_ratio}$ settling low from early training (\S\ref{sec:phicpsi:prereg}), not validation loss creeping upward late in training.
+Across all 80 epochs, \texttt{poc\_b}'s combination-space circular loss is flat within noise (Fig.~\ref{fig:phicpsi:redo:comboloss}); \texttt{poc\_b} is the only one of the four models trained on, and logging, the combinations.
+The pre-registered gate's criterion fails in \texttt{poc\_a}, \texttt{poc\_b} and, post hoc, \texttt{tcn} (\S\ref{sec:phicpsi:prereg}), but a low $\text{std\_ratio}$ is not by itself evidence of a shrinking raw output: for a collapsed head it reads the collapse angle (\S\ref{sec:phicpsi:prereg:outcome}).
+For \texttt{poc\_b}'s $\psi$ head the raw norms are $0.75$--$0.83$ (\texttt{diagnostic\_output/diagnostic\_checks\_20260916\_113913.log}), and a constant output at its collapse angle gives $\text{std\_ratio} \approx 0.25$, the value on which it fails the gate ($0.251$).
+\texttt{cnn\_attention} does not share it: its $\text{std\_ratio}$ stays inside the gate band for all 80 epochs (\S\ref{sec:phicpsi:prereg:posthoc}), yet its $\varphi_c/\psi$ ang\_MAE sits at the null all the same (Table~\ref{tab:phicpsi:redo:headline}).
 
 \subsection{The perturbation-trace probe: parked, not closed}
 \label{sec:phicpsi:perturbation}
 
 This study's calibration stage for the multi-step perturbation trace failed on its own pre-declared terms for \textbf{every one of the four models}: the mchirp positive control never reads DIRECTIONAL even under the favorable fresh-init-plus-warmup conditions designed to make it read that way (\texttt{perturbation\_trace\_output/perturbation\_trace\_early\_20260916\_114129.md}).
+One exception within that untrusted output is reported here rather than averaged away: \texttt{cnn\_attention} reads DIRECTIONAL on both $\varphi_c$ and $\psi$ at the \texttt{early} stage, while its own mchirp control does not, and neither probe-loss change is significant ($t = -0.56$ for $\varphi_c$, $+0.94$ for $\psi$), so the escalation rule is not triggered and the reading carries no weight.
 No salvage was attempted: \texttt{final} was never run, because its output would be untrusted by this study's own rule regardless.
 The probe is stated here as \textbf{parked, not closed} --- an open instrument-calibration problem, not a resolved confound --- and is carried forward as future work (\S\ref{sec:phicpsi:future}) rather than presented with any closure language.
 
@@ -429,7 +432,8 @@ It is no longer a clean noise-floor test; it is a descriptive comparison against
     \end{tabular}
 \end{table}
 
-No model clears the $0.10$~rad floor in either direction; the largest-magnitude deviation (\texttt{tcn}/coa\_phase, $-0.0457$) is again the model with the unresolved $\text{std\_ratio}$ pathology, consistent with instability rather than recovery.
+No model clears the $0.10$~rad floor in either direction.
+The largest-magnitude deviation (\texttt{tcn}/coa\_phase, $-0.0457$) is worse than chance, not better, and \texttt{poc\_a}, the other run of the same configuration, reads $+0.0028$ in the same cell, so it does not reproduce across runs.
 A companion check on a known-good, non-angular control (chirp mass, banded the same way) shows small band-to-band spread (MAE spread $0.051$--$0.081$, R\textsuperscript{2} spread $0.006$--$0.017$ across the four models; \texttt{inclination\_output/inclination\_control\_stratification\_20260916\_113639.md}) --- ruling out the banding scheme itself as an alternative explanation for the deviations above, independent of the noise-floor reframing.
 
 \subsection{A new finding: \texttt{cnn\_attention}'s partial sky-localization skill}
@@ -573,12 +577,24 @@ The memorization-gap check was run uniformly across all four down-selected model
 Recorded in roughly descending order of concern.
 
 \begin{itemize}
+\item \textbf{The poc-mode run was trained with the combination assignment inverted, and the individual angles cannot be learned by construction; both found after the conclusions in this chapter were written.}
+On the dataset's own generator (PyCBC IMRPhenomD, H1 and L1 projection), the strain depends on $2\varphi_c + 2\psi$ where $\cos\iota > 0$ and on $2\varphi_c - 2\psi$ where $\cos\iota < 0$, as \texttt{curriculum.py}'s toy model also gives; Step 1.1 named the opposite, so \texttt{config\_poc.yaml} weights $2\varphi_c - 2\psi$ fully for $\cos\iota \geq 0$ and $2\varphi_c + 2\psi$ only by $\sin^2\iota$ (\texttt{pycbc\_combo\_check\_output/pycbc\_combo\_check\_20261223\_150143.md}).
+The same check confirms that the strain is exactly invariant under $(\varphi_c + \pi, \psi)$ and $(\varphi_c + \pi/2, \psi + \pi/2)$, with relative change below $10^{-14}$, so no regression on the individual angles can beat chance at any inclination or SNR.
+The baseline-mode results in Tables~\ref{tab:phicpsi:redo:headline}, \ref{tab:phicpsi:redo:bootstrap}, \ref{tab:phicpsi:redo:snr} and~\ref{tab:phicpsi:redo:inclination} are therefore expected by construction and say nothing about the combinations.
+Whether the combinations can be recovered rests on \texttt{poc\_b} alone, trained under the inverted assignment; the conclusion is to be revisited once the combination-angle bootstrap (\texttt{combo\_bootstrap.py}) has run.
 \item \textbf{The pre-registered metric-health gate never cleared on the two models it covers, at any $\lambda$.}
 The one pass found elsewhere (\texttt{cnn\_attention}) is post hoc (\S\ref{sec:phicpsi:prereg:posthoc}).
 \S\ref{sec:phicpsi:reconcile} argues why the broader battery is nonetheless trustworthy; a skeptical reader may reasonably weigh this differently.
-\item \textbf{\texttt{poc\_b}'s individual coa\_phase/polarization\_angle bootstrap numbers rest on ground-truth-assisted branch reconstruction, not previously disclosed.}
-\texttt{bootstrap\_ang\_mae.py}'s \texttt{transforms.inverse} call, for poc-mode models, routes through the branch-disambiguation machinery of \texttt{formulae\_reference.md} \S A.8, which by construction needs the true angle to select the correct branch among the naive eight reconstruction candidates.
-It does not change the verdict --- \texttt{poc\_b} reads non-significant for both heads regardless, and ground-truth-assisted branch selection can only bias a reconstruction toward looking \emph{more} accurate than a blind one, never less --- but it is disclosed here explicitly, per this chapter's own citation-discipline standard.
+\item \textbf{\texttt{poc\_b}'s individual coa\_phase/polarization\_angle results cannot detect learning of the combinations.}
+An earlier draft of this section stated instead that these bootstrap numbers rest on ground-truth-assisted branch reconstruction; that was wrong.
+\texttt{bootstrap\_ang\_mae.py} reads \texttt{poc\_b}'s raw $\varphi_c$ and $\psi$ heads through \texttt{transforms.inverse}, a plain $\arctan2$ on the head output with no access to the true angles (\texttt{src/gwml/data/transforms.py}, \texttt{inverse\_head}); the truth-using reconstruction of \texttt{formulae\_reference.md} \S A.8 is called only from \texttt{validation\_script.py} (verified by code inspection).
+The reported numbers agree: choosing among the four $\varphi_c$ branches with the truth would bring even an uninformative predictor down to ang\_MAE $= \pi/8 \approx 0.39$~rad, against the observed $1.572$~rad (Table~\ref{tab:phicpsi:redo:headline}).
+The real limitation runs the other way.
+\texttt{poc\_b} is supervised only on $2\varphi_c \pm 2\psi$, which is unchanged by the joint shifts $(\varphi_c + \pi, \psi)$ and $(\varphi_c + \pi/2, \psi + \pi/2)$, so nothing ties its individual heads to the true branch.
+A model that had learned both combinations exactly but picked its branch independently of the truth would still score $\pi/2$ on $\varphi_c$ and $\pi/4$ on $\psi$, exactly the chance values (inferred from the branch structure).
+For \texttt{poc\_b}, the individual-angle rows of Tables~\ref{tab:phicpsi:redo:headline}, \ref{tab:phicpsi:redo:bootstrap}, \ref{tab:phicpsi:redo:snr} and~\ref{tab:phicpsi:redo:inclination} are therefore not evidence about the combinations.
+That evidence is the flat combination loss (\S\ref{sec:phicpsi:headline}), which the gate leaves formally uninterpretable (\S\ref{sec:phicpsi:prereg}), and the collapse itself: both heads are near-constant ($\text{circ}_r$ $0.971$ and $1.000$), so the combinations they imply are near-constant too, as the forward-pass snapshot in \S\ref{sec:phicpsi:headline} shows directly.
+The joint ridge check (\S\ref{sec:phicpsi:future}~(iv)) would test the combinations without relying on either.
 \item \textbf{$\iota$'s noise-floor comparison (\S\ref{sec:phicpsi:inclination}) mixes two non-identically-distributed loss paths.}
 $\iota$ is trained with Huber loss on a raw two-vector; $\varphi_c/\psi$ with circular loss on a normalized vector.
 The two heads' finite-sample fluctuation distributions are not strictly comparable even before accounting for the fact that $\iota$ itself is partially mode-collapsed rather than cleanly random --- a second, independent reason (beyond the noise-floor reframing already applied) to read \S\ref{sec:phicpsi:inclination} as descriptive rather than as a formal statistical calibration.
@@ -663,12 +679,16 @@ All paths relative to \texttt{experiments/phic\_psi\_poc-redo/}.
         Table~\ref{tab:phicpsi:redo:gate}, false-positive story & \texttt{diagnostic\_output/diagnostic\_logvar\_gate\_20260916\_085902.md}; scatter PNGs \\
         Post hoc gate readings (\S\ref{sec:phicpsi:prereg:posthoc}) & \texttt{diagnostic\_gate\_all\_models.py}, \texttt{diagnostic\_output/diagnostic\_gate\_all\_models\_20261130\_104835.\{log,md,png,pdf\}}; \texttt{cnn\_attention} scatter PNGs \\
         Fig.~\ref{fig:phicpsi:redo:memorization} & \texttt{diagnostic\_output/redo\_models\_train\_val\_loss.\{png,pdf\}} \\
-        Undisclosed \texttt{poc\_b} reconstruction property (\S8.3) & \texttt{bootstrap\_ang\_mae.py}, \texttt{formulae\_reference.md} \S A.8 \\
+        Inverted combination assignment; exact 4-fold invariance (\S8.3) & \texttt{pycbc\_combo\_check.py}, \texttt{pycbc\_combo\_check\_output/} \\
+        \texttt{poc\_b} individual-angle results blind to combinations (\S8.3) & \texttt{bootstrap\_ang\_mae.py}, \texttt{src/gwml/data/transforms.py}, \texttt{trainer.py}, \texttt{formulae\_reference.md} \S A.8 \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-One number in this chapter is \emph{derived} rather than printed in its source artifact: the Bonferroni threshold $0.00417$ in \S\ref{sec:phicpsi:bootstrap}/\S\ref{sec:phicpsi:inclination} is $0.05/12$, arithmetic on the twelve bootstrap tests, not a value stated in \texttt{bootstrap\_ang\_mae\_20260916\_113955.md} itself.
+Three numbers in this chapter are \emph{derived} rather than printed in a source artifact.
+The Bonferroni threshold $0.00417$ in \S\ref{sec:phicpsi:bootstrap}/\S\ref{sec:phicpsi:inclination} is $0.05/12$, arithmetic on the twelve bootstrap tests, not a value stated in \texttt{bootstrap\_ang\_mae\_20260916\_113955.md} itself.
+The $\pi/8 \approx 0.39$~rad in \S\ref{sec:phicpsi:threats} is the mean distance from a uniformly placed prediction to the nearest of four points spaced $\pi/2$ apart, whose error is uniform on $[0, \pi/4]$.
+The $\text{std\_ratio} \approx 0.25$ in \S\ref{sec:phicpsi:lam0} is $r\,|\sin(\theta_0-\pi/4)|$ for \texttt{poc\_b}'s raw $\psi$ vectors in the Check~6 log (about $(-0.37, -0.72)$, norm $\approx 0.8$).
 
 % Suggested citation keys (to resolve against thesis bibliography):
 % abbott2016gw150914, cutler1994gw, sathyaprakash2009physics,

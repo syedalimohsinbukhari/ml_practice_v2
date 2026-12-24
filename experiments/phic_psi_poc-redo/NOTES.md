@@ -846,7 +846,7 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
   `.gitignore` negations added for `pycbc_combo_check_*.log` and `combo_bootstrap_*.log`.
 - **Not done.** Nothing committed; no training.
 
-## Paper repair started; the two post-audit evaluations run on the GPU workstation (2026-12-24 21:20 +05:00)
+## Paper repair started; the two post-audit evaluations run on the GPU workstation (2026-12-24 21:15 +05:00)
 
 - **Context.**
   Work moved to the GPU workstation (`sarl-gpu-ws-1`, two RTX 4090s); target submission is Monday 2026-12-28.
@@ -870,3 +870,24 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
   "Partial mode collapse" stays, but "neither clean noise nor a small recoverable signal" and "largely independent of the true value" are too strong.
   The supported wording: partly mode-collapsed, with a statistically real, practically negligible dependence on the sign of cos ι.
   The paper and chapter are not edited yet.
+
+## Step 1.1 redone with a valid measure; the inversion explained (2026-12-24 21:19 +05:00)
+
+- **Result (verified, `combo_sweep_output/combo_sweep_20261224_211742.md`).**
+  2φc+2ψ is the better-constrained combination at every tested cos ι > 0 and 2φc−2ψ at every cos ι < 0.
+  This is the opposite of the September Step 1.1 verdict, and it agrees with `pycbc_combo_check.py`.
+- **Closed form.**
+  The dominant-mode strain is one term rotating with 2φc+2ψ, amplitude proportional to (1+cos ι)²/2, plus one rotating with 2φc−2ψ, amplitude proportional to (1−cos ι)²/2.
+  Their amplitude ratio is ((1+cos ι)/(1−cos ι))²: infinite face-on, 1 edge-on, and already about 34 at ι = π/4.
+  The toy model matches it to 3e-16 and the real generator to 2.4e-5.
+- **Why September's sweep read it backwards (verified, reproduced).**
+  The old score reproduces B/A = 1.622 at ι = 0.05, the paper's "1.62".
+  At that point sweeping 2φc−2ψ moves the strain phase by 2.8e-7 rad and sweeping 2φc+2ψ moves it by 1.8 rad.
+  A Pearson correlation discards that size, and the large change is wrapped, which lowers its linear correlation.
+  Removing the duplicated phase-grid endpoint lowers the ratio to 1.225 but does not change the winner, so the correlation measure is the cause and the endpoint only inflated it.
+- **Consequences.**
+  Paper §3 (both bullets, the ratio numbers, Fig. sweep) and §4.3's assignment sentence are wrong and need rewriting; the same holds in the chapter.
+  The new figure is `combo_sweep_output/combo_sweep_20261224_211742.{png,pdf}`.
+  The paper registry still points to the old figure until §3 is rewritten.
+- **Kept as the record.**
+  `prereq_checks.py`, `sweep_1_1_ratio_vs_iota.*` and `config_poc.yaml` are unchanged except for a superseded note in the script's docstring.

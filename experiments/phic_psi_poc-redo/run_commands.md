@@ -175,6 +175,7 @@ Then run `scripts/sync_paper_assets.py` and its `--check`.
 | Command | Where | Writes |
 |---|---|---|
 | `../ml-gw-search/.venv/bin/python experiments/phic_psi_poc-redo/pycbc_combo_check.py` | CPU, needs pycbc (✅ run 2026-12-23 15:10) | `pycbc_combo_check_output/pycbc_combo_check_<ts>.{log,md}` |
+| `../ml-gw-search/.venv/bin/python experiments/phic_psi_poc-redo/combo_sweep.py` | CPU, needs pycbc (✅ run 2026-12-24 21:17) | `combo_sweep_output/combo_sweep_<ts>.{log,md,csv,png,pdf}` |
 | `python experiments/phic_psi_poc-redo/combo_bootstrap.py` | GPU machine (inference, four runs; ✅ run 2026-12-24 16:52) | `combo_bootstrap_output/combo_bootstrap_<ts>.{log,md}`, `combo_predictions_<ts>.npz` |
 | `python experiments/phic_psi_poc-redo/inclination_cos_eval.py` | GPU machine (inference, four runs; ✅ run 2026-12-24 16:53) | `inclination_output/inclination_cos_<ts>.{log,md}`, `inclination_cos_scatter_<ts>.{png,pdf}`, `inclination_cos_predictions_<ts>.npz` |
 

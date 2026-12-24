@@ -1,7 +1,7 @@
 # φc/ψ Degeneracy PoC — Redo — Experiment Index
 
 **Branch**: `poc/phic-psi-degeneracy-redo`
-**Last updated**: 2026-12-24 21:20 +05:00
+**Last updated**: 2026-12-24 21:19 +05:00
 
 ---
 
@@ -60,6 +60,7 @@
 | [`histogram_throwaway.py`](histogram_throwaway.py) | **Throwaway, delete once folded back.** Re-plot of the per-model prediction histograms (default `polarization_angle`) with display model names, typeset labels, no figure title. Two stages: `dump` (GPU machine) runs inference via `analyse_predictions.analyse_run` and saves the raw predictions to `histogram_throwaway_output/predictions_<head>.npz`, since `analysis_output/` holds only summary CSVs; `plot` (CPU) draws from that file. **Run on real data** for `polarization_angle`: 5,000 predictions per model in `predictions_polarization_angle.npz`, figure drawn (status corrected 2026-12-13 23:46 +05:00). |
 | [`bootstrap_ang_mae.py`](bootstrap_ang_mae.py) | Redo counterpart of the original's shuffle-null bootstrap significance test (10,000 iterations), all 4 certified models. **Run 2026-09-18** → [`bootstrap_output/`](bootstrap_output/). `coa_phase`/`polarization_angle`: not significant vs. chance in any model (p≥0.65, mostly worse-than-null) — a formal, ungated null across the whole certified set. `inclination`: significant in all 4 (p≤0.022) but sub-floor effect size (~0.02–0.04 rad, below the 0.10 rad materiality floor) — a real but small population-level bias, not the "pure noise floor" this investigation's stratification scripts assumed. Caveat specific to `poc_b` (corrected 2026-12-23 14:01 +05:00): its individual-angle predictions are read from the raw heads with no ground truth, but poc-mode training does not fix their branch, so these tests cannot detect learning of the combinations; see `NOTES.md`, entry of that date. |
 | [`pycbc_combo_check.py`](pycbc_combo_check.py) | **(2026-12-23 15:10 +05:00)** CPU-only check on the dataset's real generator (PyCBC IMRPhenomD, H1/L1 `project_wave`, run with `ml-gw-search`'s pycbc 2.9.0 venv) of which combination the strain depends on, and of the exact (φc+π) and (φc+π/2, ψ+π/2) invariances; controls: single shifts negate the strain, toy-model reproduction. **Run 2026-12-23 15:10** → [`pycbc_combo_check_output/`](pycbc_combo_check_output/): combo_A for cos ι > 0, combo_B for cos ι < 0, so `config_poc.yaml`'s assignment is INVERTED; both invariances exact (≤ 8e-15); controls PASS. |
+| [`combo_sweep.py`](combo_sweep.py) | **(2026-12-24 21:19 +05:00)** CPU, needs pycbc. Corrected Step 1.1: strain dependence on 2φc ± 2ψ against ι by closed form, toy model and the real generator, which agree to 2.4e-5; combo_A wins for cos ι > 0. Also reproduces the September 1.62 ratio and shows it comes from the correlation measure. Supersedes `prereq_checks.py` Step 1.1. → [`combo_sweep_output/`](combo_sweep_output/) (`combo_sweep_20261224_211742.{log,md,csv,png,pdf}`; the figure replaces `sweep_1_1_ratio_vs_iota` in the paper once §3 is rewritten). |
 | [`posthoc_common.py`](posthoc_common.py) | **(2026-12-23 15:10 +05:00)** Shared helpers for the two scripts below: console tee, per-run load/predict with model freeing, (k+1)/(B+1) permutation test, reproduction check against `bootstrap_ang_mae_20260916_113955.md`. |
 | [`combo_bootstrap.py`](combo_bootstrap.py) | **(2026-12-23 15:10 +05:00)** GPU. Permutation bootstrap on the combination angles 2φc ± 2ψ for all four runs: the observable combination per sample (by sign of cos ι), pooled and in abs cos ι bands, the unobservable one as negative control; controls: mchirp z > 10, reproduction of individual ang_MAE. The test `preregistration_lam_retune.md` Step 1 prescribed, run post hoc. **Run 2026-12-24 16:52 +05:00** → [`combo_bootstrap_output/`](combo_bootstrap_output/): no convincing recovery in any run; `tcn` p = 0.0138 misses the corrected threshold, is sub-floor and does not replicate in `poc_a`. See `NOTES.md`. |
 | [`inclination_cos_eval.py`](inclination_cos_eval.py) | **(2026-12-23 15:10 +05:00)** GPU. Recovery of cos ι (identifiable) vs. sin ι (not) by the inclination head, all four runs; Pearson r, R², permutation test, abs cos ι, scatter figure; control: mchirp R² ≥ 0.9. Answers audit M2. **Run 2026-12-24 16:53 +05:00** → `inclination_output/inclination_cos_20261224_165336.{log,md}`: real but tiny cos ι signal in all four runs (r = 0.04–0.06), none in abs cos ι. See `NOTES.md`. |
@@ -69,7 +70,7 @@
 | File | Description |
 |---|---|
 | [`prereq_checks_output/prereq_checks_20260914_160834.log`](prereq_checks_output/prereq_checks_20260914_160834.log) | Full console output of the Step 1.1/1.2/1.6 run (2026-09-14, full resolution: n_sky=200, n_iota_sweep=50/regime, n_boot=5000). |
-| [`sweep_1_1_ratio_vs_iota.csv`](sweep_1_1_ratio_vs_iota.csv), [`sweep_1_1_ratio_vs_iota.png`](sweep_1_1_ratio_vs_iota.png), [`sweep_1_1_ratio_vs_iota.pdf`](sweep_1_1_ratio_vs_iota.pdf) | Step 1.1's ι-sweep data and plot, corrected-formula version. |
+| [`sweep_1_1_ratio_vs_iota.csv`](sweep_1_1_ratio_vs_iota.csv), [`sweep_1_1_ratio_vs_iota.png`](sweep_1_1_ratio_vs_iota.png), [`sweep_1_1_ratio_vs_iota.pdf`](sweep_1_1_ratio_vs_iota.pdf) | Step 1.1's ι-sweep data and plot, corrected-formula version. **Superseded 2026-12-24**: the correlation measure inverted the assignment; see `combo_sweep.py`. |
 | [`diagnostic_output/`](diagnostic_output/) | Step 0 std_ratio gate outputs across all three λ rounds. Current/cited: `diagnostic_logvar_gate_20260915_101447.{log,md}` (λ=0.01 result), `diagnostic_logvar_gate_20260915_145042.{log,md}` (λ=0.05 result), `diagnostic_logvar_gate_20260916_085902.{log,md}` (λ=0.10 final result), `logvar_gate_trajectories.{png,pdf}` (regenerated on each rerun). Also present, superseded/orphaned intermediate reruns not cited in `NOTES.md` — `diagnostic_logvar_gate_20260915_145510.{log,md}` (placeholder run right after the λ=0.10 `ROUNDS` entry was added, before its data existed — verdict "NOT YET RUN"), `diagnostic_logvar_gate_20260915_182705.{log,md}` (stray rerun with λ=0.05 still as the round under test), `diagnostic_logvar_gate_20260916_022443.{log,md}` (duplicate of the final 085902 result). Kept for audit trail rather than deleted; flagged here so they aren't mistaken for additional distinct rounds. |
 | [`pycbc_combo_check_output/pycbc_combo_check_20261223_150143.md`](pycbc_combo_check_output/pycbc_combo_check_20261223_150143.md) (+ `.log`) | Output of `pycbc_combo_check.py` (2026-12-23 15:01 +05:00): per-ι sweep spreads on the real generator and the toy model, symmetry-shift table, controls, verdicts. |
 
@@ -86,7 +87,7 @@
 
 ## What's still open?
 
-Current list as of 2026-12-24 21:20 +05:00; the earlier text of this section is kept under "History" below.
+Current list as of 2026-12-24 21:19 +05:00; the earlier text of this section is kept under "History" below.
 
 **Waiting on a decision or an edit**
 
@@ -131,7 +132,7 @@ One further item is open and **unknown**:
 
 **Open since 2026-10-19 (paper and chapter now state the architecture-pool limit):** the three Round-1 trunks dropped at the down-select (`cnn_baseline`, `inception_time`, `resnet1d`) were never run through the ungated battery, and all configurations use seed 42. No decision made on an evaluation-only pass over the Round-1 checkpoints or on seed replication (see `NOTES.md`, 2026-09-30 to 2026-10-19 entry). The inclination wording inconsistency (§6.7 partial mode collapse vs. "small real signal" elsewhere) was fixed in the paper and chapter on 2026-10-19.
 
-**Step 1 (prerequisite checks) is complete** (2026-09-14, see `NOTES.md`) — harness self-check passes, sign-flip confirmed and now *statistically significant* in both regimes (unlike the original's borderline result), `w(ι)` re-derived, population histogram reconfirmed unchanged. Decision: `well_constrained_combo: combo_B`, `sign_dependent_combo: true`.
+**Step 1 (prerequisite checks) is complete** (2026-09-14, see `NOTES.md`) — harness self-check passes, sign-flip confirmed and now *statistically significant* in both regimes (unlike the original's borderline result), `w(ι)` re-derived, population histogram reconfirmed unchanged. Decision: `well_constrained_combo: combo_B`, `sign_dependent_combo: true`. (**Wrong, found 2026-12-23/24**: it is combo_A for cos ι > 0; see `combo_sweep.py`.)
 
 **Code implementation (§2/§3) is complete**: `transform_utils.py`, `curriculum.py`, `trainer.py` all built, all numerically verified (5,000–20,000-trial checks where relevant); `validation_script.py` 29/29 pass. All 7 config YAMLs built and verified end-to-end on CPU (forward pass, loss, gradient step — no `None` grads) for both `mode: baseline` and `mode: poc`.
 

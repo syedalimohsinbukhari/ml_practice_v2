@@ -175,6 +175,7 @@ structure.md
 !**/tables_*.log
 !**/pycbc_combo_check_*.log
 !**/combo_bootstrap_*.log
+!**/combo_sweep_*.log
 
 # LaTeX build artifacts
 *.aux

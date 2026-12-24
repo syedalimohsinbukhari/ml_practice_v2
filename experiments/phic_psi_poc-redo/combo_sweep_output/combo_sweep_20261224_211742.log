@@ -1,0 +1,22 @@
+Corrected Step 1.1 sweep — 2026-12-24 21:17 +05:00
+ι=0.050 cos=+0.999  pycbc A=1.0000 B=0.0000  closed form A=1.0000 B=0.0000
+ι=0.303 cos=+0.954  pycbc A=1.0000 B=0.0005  closed form A=1.0000 B=0.0005
+ι=0.557 cos=+0.849  pycbc A=1.0000 B=0.0067  closed form A=1.0000 B=0.0067
+ι=0.810 cos=+0.689  pycbc A=0.9994 B=0.0338  closed form A=0.9994 B=0.0338
+ι=1.064 cos=+0.485  pycbc A=0.9929 B=0.1191  closed form A=0.9929 B=0.1191
+ι=1.317 cos=+0.251  pycbc A=0.9412 B=0.3377  closed form A=0.9412 B=0.3377
+ι=1.571 cos=-0.000  pycbc A=0.7071 B=0.7071  closed form A=0.7071 B=0.7071
+ι=1.824 cos=-0.251  pycbc A=0.3378 B=0.9412  closed form A=0.3377 B=0.9412
+ι=2.078 cos=-0.485  pycbc A=0.1191 B=0.9929  closed form A=0.1191 B=0.9929
+ι=2.331 cos=-0.689  pycbc A=0.0338 B=0.9994  closed form A=0.0338 B=0.9994
+ι=2.585 cos=-0.849  pycbc A=0.0067 B=1.0000  closed form A=0.0067 B=1.0000
+ι=2.838 cos=-0.954  pycbc A=0.0005 B=1.0000  closed form A=0.0005 B=1.0000
+ι=3.092 cos=-0.999  pycbc A=0.0000 B=1.0000  closed form A=0.0000 B=1.0000
+
+max |toy − closed form| = 3.33e-16 (PASS)
+max |pycbc − closed form| = 2.37e-05 (PASS)
+combo_A wins at every cos ι > 0 and combo_B at every cos ι < 0: True
+old score at ι=0.05, duplicated endpoint=True: A=0.1949 B=0.3161 (B/A=1.622); size of δ change A=1.80e+00 B=2.76e-07 rad
+old score at ι=0.05, duplicated endpoint=False: A=0.2577 B=0.3158 (B/A=1.225); size of δ change A=1.80e+00 B=2.76e-07 rad
+
+Report: /home/syedalimohsinbukhari/PycharmProjects/ml_practice_v2/experiments/phic_psi_poc-redo/combo_sweep_output/combo_sweep_20261224_211742.md

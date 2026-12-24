@@ -1,4 +1,7 @@
 """
+**Step 1.1 here is superseded (2026-12-24)**: its correlation score inverted the assignment; use ``combo_sweep.py``.
+Kept unchanged as the record of the September run.
+
 Prerequisite checks for the φc/ψ degeneracy PoC redo (Step 1 of redo_procedure.md).
 
 Copied from ``experiments/phic_psi_poc/prereq_checks.py`` with the combo ↔ (φc, ψ) conversion corrected for ``2φc ± 2ψ``

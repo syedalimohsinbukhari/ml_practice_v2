@@ -1,0 +1,57 @@
+Combination-angle permutation bootstrap — 2026-12-24 16:52 +05:00
+N bootstrap = 10000, validation samples = 5000
+
+──────────────────────────────────────────────────────────────────────────────────────────
+poc_a
+  run: runs/phic_psi_poc_redo_a/20260915_051948
+  reproduction: coa_phase 1.5736 vs 1.5736 ok; polarization_angle 0.7850 vs 0.7850 ok
+  mchirp control: z = +105.3 (PASS)
+  observable    obs=1.5854 null=1.5697 z=-1.32 p=0.9053
+  unobservable  obs=1.5541 null=1.5699 z=+1.33 p=0.0906
+  combo_A       obs=1.5721 null=1.5694 z=-0.23 p=0.5873
+  combo_B       obs=1.5674 null=1.5716 z=+0.35 p=0.3584
+    face-on (abs cos ι > 0.9)  n=1442  observable obs=1.5828 null=1.5591 z=-1.06 p=0.8544
+    intermediate (abs cos ι 0.5–0.9) n=1918  observable obs=1.5805 null=1.5695 z=-0.57 p=0.7165
+    edge-on (abs cos ι ≤ 0.5)  n=1640  observable obs=1.5933 null=1.5790 z=-0.69 p=0.7545
+  circ_r of predicted combo_A / combo_B: 0.398 / 0.388
+──────────────────────────────────────────────────────────────────────────────────────────
+poc_b
+  run: runs/phic_psi_poc_redo_b/20260915_061008
+  reproduction: coa_phase 1.5716 vs 1.5716 ok; polarization_angle 0.7837 vs 0.7837 ok
+  mchirp control: z = +105.5 (PASS)
+  observable    obs=1.5602 null=1.5619 z=+0.22 p=0.4115
+  unobservable  obs=1.5719 null=1.5706 z=-0.17 p=0.5654
+  combo_A       obs=1.5722 null=1.5663 z=-1.03 p=0.8472
+  combo_B       obs=1.5599 null=1.5689 z=+1.58 p=0.0593
+    face-on (abs cos ι > 0.9)  n=1442  observable obs=1.5342 null=1.5285 z=-0.39 p=0.6532
+    intermediate (abs cos ι 0.5–0.9) n=1918  observable obs=1.5781 null=1.5650 z=-1.08 p=0.8600
+    edge-on (abs cos ι ≤ 0.5)  n=1640  observable obs=1.5622 null=1.5872 z=+1.79 p=0.0368
+  circ_r of predicted combo_A / combo_B: 0.894 / 0.899
+──────────────────────────────────────────────────────────────────────────────────────────
+tcn
+  run: runs/phic_psi_redo_tcn/20260915_064106
+  reproduction: coa_phase 1.5853 vs 1.5853 ok; polarization_angle 0.7881 vs 0.7881 ok
+  mchirp control: z = +105.5 (PASS)
+  observable    obs=1.5518 null=1.5783 z=+2.28 p=0.0138
+  unobservable  obs=1.5614 null=1.5686 z=+0.63 p=0.2687
+  combo_A       obs=1.5602 null=1.5731 z=+1.58 p=0.0556
+  combo_B       obs=1.5530 null=1.5717 z=+1.44 p=0.0752
+    face-on (abs cos ι > 0.9)  n=1442  observable obs=1.5700 null=1.5948 z=+1.15 p=0.1244
+    intermediate (abs cos ι 0.5–0.9) n=1918  observable obs=1.5582 null=1.5760 z=+0.94 p=0.1787
+    edge-on (abs cos ι ≤ 0.5)  n=1640  observable obs=1.5282 null=1.5677 z=+1.93 p=0.0252
+  circ_r of predicted combo_A / combo_B: 0.770 / 0.132
+──────────────────────────────────────────────────────────────────────────────────────────
+cnn_attention
+  run: runs/phic_psi_redo_cnn_attention/20260915_054256
+  reproduction: coa_phase 1.5936 vs 1.5936 ok; polarization_angle 0.7779 vs 0.7779 ok
+  mchirp control: z = +99.1 (PASS)
+  observable    obs=1.5721 null=1.5653 z=-0.57 p=0.7156
+  unobservable  obs=1.6029 null=1.5728 z=-2.45 p=0.9930
+  combo_A       obs=1.5822 null=1.5706 z=-0.94 p=0.8286
+  combo_B       obs=1.5928 null=1.5669 z=-2.20 p=0.9862
+    face-on (abs cos ι > 0.9)  n=1442  observable obs=1.5610 null=1.5587 z=-0.10 p=0.5390
+    intermediate (abs cos ι 0.5–0.9) n=1918  observable obs=1.5710 null=1.5674 z=-0.19 p=0.5694
+    edge-on (abs cos ι ≤ 0.5)  n=1640  observable obs=1.5832 null=1.5697 z=-0.64 p=0.7365
+  circ_r of predicted combo_A / combo_B: 0.280 / 0.391
+
+Report: /home/syedalimohsinbukhari/PycharmProjects/ml_practice_v2/experiments/phic_psi_poc-redo/combo_bootstrap_output/combo_bootstrap_20261224_165242.md

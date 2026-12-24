@@ -845,3 +845,28 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
   Dry-run on CPU with synthetic predictions that learn only the observable combination with random branches: observable z ≈ +100; the unobservable control stayed near chance (z −0.5 to −0.1) for three runs but read z = +3.1 pooled and +2.4 face-on for `poc_a`, not explained (probably a random-number artefact of the synthetic data, **not checked**). So the test detects what the individual-angle test cannot. Not run on the checkpoints.
   `.gitignore` negations added for `pycbc_combo_check_*.log` and `combo_bootstrap_*.log`.
 - **Not done.** Nothing committed; no training.
+
+## Paper repair started; the two post-audit evaluations run on the GPU workstation (2026-12-24 21:20 +05:00)
+
+- **Context.**
+  Work moved to the GPU workstation (`sarl-gpu-ws-1`, two RTX 4090s); target submission is Monday 2026-12-28.
+  Order of work: these evaluations, the Step 1.1 sweep fix, a recoverability ceiling, a new pre-registration, a learnability control, the corrected retrain, then the paper.
+- **Controls (verified).**
+  Both scripts read the Round-1 checkpoints: `mchirp` passes in all four runs (z = +99 to +106; R² 0.921 to 0.961), and the individual φc/ψ ang_MAE reproduce the 2026-09-16 report within 5e-4 in all four.
+- **Combination angles (verified, `combo_bootstrap_output/combo_bootstrap_20261224_165242.md`).**
+  Observable combination, pooled, observed ang_MAE against chance ≈ 1.571 rad: `poc_a` 1.585 (z = -1.32, p = 0.905), `poc_b` 1.560 (z = +0.22, p = 0.412), `tcn` 1.552 (z = +2.28, p = 0.0138), `cnn_attention` 1.572 (z = -0.57, p = 0.716).
+- **`tcn` is not claimed as recovery.**
+  The report's automatic verdict line says it "beats" its null at p < 0.05, uncorrected.
+  It misses the Bonferroni threshold for four runs (0.0125), its margin of 0.027 rad is below the 0.10 rad floor, and `poc_a`, the same configuration, reads z = -1.32.
+- **What this does not show.**
+  Three of the four runs never trained on the combinations, and `poc_b` trained with the inverted assignment and is collapsed (circ_r 0.894 and 0.899 on the predicted combinations).
+  Whether 2φc ± 2ψ is recoverable stays **unknown**.
+- **cos ι (verified, `inclination_output/inclination_cos_20261224_165336.md`); answers audit M2.**
+  All four runs carry a real but very small per-sample signal in cos ι: Pearson r = +0.040, +0.046, +0.047, +0.060, permutation p = 0.0042, 0.0004, 0.0009, 0.0001, all below 0.0125.
+  sin ι reads r between -0.007 and +0.004, the expected null of the negative control.
+  abs(cos ι) reads null in all four (p from 0.26 to 0.67), so the signal is in the sign of cos ι and not in how face-on the system is (**inferred**).
+  R² on cos ι is about -0.9 to -1.3, so the head is useless as a predictor.
+- **Consequence for the text.**
+  "Partial mode collapse" stays, but "neither clean noise nor a small recoverable signal" and "largely independent of the true value" are too strong.
+  The supported wording: partly mode-collapsed, with a statistically real, practically negligible dependence on the sign of cos ι.
+  The paper and chapter are not edited yet.

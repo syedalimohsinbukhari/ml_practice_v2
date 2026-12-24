@@ -1,0 +1,32 @@
+Inclination cos ι evaluation — 2026-12-24 16:53 +05:00
+
+──────────────────────────────────────────────────────────────────────────────────────────
+poc_a
+  run: runs/phic_psi_poc_redo_a/20260915_051948
+  mchirp R² = 0.960 (PASS)
+  cos:  r = +0.040, R² = -1.001, MAE z = +2.61, p = 0.0042
+  |cos|: r = +0.008, MAE z = +0.64, p = 0.2560
+  sin:  r = -0.007 (expected ≈ 0)   circ_r(ι̂) = 0.603
+──────────────────────────────────────────────────────────────────────────────────────────
+poc_b
+  run: runs/phic_psi_poc_redo_b/20260915_061008
+  mchirp R² = 0.958 (PASS)
+  cos:  r = +0.046, R² = -1.271, MAE z = +3.34, p = 0.0004
+  |cos|: r = +0.005, MAE z = +0.41, p = 0.3417
+  sin:  r = +0.003 (expected ≈ 0)   circ_r(ι̂) = 0.534
+──────────────────────────────────────────────────────────────────────────────────────────
+tcn
+  run: runs/phic_psi_redo_tcn/20260915_064106
+  mchirp R² = 0.961 (PASS)
+  cos:  r = +0.047, R² = -0.898, MAE z = +3.10, p = 0.0009
+  |cos|: r = -0.009, MAE z = -0.43, p = 0.6665
+  sin:  r = +0.002 (expected ≈ 0)   circ_r(ι̂) = 0.431
+──────────────────────────────────────────────────────────────────────────────────────────
+cnn_attention
+  run: runs/phic_psi_redo_cnn_attention/20260915_054256
+  mchirp R² = 0.921 (PASS)
+  cos:  r = +0.060, R² = -1.003, MAE z = +4.22, p = 0.0001
+  |cos|: r = +0.001, MAE z = -0.03, p = 0.5113
+  sin:  r = +0.004 (expected ≈ 0)   circ_r(ι̂) = 0.317
+
+Report: /home/syedalimohsinbukhari/PycharmProjects/ml_practice_v2/experiments/phic_psi_poc-redo/inclination_output/inclination_cos_20261224_165336.md

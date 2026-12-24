@@ -938,3 +938,7 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
   `retrain_targets.py` (targets agree with the ceiling inputs exactly), `retrain_train.py`, `retrain_evaluate.py` (scoring self-test passes on chance, recovered and collapsed synthetic predictions), `retrain_run_all.sh` (two-GPU queue, resumable).
   Each arm was wiring-tested for 2 epochs on 512 events and the outputs deleted.
 
+## Retrain pre-registration approved and frozen; campaign started (2026-12-24 22:44 +05:00)
+
+- The author approved `preregistration_retrain.md` as written; only its status line changed.
+- The 30-run queue (`retrain_run_all.sh`) was started on both GPUs right after the freezing commit.

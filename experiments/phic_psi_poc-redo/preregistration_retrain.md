@@ -1,7 +1,7 @@
 # Pre-registration: corrected retrain on the combinations 2φc ± 2ψ
 
 **Written**: 2026-12-24 21:54 +05:00, before any training run of this campaign.
-**Status**: draft until approved by the author; frozen from approval on, dated addenda only.
+**Status**: approved by the author and frozen 2026-12-24 22:44 +05:00, before the first run; dated addenda only.
 **Code fixed with it**: `retrain_targets.py`, `retrain_train.py`, `retrain_evaluate.py`, `retrain_run_all.sh`.
 The code was wiring-tested with 2-epoch runs on 512 events; those outputs were deleted and support no claim.
 

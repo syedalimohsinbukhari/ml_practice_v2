@@ -190,3 +190,7 @@ structure.md
 experiments/paper/literature_review/*.pdf
 .mcp.json
 deeplearning_models
+
+# Large, reproducible inputs of ceiling_posterior.py
+experiments/phic_psi_poc-redo/ceiling_output/inputs.npz
+!**/ceiling_*.log

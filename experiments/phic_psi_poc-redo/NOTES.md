@@ -891,3 +891,34 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
   The paper registry still points to the old figure until §3 is rewritten.
 - **Kept as the record.**
   `prereq_checks.py`, `sweep_1_1_ratio_vs_iota.*` and `config_poc.yaml` are unchanged except for a superseded note in the script's docstring.
+
+## Recoverability ceiling: the combination is in the strain, and the networks miss it (2026-12-24 21:44 +05:00)
+
+- **Question.**
+  How well could any method recover the observable combination (2φc+2ψ for cos ι ≥ 0, 2φc−2ψ for cos ι < 0) from this dataset's strain?
+- **Method.**
+  Exact Bayesian posterior by importance sampling on the first 1,000 validation events, with the dataset's own strain, noise spectrum, waveform model and priors (`ceiling_prepare.py`, `ceiling_posterior.py`).
+  The estimate is the direction of the posterior mean of e^{iA}, which is optimal under the circular loss, so no network can beat it on average.
+- **Result (verified, `ceiling_output/ceiling_20261224_213530.md`); chance is 1.571 rad.**
+  Masses and sky known: 0.165 ± 0.005 rad.
+  Masses known: 0.538 ± 0.019.
+  Sky known: 0.706 ± 0.018.
+  Nothing known, the actual regression task: **0.890 ± 0.023** (face-on 0.869, edge-on 0.948, loudest SNR third 0.793).
+- **Controls (all pass).**
+  Labels read back from the noise-free strain to 0.008 rad median; at SNR 40 with masses and sky known, face-on error is 0.041 rad; achieved and predicted mean cos Δ agree in every case (z between -0.08 and +1.11).
+- **A failed control on the way.**
+  A first version assumed flat noise and failed calibration when the masses were unknown (z = +4.46 with sky known).
+  The whitened noise has about two thirds of its in-band power at 20–25 Hz; using the measured spectrum fixed it.
+  That run was stopped by a time limit before its last case, and its output was deleted.
+- **What it means.**
+  The four September runs score 1.552 to 1.585 rad on the same quantity (`combo_bootstrap_output/combo_bootstrap_20261224_165242.md`), so about 0.68 rad of achievable margin is not extracted.
+  The claim that the combinations are not recoverable from this strain is **false** for this dataset; the supported claim is that these regression setups do not recover them.
+  The individual-angle nulls are unaffected: the exact symmetries make those unlearnable.
+- **φc in this dataset is a 20 Hz reference phase, not a phase at coalescence (verified, ad hoc PyCBC check).**
+  At fixed `coa_phase`, the phase at merger changes by about 2.6 rad between (35, 25) and (35, 26) M☉.
+  Over the prior, the chirp-mass error that shifts it by 1 rad is roughly 0.1 to 0.4 M☉ (approximate, nearest-neighbour gradients), while the networks' chirp-mass MAE is 0.98 to 1.42 M☉.
+- **Working hypothesis (inferred, not tested).**
+  The networks fail because the target needs a mass-dependent phase correction finer than their mass resolution.
+  Test: train on the same combination referenced at merger, with the H1 signal phase as positive control.
+- **Consequence for the paper.**
+  The central claim must change from "not recoverable" to "recoverable in principle, not recovered by these networks"; "coalescence phase" also needs a definition at 20 Hz.

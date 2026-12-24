@@ -177,7 +177,10 @@ Then run `scripts/sync_paper_assets.py` and its `--check`.
 | `../ml-gw-search/.venv/bin/python experiments/phic_psi_poc-redo/pycbc_combo_check.py` | CPU, needs pycbc (✅ run 2026-12-23 15:10) | `pycbc_combo_check_output/pycbc_combo_check_<ts>.{log,md}` |
 | `../ml-gw-search/.venv/bin/python experiments/phic_psi_poc-redo/combo_sweep.py` | CPU, needs pycbc (✅ run 2026-12-24 21:17) | `combo_sweep_output/combo_sweep_<ts>.{log,md,csv,png,pdf}` |
 | `../ml-gw-search/.venv/bin/python experiments/phic_psi_poc-redo/ceiling_prepare.py 1000 20000` | CPU, needs pycbc (✅ run 2026-12-24 21:21) | `ceiling_output/inputs.npz` (git-ignored) |
-| `python experiments/phic_psi_poc-redo/ceiling_posterior.py 1000 21` | GPU, after `ceiling_prepare.py` (✅ run 2026-12-24 21:35) | `ceiling_output/ceiling_<ts>.{log,md}`, `ceiling_events_<ts>.npz` |
+| `python experiments/phic_psi_poc-redo/ceiling_posterior.py 1000 21` | GPU, after `ceiling_prepare.py` (✅ run 2026-12-24 21:45) | `ceiling_output/ceiling_<ts>.{log,md}`, `ceiling_events_<ts>.npz` |
+| `../ml-gw-search/.venv/bin/python experiments/phic_psi_poc-redo/retrain_targets.py` | CPU, needs pycbc (✅ run 2026-12-24 21:45) | `retrain_output/targets.npz` |
+| `setsid nohup bash experiments/phic_psi_poc-redo/retrain_run_all.sh > /dev/null 2>&1 &` | both GPUs, after approval of `preregistration_retrain.md` (not run) | `runs/phic_psi_retrain/`, `retrain_output/logs/` |
+| `python experiments/phic_psi_poc-redo/retrain_evaluate.py` | GPU, after the queue (not run) | `retrain_output/retrain_eval_<ts>.{log,md,csv}`, `retrain_predictions_<ts>.npz` |
 | `python experiments/phic_psi_poc-redo/combo_bootstrap.py` | GPU machine (inference, four runs; ✅ run 2026-12-24 16:52) | `combo_bootstrap_output/combo_bootstrap_<ts>.{log,md}`, `combo_predictions_<ts>.npz` |
 | `python experiments/phic_psi_poc-redo/inclination_cos_eval.py` | GPU machine (inference, four runs; ✅ run 2026-12-24 16:53) | `inclination_output/inclination_cos_<ts>.{log,md}`, `inclination_cos_scatter_<ts>.{png,pdf}`, `inclination_cos_predictions_<ts>.npz` |
 

@@ -16,6 +16,12 @@ The target is the observable combination of each event: 2φc+2ψ where cos ι �
 cos ι < 0 (``combo_sweep.py``), estimated as a poc-mode network with the correct assignment would:
 the 2φc+2ψ estimate is optimised for cos ι ≥ 0 events only, and conversely.
 
+Three targets are scored, all from the same posterior:
+* ``20 Hz combo``  — the dataset's labels, φc referenced at 20 Hz;
+* ``merger combo`` — the same combination plus the template phase at merger, Φ(m1, m2);
+* ``H1 phase``     — the phase of the H1 signal at merger, 2φc + Φ + arg C_H1; needs no sky or
+  polarization knowledge, so it is the positive-control target.
+
 Method.  φc is marginalised analytically (ln I0).  Arrival time and template are proposed from the
 matched-filter output of either detector; sky, ψ, ι and network SNR from their priors
 (ι ~ U[0, 2π), SNR ~ U[7, 15], masses ~ U[10, 50]² M☉, merger time ~ U[1.6, 1.8] s).
@@ -105,7 +111,7 @@ def log_i0(x):
 
 
 @tf.function(reduce_retracing=True)
-def sample(z, g, sky, rho_lo, rho_hi, n):
+def sample(z, g, off, sky, rho_lo, rho_hi, n):
     """Importance-sample one event; returns summed weights and weighted unit vectors (2 halves)."""
     K, T = tf.shape(z)[1], tf.shape(z)[2]
     a = tf.abs(z) ** 2 / g[None, :, None]              # g: template norm² under the noise spectrum
@@ -154,40 +160,48 @@ def sample(z, g, sky, rho_lo, rho_hi, n):
     phi2 = tf.cast(tf.math.angle(kk), tf.float64)
     psi2 = tf.cast(psi2, tf.float64)
     pos = tf.cast(c >= 0, tf.float64)
+    ph_m = tf.gather(off, k)
+    ph_h = tf.cast(tf.math.angle(C[:, 0]), tf.float64)
     out = []
     for h in (slice(0, n // 2), slice(n // 2, n)):
         wh, rh = w[h], r[h]
         A, B, ph = phi2[h] + psi2[h], phi2[h] - psi2[h], pos[h]
+        Am, Bm, H = A + ph_m[h], B + ph_m[h], phi2[h] + ph_m[h] + ph_h[h]
         out.append(tf.stack([
             tf.reduce_sum(wh), tf.reduce_sum(wh ** 2), tf.reduce_sum(wh * ph),
             tf.reduce_sum(wh * ph * rh * tf.cos(A)), tf.reduce_sum(wh * ph * rh * tf.sin(A)),
             tf.reduce_sum(wh * (1 - ph) * rh * tf.cos(B)), tf.reduce_sum(wh * (1 - ph) * rh * tf.sin(B)),
+            tf.reduce_sum(wh * ph * rh * tf.cos(Am)), tf.reduce_sum(wh * ph * rh * tf.sin(Am)),
+            tf.reduce_sum(wh * (1 - ph) * rh * tf.cos(Bm)), tf.reduce_sum(wh * (1 - ph) * rh * tf.sin(Bm)),
+            tf.reduce_sum(wh * rh * tf.cos(H)), tf.reduce_sum(wh * rh * tf.sin(H)),
         ]))
     tail = tf.reduce_sum(tf.where(k >= K // 2, w, tf.zeros_like(w))) / tf.reduce_sum(w)
     return tf.stack(out), top, tail
 
 
-def run_case(strain, U_ev, U_bank, sky_ev, sky, case, rho, n, S):
+def run_case(strain, U_ev, U_bank, off_ev, off_bank, sky_ev, sky, case, rho, n, S):
     """Loop over events; returns dict of per-event arrays."""
-    res = {k: [] for k in ("EA", "EB", "ppos", "ess", "EA1", "EA2", "EB1", "EB2", "tail")}
+    res = {k: [] for k in ("EA", "EB", "ppos", "ess", "EA1", "EA2", "EB1", "EB2", "tail", "MA", "MB", "H")}
     iS = tf.constant(1 / S, tf.float32)
     norm = lambda U: A0 ** 2 * tf.reduce_sum(tf.abs(U) ** 2 * iS, -1) / (2 * N)
     g_ev, g_bank = norm(U_ev), norm(U_bank)
     for e in range(len(strain)):
         D = tf.signal.fft(tf.cast(strain[e], tf.complex64)) * tf.cast(A0 * iS, tf.complex64)
         if case in ("mass+sky known", "mass known"):
-            U, g = U_ev[e: e + 1], g_ev[e: e + 1]
+            U, g, off = U_ev[e: e + 1], g_ev[e: e + 1], off_ev[e: e + 1]
         else:
             sel = tf.math.top_k(coarse(D, U_bank, g_bank), KEEP).indices
-            U, g = tf.gather(U_bank, sel), tf.gather(g_bank, sel)
+            U, g, off = tf.gather(U_bank, sel), tf.gather(g_bank, sel), tf.gather(off_bank, sel)
         z = matched_filter(D, U)
         sk = sky_ev[e: e + 1] if case in ("mass+sky known", "sky known") else sky
-        o, _, tail = sample(z, g, sk, rho[0], rho[1], n)
+        o, _, tail = sample(z, g, off, sk, rho[0], rho[1], n)
         o = o.numpy()
         t = o.sum(0)
         res["EA"].append((t[3] + 1j * t[4]) / t[0])
         res["EB"].append((t[5] + 1j * t[6]) / t[0])
         res["ppos"].append(t[2] / t[0])
+        for key, j in (("MA", 7), ("MB", 9), ("H", 11)):
+            res[key].append((t[j] + 1j * t[j + 1]) / t[0])
         res["ess"].append(t[0] ** 2 / t[1])
         res["tail"].append(float(tail))
         for h in (0, 1):
@@ -217,6 +231,13 @@ def summarise(r, cosi, A, B):
     }
 
 
+def score(est, tru, pred_cos):
+    err = np.abs((est - tru + np.pi) % TWO_PI - np.pi)
+    d = np.cos(est - tru) - pred_cos
+    return {"mae": err.mean(), "se": err.std() / np.sqrt(len(err)), "cos": np.cos(est - tru).mean(),
+            "pred": pred_cos.mean(), "z": d.mean() / (d.std() / np.sqrt(len(d)))}
+
+
 def main():
     n_ev = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
     n = 2 ** (int(sys.argv[2]) if len(sys.argv) > 2 else 21)
@@ -233,6 +254,9 @@ def main():
     sky_ev, sky = tf.constant(d["ev_sky"][:n_ev], tf.float32), tf.constant(d["sky"], tf.float32)
     iota, phic, psi, mt, snr = p[:, 2], p[:, 3], p[:, 4], p[:, 8], p[:, 9]
     cosi, A, B = np.cos(iota), 2 * phic + 2 * psi, 2 * phic - 2 * psi
+
+    off_ev, off_bank = (tf.constant(d[k][:m], tf.float64) for k, m in (("ev_phase", n_ev), ("bank_phase", None)))
+    pos = cosi >= 0
 
     # Control 1: labels against the stored noise-free strain.
     F = d["ev_sky"][:n_ev, :, 0] - 1j * d["ev_sky"][:n_ev, :, 1]
@@ -259,7 +283,7 @@ def main():
 
     # Control 2: SNR 40, masses and sky known.
     loud = clean * (40 / snr)[:, None, None].astype(np.float32) + (strain - clean)
-    s40 = summarise(run_case(loud, U_ev, U_bank, sky_ev, sky, CASES[0], (35.0, 45.0), n, S), cosi, A, B)
+    s40 = summarise(run_case(loud, U_ev, U_bank, off_ev, off_bank, sky_ev, sky, CASES[0], (35.0, 45.0), n, S), cosi, A, B)
     ok2 = s40["face"] < 0.15
     print(f"control 2 (SNR 40, mass+sky known): face-on error {s40['face']:.4f} rad, all {s40['mae']:.4f}, "
           f"calib z {s40['calib_z']:+.2f}, ESS {s40['ess']}: {'PASS' if ok2 else 'FAIL'}")
@@ -267,8 +291,17 @@ def main():
     out, arrays = {}, {"cosi": cosi, "snr": snr}
     for case in CASES:
         t0 = time.time()
-        r = run_case(strain, U_ev, U_bank, sky_ev, sky, case, (7.0, 15.0), n, S)
+        r = run_case(strain, U_ev, U_bank, off_ev, off_bank, sky_ev, sky, case, (7.0, 15.0), n, S)
         s = out[case] = summarise(r, cosi, A, B)
+        phm = d["ev_phase"][:n_ev]
+        s["targets"] = {
+            "20 Hz combo": score(s["est"], s["true"], np.abs(r["EA"]) + np.abs(r["EB"])),
+            "merger combo": score(np.where(pos, np.angle(r["MA"]), np.angle(r["MB"])), np.where(pos, A, B) + phm,
+                                  np.abs(r["MA"]) + np.abs(r["MB"])),
+            "H1 phase": score(np.angle(r["H"]), 2 * phic + phm + np.angle(C[:, 0]), np.abs(r["H"])),
+        }
+        for name, v in s["targets"].items():
+            print(f"    {case} | {name:<12s} MAE {v['mae']:.4f} ± {v['se']:.4f}  cosΔ {v['cos']:.4f} (predicted {v['pred']:.4f}, z {v['z']:+.2f})")
         hi = snr > np.quantile(snr, 2 / 3)
         s["hi"] = np.abs((s["est"] - s["true"] + np.pi) % TWO_PI - np.pi)[hi].mean()
         arrays.update({f"{case}|{k}": v for k, v in {**r, "est": s["est"], "true": s["true"]}.items()})
@@ -278,7 +311,7 @@ def main():
               f"halves {s['halves']:.3f}  tail {s['tail']:.1e}  [{time.time() - t0:.0f} s]")
     np.savez_compressed(OUT_DIR / f"ceiling_events_{ts}.npz", **arrays)
 
-    ok3 = all(abs(s["calib_z"]) < 3 for s in out.values())
+    ok3 = all(abs(v["z"]) < 3 for s in out.values() for v in s["targets"].values())
     print(f"control 3 (calibration, all cases): {'PASS' if ok3 else 'FAIL'}")
     md = OUT_DIR / f"ceiling_{ts}.md"
     with open(md, "w") as f:
@@ -295,6 +328,10 @@ def main():
         for c, s in out.items():
             f.write(f"| {c} | {s['mae']:.4f} | {s['mae_se']:.4f} | {np.pi / 2 - s['mae']:+.4f} | {s['cos']:+.4f} | {s['pred_cos']:.4f} | "
                     f"{s['calib_z']:+.2f} | {s['perm']['z']:+.2f} | {s['perm']['p']:.4f} |\n")
+        f.write("\n## All three targets\n\n| Estimator is told | Target | MAE | ± s.e. | mean cos Δ | predicted | calib z |\n|---|---|---|---|---|---|---|\n")
+        for c, s in out.items():
+            for name, v in s["targets"].items():
+                f.write(f"| {c} | {name} | {v['mae']:.4f} | {v['se']:.4f} | {v['cos']:+.4f} | {v['pred']:.4f} | {v['z']:+.2f} |\n")
         f.write("\n## Subsets and sampler health\n\n")
         f.write("| Estimator is told | face-on (abs cos ι > 0.9) | edge-on (abs cos ι ≤ 0.5) | loudest SNR third | sign(cos ι) accuracy | ESS 5% / median | halves agreement (mean cos) | weight in lower-ranked half of templates |\n|---|---|---|---|---|---|---|---|\n")
         for c, s in out.items():

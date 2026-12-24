@@ -62,6 +62,17 @@ def template(m, coa=0.0, iota=0.0):
     return (w / np.sqrt(np.sum(np.abs(w) ** 2) / 2)).astype(np.complex64)
 
 
+def merger_phase(m):
+    """arg(h₊ + i h×) at t = 0 (the merger-time label) for ι = 0, φc = 0, before whitening."""
+    from pycbc.waveform import get_td_waveform
+    hp, hc = get_td_waveform(approximant="IMRPhenomD", mass1=max(m), mass2=min(m), coa_phase=0.0,
+                             inclination=0.0, delta_t=DT, f_lower=20.0)
+    t = hp.sample_times.numpy()
+    i = np.searchsorted(t, 0.0)
+    ph = np.unwrap(np.angle(hp.numpy()[i - 3:i + 3] + 1j * hc.numpy()[i - 3:i + 3]))
+    return np.interp(0.0, t[i - 3:i + 3], ph)
+
+
 def _init():
     global _P
     _P = _psd()
@@ -105,6 +116,8 @@ def main():
     with Pool(30, _init) as pool:
         ev_t = np.array(pool.map(template, ev_m, chunksize=16))
         bank_t = np.array(pool.map(template, bank_m, chunksize=64))
+        ev_ph = np.array(pool.map(merger_phase, ev_m, chunksize=16))
+        bank_ph = np.array(pool.map(merger_phase, bank_m, chunksize=64))
     ns = 100_000
     ra, dec = rng.uniform(0, 2 * np.pi, ns), np.arcsin(rng.uniform(-1, 1, ns))
     sky = antenna(ra, dec, np.full(ns, 1.245e9))
@@ -112,7 +125,7 @@ def main():
     out = HERE / "ceiling_output"
     out.mkdir(exist_ok=True)
     np.savez(out / "inputs.npz", params=p, strain=strain, clean=clean, noise_std=(strain - clean).std(),
-             ev_templates=ev_t, bank_templates=bank_t, bank_masses=bank_m, ev_sky=ev_sky, sky=sky)
+             ev_templates=ev_t, bank_templates=bank_t, bank_masses=bank_m, ev_phase=ev_ph, bank_phase=bank_ph, ev_sky=ev_sky, sky=sky)
     print("saved", {k: v.shape for k, v in dict(ev=ev_t, bank=bank_t, sky=sky).items()})
 
 

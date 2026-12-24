@@ -899,7 +899,7 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
 - **Method.**
   Exact Bayesian posterior by importance sampling on the first 1,000 validation events, with the dataset's own strain, noise spectrum, waveform model and priors (`ceiling_prepare.py`, `ceiling_posterior.py`).
   The estimate is the direction of the posterior mean of e^{iA}, which is optimal under the circular loss, so no network can beat it on average.
-- **Result (verified, `ceiling_output/ceiling_20261224_213530.md`); chance is 1.571 rad.**
+- **Result (verified, `ceiling_output/ceiling_20261224_214506.md`); chance is 1.571 rad.**
   Masses and sky known: 0.165 ± 0.005 rad.
   Masses known: 0.538 ± 0.019.
   Sky known: 0.706 ± 0.018.
@@ -922,3 +922,19 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
   Test: train on the same combination referenced at merger, with the H1 signal phase as positive control.
 - **Consequence for the paper.**
   The central claim must change from "not recoverable" to "recoverable in principle, not recovered by these networks"; "coalescence phase" also needs a definition at 20 Hz.
+
+## Ceilings for three targets; the retrain pre-registered and its code written (2026-12-24 21:54 +05:00)
+
+- **Ceiling rerun with three targets (verified, `ceiling_output/ceiling_20261224_214506.md`).**
+  It reproduces the 21:35 run digit for digit on the 20 Hz combination, so it replaces that report; all controls pass.
+  Nothing known: H1 signal phase at merger 0.603 ± 0.017 rad, combination referenced at merger 0.800 ± 0.022, combination at 20 Hz 0.890 ± 0.023.
+- **What this does to the 20 Hz hypothesis.**
+  The 20 Hz reference costs only 0.09 rad of achievable error, so it hides little information.
+  If it defeats the networks, the reason is that the target is a rapidly varying function of the masses (**inferred**, to be tested by arm M against R).
+- **Pre-registration.**
+  `preregistration_retrain.md`: arms H (positive control), M, R, P on `cnn_attention` and `tcn`, seeds 101/202/303, plus six noise-free runs that are descriptive only.
+  It is a draft until the author approves it; no campaign run has been started.
+- **Code.**
+  `retrain_targets.py` (targets agree with the ceiling inputs exactly), `retrain_train.py`, `retrain_evaluate.py` (scoring self-test passes on chance, recovered and collapsed synthetic predictions), `retrain_run_all.sh` (two-GPU queue, resumable).
+  Each arm was wiring-tested for 2 epochs on 512 events and the outputs deleted.
+

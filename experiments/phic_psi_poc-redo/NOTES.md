@@ -942,3 +942,33 @@ Also simplified, not a bug: `\comboA` was originally `\ensuremath{\combo{A}}`, d
 
 - The author approved `preregistration_retrain.md` as written; only its status line changed.
 - The 30-run queue (`retrain_run_all.sh`) was started on both GPUs right after the freezing commit.
+
+## Retrain campaign finished and scored: noisy combination null, but the phase control failed too (2026-12-25 03:31 +05:00)
+
+All 30 runs completed without a crash or restart.
+Sources: `retrain_output/retrain_eval_20261225_032314.md` (registered rules), `retrain_output/retrain_eval_trajectories_20261225_032735.md` (full trajectories, share of the achievable margin, figures), `retrain_output/retrain_eval_final_20261225_032752.md` (final-epoch weights, exploratory).
+
+- **Registered verdicts, noisy runs (verified).**
+  M, R and P: no seed is significant on either trunk (18 runs, smallest p = 0.129).
+  H on `tcn`: null in all three seeds, `circ_r` 1.00, a collapse.
+  H on `cnn_attention`: not reproducible; seed 303 recovers (1.430 rad), seed 101 is significant but below the floor (1.517), seed 202 is not significant at the registered level (1.550, p = 0.047).
+- **Consequence.**
+  The control is not recovered on either trunk, so by the registered rule the nulls on M, R and P say nothing about the combination.
+  The corrected assignment did not rescue September's design (arm P), and the paper cannot claim that the combination is unrecoverable.
+- **Noise-free runs (descriptive, one seed each).**
+  H is read almost perfectly: 0.157 rad (`cnn_attention`), 0.096 rad (`tcn`).
+  M is partly learned by `tcn` (1.099 rad, validation loss still falling at epoch 80) and not by `cnn_attention` (1.566).
+  R is learned by neither (1.582, 1.570).
+  The report labels H and M on `tcn` "detected, below the criterion" only because the SNR-ordering rule has no meaning without noise.
+- **What the trajectories show.**
+  `cnn_attention` memorizes in every noisy run: periodic training loss ends at 0.17–0.62 while validation stays at 0.81–1.01.
+  `tcn` does the opposite: its noisy training loss never leaves 0.98–1.00, so it does not fit even the training set.
+- **Checkpoint rule hides part of the control (exploratory).**
+  Total validation loss selects epochs 15–21 on `cnn_attention`, before the H1 phase is learned.
+  At the final epoch H reaches 1.402, 1.532 and 1.340 rad and improves with SNR in all three seeds, still far from the 0.603 ceiling, and mchirp R² falls below 0.9 in at least one seed.
+  M, R and P stay null at the final epoch as well.
+- **Reading (inferred).**
+  Two separate difficulties: noise at SNR 7–15 with 25,000 fixed training events defeats even the plain phase, and the 20 Hz reference defeats the networks even without noise.
+  The second rests on one seed per trunk.
+- **Open.**
+  Whether fresh noise each epoch lets the control pass; this would be an exploratory arm and needs the author's decision.

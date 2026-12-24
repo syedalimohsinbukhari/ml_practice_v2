@@ -179,8 +179,9 @@ Then run `scripts/sync_paper_assets.py` and its `--check`.
 | `../ml-gw-search/.venv/bin/python experiments/phic_psi_poc-redo/ceiling_prepare.py 1000 20000` | CPU, needs pycbc (✅ run 2026-12-24 21:21) | `ceiling_output/inputs.npz` (git-ignored) |
 | `python experiments/phic_psi_poc-redo/ceiling_posterior.py 1000 21` | GPU, after `ceiling_prepare.py` (✅ run 2026-12-24 21:45) | `ceiling_output/ceiling_<ts>.{log,md}`, `ceiling_events_<ts>.npz` |
 | `../ml-gw-search/.venv/bin/python experiments/phic_psi_poc-redo/retrain_targets.py` | CPU, needs pycbc (✅ run 2026-12-24 21:45) | `retrain_output/targets.npz` |
-| `setsid nohup bash experiments/phic_psi_poc-redo/retrain_run_all.sh > /dev/null 2>&1 &` | both GPUs (started 2026-12-24 22:44 +05:00; the same command resumes it) | `runs/phic_psi_retrain/`, `retrain_output/logs/` |
-| `python experiments/phic_psi_poc-redo/retrain_evaluate.py` | GPU, after the queue (not run) | `retrain_output/retrain_eval_<ts>.{log,md,csv}`, `retrain_predictions_<ts>.npz` |
+| `setsid nohup bash experiments/phic_psi_poc-redo/retrain_run_all.sh > /dev/null 2>&1 &` | both GPUs (✅ finished 2026-12-25 03:23; the same command resumes an interrupted queue) | `runs/phic_psi_retrain/`, `retrain_output/logs/` |
+| `python experiments/phic_psi_poc-redo/retrain_evaluate.py` | GPU (✅ run 2026-12-25 03:23; `--weights final` run 03:27, exploratory) | `retrain_output/retrain_eval_<ts>.{log,md,csv}`, `retrain_predictions_<ts>.npz` |
+| `python experiments/phic_psi_poc-redo/retrain_trajectories.py` | CPU (✅ run 2026-12-25 03:27) | `retrain_output/retrain_eval_trajectories_<ts>.{log,md}`, `retrain_curves_<ts>`, `retrain_scatter_<ts>` |
 | `python experiments/phic_psi_poc-redo/combo_bootstrap.py` | GPU machine (inference, four runs; ✅ run 2026-12-24 16:52) | `combo_bootstrap_output/combo_bootstrap_<ts>.{log,md}`, `combo_predictions_<ts>.npz` |
 | `python experiments/phic_psi_poc-redo/inclination_cos_eval.py` | GPU machine (inference, four runs; ✅ run 2026-12-24 16:53) | `inclination_output/inclination_cos_<ts>.{log,md}`, `inclination_cos_scatter_<ts>.{png,pdf}`, `inclination_cos_predictions_<ts>.npz` |
 

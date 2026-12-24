@@ -54,7 +54,7 @@ def selftest():
                               (("chance", chance), ("recovered", good), ("collapsed", dead))))
 
 
-def evaluate_run(run_dir):
+def evaluate_run(run_dir, weights="best"):
     import tensorflow as tf
     from gwml.data.transforms import TargetTransforms
     cfg = yaml.safe_load((run_dir / "config.yaml").read_text())
@@ -62,7 +62,7 @@ def evaluate_run(run_dir):
     tr = TargetTransforms.from_json(run_dir / "transforms.json")
     t = build_trainer(cfg)
     t(x[:1])
-    t.load_weights(str(run_dir / "best.weights.h5"))
+    t.load_weights(str(run_dir / f"{weights}.weights.h5"))
     pred = tr.inverse(t.predict(x, batch_size=256, verbose=0))
     del t
     tf.keras.backend.clear_session()
@@ -114,32 +114,35 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="runs/phic_psi_retrain")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--weights", choices=("best", "final"), default="best",
+                    help="best = registered rule; final = exploratory check, written under its own stem")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
-    ts, stamp = start(OUT_DIR, "retrain_eval")
+    ts, stamp = start(OUT_DIR, "retrain_eval" if a.weights == "best" else "retrain_eval_final")
     selftest()
+    stem = "retrain_eval" if a.weights == "best" else "retrain_eval_final"
     rows, arrays = [], {}
     for d in sorted((ROOT / a.root).glob("*/*")):
         if not (d / "final.weights.h5").exists():
             print("skipping incomplete run", d)
             continue
-        s, est, tru = evaluate_run(d)
+        s, est, tru = evaluate_run(d, a.weights)
         rows.append(s)
         arrays[f"{d.parent.name}|est"], arrays[f"{d.parent.name}|true"] = est, tru
         print(f"{d.parent.name:<28s} MAE {s['mae']:.4f} margin {s['margin']:+.4f} z {s['z']:+.2f} p {s['p']:.4f} "
               f"terciles {np.round(s['terciles'], 3)} circ_r {s['circ_r']:.2f} mchirp R² {s['mchirp_r2']:.3f} "
               f"train loss {s['train_loss_end']:.3f} val {s['val_loss_end']:.3f}{'  RECOVERED' if s['recovered'] else ''}")
-    np.savez_compressed(OUT_DIR / f"retrain_predictions_{ts}.npz", **arrays)
+    np.savez_compressed(OUT_DIR / f"retrain_predictions_{'' if a.weights == 'best' else 'final_'}{ts}.npz", **arrays)
     keys = ["arm", "trunk", "seed", "clean", "mae", "margin", "z", "p", "first1000", "face", "edge", "monotonic", "significant",
             "recovered", "circ_r", "mchirp_r2", "healthy", "other_margin", "other_z", "train_loss_end", "val_loss_min",
             "val_loss_min_epoch", "val_loss_end", "best_epoch", "epochs", "run_dir"]
-    with open(OUT_DIR / f"retrain_eval_{ts}.csv", "w", newline="") as f:
+    with open(OUT_DIR / f"{stem}_{ts}.csv", "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(keys + ["snr_low", "snr_mid", "snr_high", "norm_1", "norm_2"])
         w.writerows([r[k] for k in keys] + list(r["terciles"]) + list(r["norms"]) for r in rows)
-    with open(OUT_DIR / f"retrain_eval_{ts}.md", "w") as f:
-        f.write(f"# Retrain evaluation\n\n**Generated**: {stamp}\n**Script**: `retrain_evaluate.py` (auto-generated report, do not hand-edit).\n"
+    with open(OUT_DIR / f"{stem}_{ts}.md", "w") as f:
+        f.write(f"# Retrain evaluation{'' if a.weights == 'best' else ': final-epoch weights (exploratory, not the registered checkpoint rule)'}\n\n**Generated**: {stamp}\n**Script**: `retrain_evaluate.py` (auto-generated report, do not hand-edit).\n"
                 f"**Rules**: `preregistration_retrain.md`; chance {CHANCE:.4f} rad, floor {FLOOR} rad, α = {ALPHA:.5f}.\n\n")
         for clean in (False, True):
             f.write(f"## {'Noise-free' if clean else 'Noisy'} runs\n\n### Verdict per cell\n\n")
@@ -156,7 +159,7 @@ def main():
                         f"{' / '.join(f'{x:.3f}' for x in r['terciles'])} | {r['face']:.3f} | {r['edge']:.3f} | {r['circ_r']:.2f} | {r['mchirp_r2']:.3f} | "
                         f"{r['norms'][0]:.2f}, {r['norms'][1]:.2f} | {r['train_loss_end']:.3f} / {r['val_loss_end']:.3f} | {r['best_epoch']} |\n")
             f.write("\n")
-    print("Report:", OUT_DIR / f"retrain_eval_{ts}.md")
+    print("Report:", OUT_DIR / f"{stem}_{ts}.md")
 
 
 if __name__ == "__main__":

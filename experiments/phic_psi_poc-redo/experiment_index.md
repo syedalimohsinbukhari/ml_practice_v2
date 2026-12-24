@@ -1,7 +1,7 @@
 # φc/ψ Degeneracy PoC — Redo — Experiment Index
 
 **Branch**: `poc/phic-psi-degeneracy-redo`
-**Last updated**: 2026-12-24 21:54 +05:00
+**Last updated**: 2026-12-25 03:31 +05:00
 
 ---
 
@@ -63,7 +63,8 @@
 | [`combo_sweep.py`](combo_sweep.py) | **(2026-12-24 21:19 +05:00)** CPU, needs pycbc. Corrected Step 1.1: strain dependence on 2φc ± 2ψ against ι by closed form, toy model and the real generator, which agree to 2.4e-5; combo_A wins for cos ι > 0. Also reproduces the September 1.62 ratio and shows it comes from the correlation measure. Supersedes `prereq_checks.py` Step 1.1. → [`combo_sweep_output/`](combo_sweep_output/) (`combo_sweep_20261224_211742.{log,md,csv,png,pdf}`; the figure replaces `sweep_1_1_ratio_vs_iota` in the paper once §3 is rewritten). |
 | [`ceiling_prepare.py`](ceiling_prepare.py), [`ceiling_posterior.py`](ceiling_posterior.py) | **(2026-12-24 21:44 +05:00)** Bayes-optimal ceiling for recovering 2φc ± 2ψ from this dataset's strain. `ceiling_prepare.py` (CPU, pycbc, under a minute) writes the git-ignored `ceiling_output/inputs.npz`; `ceiling_posterior.py` (GPU, about 8 min for 1,000 events) computes the posterior. Result → [`ceiling_output/`](ceiling_output/) (`ceiling_20261224_214506.{log,md}`): 0.890 ± 0.023 rad with nothing known, against 1.571 chance and 1.55–1.59 for the September runs. All controls pass. See `NOTES.md`. |
 | [`preregistration_retrain.md`](preregistration_retrain.md) | **(2026-12-24 21:54 +05:00)** Pre-registration of the corrected retrain (arms H, M, R, P; two trunks; three seeds). **Approved and frozen 2026-12-24 22:44 +05:00**; dated addenda only. |
-| [`retrain_targets.py`](retrain_targets.py), [`retrain_train.py`](retrain_train.py), [`retrain_evaluate.py`](retrain_evaluate.py), [`retrain_run_all.sh`](retrain_run_all.sh) | **(2026-12-24 21:54 +05:00)** Code fixed with that pre-registration: target angles (CPU, pycbc), one training run, scoring by the registered rules, and the resumable two-GPU queue. Output → `retrain_output/` and `runs/phic_psi_retrain/`. **Campaign started 2026-12-24 22:44 +05:00**; progress in `retrain_output/logs/queue.log`. |
+| [`retrain_targets.py`](retrain_targets.py), [`retrain_train.py`](retrain_train.py), [`retrain_evaluate.py`](retrain_evaluate.py), [`retrain_run_all.sh`](retrain_run_all.sh) | **(2026-12-24 21:54 +05:00)** Code fixed with that pre-registration: target angles (CPU, pycbc), one training run, scoring by the registered rules, and the resumable two-GPU queue. Output → `retrain_output/` and `runs/phic_psi_retrain/`. **Campaign finished 2026-12-25 03:23 +05:00, scored 2026-12-25 03:31 +05:00**: M, R, P null on both trunks, but the H control is not recovered either, so the nulls are not informative; `retrain_evaluate.py --weights final` is an exploratory option added after scoring. Reports: `retrain_eval_20261225_032314.md`, `retrain_eval_final_20261225_032752.md`. |
+| [`retrain_trajectories.py`](retrain_trajectories.py) | **(2026-12-25 03:31 +05:00)** Full loss trajectories, truth-vs-estimate scatter and share of the achievable margin for the campaign (CPU). Output → `retrain_output/retrain_eval_trajectories_20261225_032735.md`, `retrain_curves_*`, `retrain_scatter_*`. |
 | [`posthoc_common.py`](posthoc_common.py) | **(2026-12-23 15:10 +05:00)** Shared helpers for the two scripts below: console tee, per-run load/predict with model freeing, (k+1)/(B+1) permutation test, reproduction check against `bootstrap_ang_mae_20260916_113955.md`. |
 | [`combo_bootstrap.py`](combo_bootstrap.py) | **(2026-12-23 15:10 +05:00)** GPU. Permutation bootstrap on the combination angles 2φc ± 2ψ for all four runs: the observable combination per sample (by sign of cos ι), pooled and in abs cos ι bands, the unobservable one as negative control; controls: mchirp z > 10, reproduction of individual ang_MAE. The test `preregistration_lam_retune.md` Step 1 prescribed, run post hoc. **Run 2026-12-24 16:52 +05:00** → [`combo_bootstrap_output/`](combo_bootstrap_output/): no convincing recovery in any run; `tcn` p = 0.0138 misses the corrected threshold, is sub-floor and does not replicate in `poc_a`. See `NOTES.md`. |
 | [`inclination_cos_eval.py`](inclination_cos_eval.py) | **(2026-12-23 15:10 +05:00)** GPU. Recovery of cos ι (identifiable) vs. sin ι (not) by the inclination head, all four runs; Pearson r, R², permutation test, abs cos ι, scatter figure; control: mchirp R² ≥ 0.9. Answers audit M2. **Run 2026-12-24 16:53 +05:00** → `inclination_output/inclination_cos_20261224_165336.{log,md}`: real but tiny cos ι signal in all four runs (r = 0.04–0.06), none in abs cos ι. See `NOTES.md`. |
@@ -90,7 +91,7 @@
 
 ## What's still open?
 
-Current list as of 2026-12-24 21:54 +05:00; the earlier text of this section is kept under "History" below.
+Current list as of 2026-12-25 03:31 +05:00; the earlier text of this section is kept under "History" below.
 
 **Waiting on a decision or an edit**
 

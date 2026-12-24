@@ -1,0 +1,32 @@
+selftest PASS: chance margin -0.001 p 0.5229 recovered margin +0.680 p 0.0001 collapsed margin +0.005 p 0.6682
+H_cnn_attention_s101         MAE 1.4019 margin +0.1689 z +13.32 p 0.0001 terciles [1.482 1.414 1.31 ] circ_r 0.07 mchirp R² 0.908 train loss 0.297 val 0.874  RECOVERED
+H_cnn_attention_s101_clean   MAE 0.1570 margin +1.4138 z +110.45 p 0.0001 terciles [0.163 0.156 0.152] circ_r 0.03 mchirp R² 0.996 train loss 0.017 val 0.025  RECOVERED
+H_cnn_attention_s202         MAE 1.5317 margin +0.0391 z +3.01 p 0.0016 terciles [1.557 1.524 1.514] circ_r 0.03 mchirp R² 0.899 train loss 0.224 val 0.972
+H_cnn_attention_s303         MAE 1.3402 margin +0.2306 z +18.01 p 0.0001 terciles [1.456 1.343 1.221] circ_r 0.01 mchirp R² 0.916 train loss 0.172 val 0.812  RECOVERED
+H_tcn_s101                   MAE 1.5397 margin +0.0311 z +3.01 p 0.0022 terciles [1.578 1.507 1.534] circ_r 0.93 mchirp R² 0.959 train loss 0.994 val 0.983
+H_tcn_s101_clean             MAE 0.0884 margin +1.4823 z +115.48 p 0.0001 terciles [0.086 0.089 0.09 ] circ_r 0.03 mchirp R² 0.990 train loss 0.014 val 0.009
+H_tcn_s202                   MAE 1.5657 margin +0.0051 z +1.62 p 0.0546 terciles [1.585 1.541 1.572] circ_r 0.97 mchirp R² 0.955 train loss 0.998 val 0.991
+H_tcn_s303                   MAE 1.5693 margin +0.0015 z -0.80 p 0.7910 terciles [1.589 1.539 1.579] circ_r 1.00 mchirp R² 0.961 train loss 0.997 val 1.007
+M_cnn_attention_s101         MAE 1.5822 margin -0.0114 z -0.90 p 0.8174 terciles [1.576 1.581 1.589] circ_r 0.06 mchirp R² 0.905 train loss 0.536 val 1.004
+M_cnn_attention_s101_clean   MAE 1.5687 margin +0.0021 z +0.09 p 0.4652 terciles [1.567 1.591 1.549] circ_r 0.12 mchirp R² 0.998 train loss 0.892 val 0.998
+M_cnn_attention_s202         MAE 1.5555 margin +0.0153 z +1.22 p 0.1112 terciles [1.569 1.555 1.543] circ_r 0.02 mchirp R² 0.902 train loss 0.563 val 0.993
+M_cnn_attention_s303         MAE 1.5671 margin +0.0037 z +0.26 p 0.3976 terciles [1.561 1.539 1.602] circ_r 0.06 mchirp R² 0.919 train loss 0.619 val 1.001
+M_tcn_s101                   MAE 1.5734 margin -0.0026 z -1.36 p 0.9138 terciles [1.571 1.551 1.597] circ_r 0.91 mchirp R² 0.964 train loss 0.994 val 1.001
+M_tcn_s101_clean             MAE 1.0656 margin +0.5052 z +39.37 p 0.0001 terciles [1.079 1.032 1.086] circ_r 0.13 mchirp R² 0.999 train loss 0.781 val 0.781
+M_tcn_s202                   MAE 1.5803 margin -0.0095 z -1.79 p 0.9640 terciles [1.6   1.565 1.576] circ_r 0.70 mchirp R² 0.958 train loss 0.984 val 1.004
+M_tcn_s303                   MAE 1.5833 margin -0.0125 z -1.78 p 0.9636 terciles [1.575 1.566 1.609] circ_r 0.79 mchirp R² 0.963 train loss 0.989 val 1.005
+P_cnn_attention_s101         MAE 1.5946 margin -0.0238 z -1.89 p 0.9715 terciles [1.629 1.579 1.576] circ_r 0.01 mchirp R² 0.913 train loss 0.511 val 1.007
+P_cnn_attention_s202         MAE 1.5844 margin -0.0136 z -1.16 p 0.8805 terciles [1.576 1.597 1.58 ] circ_r 0.06 mchirp R² 0.909 train loss 0.360 val 1.006
+P_cnn_attention_s303         MAE 1.5765 margin -0.0057 z -0.49 p 0.6817 terciles [1.546 1.612 1.572] circ_r 0.03 mchirp R² 0.914 train loss 0.377 val 1.002
+P_tcn_s101                   MAE 1.5602 margin +0.0106 z -0.46 p 0.6786 terciles [1.57  1.556 1.555] circ_r 0.82 mchirp R² 0.960 train loss 0.990 val 0.997
+P_tcn_s202                   MAE 1.5604 margin +0.0104 z -0.49 p 0.6848 terciles [1.571 1.555 1.555] circ_r 0.83 mchirp R² 0.956 train loss 0.990 val 0.997
+P_tcn_s303                   MAE 1.5581 margin +0.0127 z -0.43 p 0.6669 terciles [1.57  1.551 1.553] circ_r 0.89 mchirp R² 0.964 train loss 0.990 val 0.996
+R_cnn_attention_s101         MAE 1.5769 margin -0.0061 z -0.55 p 0.7030 terciles [1.591 1.573 1.566] circ_r 0.04 mchirp R² 0.909 train loss 0.597 val 1.001
+R_cnn_attention_s101_clean   MAE 1.5842 margin -0.0134 z -1.28 p 0.9035 terciles [1.562 1.603 1.587] circ_r 0.17 mchirp R² 0.998 train loss 0.897 val 1.000
+R_cnn_attention_s202         MAE 1.5715 margin -0.0007 z -0.11 p 0.5415 terciles [1.583 1.543 1.589] circ_r 0.04 mchirp R² 0.907 train loss 0.592 val 0.999
+R_cnn_attention_s303         MAE 1.5700 margin +0.0008 z -0.04 p 0.5136 terciles [1.583 1.571 1.556] circ_r 0.07 mchirp R² 0.908 train loss 0.549 val 0.999
+R_tcn_s101                   MAE 1.5671 margin +0.0037 z -1.08 p 0.8606 terciles [1.573 1.562 1.567] circ_r 0.76 mchirp R² 0.956 train loss 0.989 val 1.000
+R_tcn_s101_clean             MAE 1.5749 margin -0.0041 z -0.84 p 0.8011 terciles [1.572 1.587 1.566] circ_r 0.50 mchirp R² 0.998 train loss 0.979 val 1.001
+R_tcn_s202                   MAE 1.5675 margin +0.0033 z -0.47 p 0.6811 terciles [1.573 1.557 1.573] circ_r 0.62 mchirp R² 0.958 train loss 0.980 val 0.998
+R_tcn_s303                   MAE 1.5603 margin +0.0105 z -0.37 p 0.6411 terciles [1.568 1.558 1.554] circ_r 0.80 mchirp R² 0.950 train loss 0.988 val 0.997
+Report: /home/syedalimohsinbukhari/PycharmProjects/ml_practice_v2/experiments/phic_psi_poc-redo/retrain_output/retrain_eval_final_20261225_032752.md

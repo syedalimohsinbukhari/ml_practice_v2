@@ -1063,7 +1063,7 @@ Paper, same change:
 
 ## Number trace and critical read-through of the paper (2026-12-25 18:39 +05:00)
 
-- **Trace (verified):** `scripts/trace_paper_numbers.py`, report `paper_trace_output/paper_trace_20261226_010745.md`: 149 numbers (138 at the first run) in the prose, each tied to a result file or listed as a definition; no open problem.
+- **Trace (verified):** `scripts/trace_paper_numbers.py`, report `paper_trace_output/paper_trace_20261226_022214.md`: 149 numbers (138 at the first run) in the prose, each tied to a result file or listed as a definition; no open problem.
   Control: a corrupted abstract number is caught.
   Bare integers (run counts, epochs) are not covered by the script and were checked by eye against the reports.
   Rerun it after every edit; it fails on any number that is not in its map.
@@ -1130,6 +1130,13 @@ All nine runs reached epoch 200 (**verified**, `queue.log` and `history.csv`).
   With a two-means split, `tcn` seed 202 scores 1.406 rad with two answers against 1.385 rad; `cnn_attention` loses at least 0.21 rad.
   The 1.402 rad of the previous entry came from a fixed split of the circle.
 - New figure `fig_tcn_control`; the author asked for scatter plots beside every error result.
-- Trace: `paper_trace_20261226_010745.md`, 149 numbers, no open problem. Paper builds at 14 pages without undefined references or overfull lines (**verified**).
+- Trace: `paper_trace_20261226_022214.md`, 149 numbers, no open problem. Paper builds at 14 pages without undefined references or overfull lines (**verified**).
 - The appendix table is set at a readable size, and the page break before the references is gone.
-- **Open:** thesis chapter mirror; generator citation, code-availability wording and journal rules (author).
+- **Open:** thesis chapter mirror; code-availability wording and journal rules (author).
+
+## Generator, waveform model and PyCBC cited in the paper (2026-12-26 02:22 +05:00)
+
+- Added to §4.1: the dataset's signals and noise come from the generator of Zelenka, Brügmann and Ohme (their MLGWSC-1 entry; authorship from the `ml-gw-search` README), built on PyCBC, with each signal rescaled to a chosen SNR (**verified** in `re_package_hdf.py`).
+- New references: Schäfer et al. 2023, Husa et al. 2016, Khan et al. 2016 (**verified** against the DOI records), Zelenka's PhD thesis 2023 (from the README of the generator), PyCBC (Zenodo concept DOI 10.5281/zenodo.596388, all versions).
+- The PyCBC version that made the dataset is **unknown**, so no version is cited.
+- `paper_summary.md` no longer calls the gate failure a two-point collapse.

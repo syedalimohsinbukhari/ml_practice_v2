@@ -60,7 +60,7 @@ We pre-registered a metric-health gate, a check that the raw head outputs have a
 That gate never cleared: all twelve readings across the three penalty values fail or, in one case, pass numerically but fail on inspection of the predicted-versus-true scatter plot.
 The gate covered only the combination model and its matched baseline.
 Applied after the fact, the same thresholds are passed by the attention model, whose angular errors still show no significant improvement over chance; we do not count this as certification.
-The one nominal pass ($\varphi_c$ of the combination model at $\lambda = 0.10$) clears every threshold, yet its scatter plot shows two flat bands at a single angle, a literal two-point collapse present from early training; the gate measures the magnitude of the raw outputs, not their angular diversity.
+The one nominal pass ($\varphi_c$ of the combination model at $\lambda = 0.10$) clears every threshold, yet it predicts one constant angle for every event, visible in its scatter plots from early training; the gate measures the magnitude of the raw outputs, not their angular diversity.
 We therefore filed the pre-registered path as uninterpretable, not as a null and not as counter-evidence.
 
 The null instead rests on four checks that do not depend on the gate:

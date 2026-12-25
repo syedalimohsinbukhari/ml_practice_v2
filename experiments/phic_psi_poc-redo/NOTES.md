@@ -984,3 +984,20 @@ Sources: `retrain_output/retrain_eval_20261225_032314.md` (registered rules), `r
 - Paper repo commit `main-minor-23`: §3 now holds the corrected sweep and its figure, the correction to the original sweep, the best achievable error and the curriculum weight; §4 states that `poc_b` was trained with the inverted assignment; the appendix map and `scripts/paper_registry.yaml` point at the new figure and at the ceiling report.
 - Still carrying the old claims: abstract, §1, §2 (hypothesis wording, ψ range, meaning of φc), §6, §7, §8, §9. They wait for the fresh-noise result and the author's decision.
 - The thesis chapter is not mirrored yet (open item).
+
+## Fresh-noise arm scored: the phase control passes, the combination is still not learned (2026-12-25 14:46 +05:00)
+
+Exploratory, by the rules of `exploratory_fresh_noise.md`; all nine runs finished without a crash.
+Sources: `retrain_output/retrain_eval_fresh_final_20261225_144340.md` (primary, final epoch), `retrain_eval_fresh_20261225_144450.md` (lowest total loss, same verdicts), `retrain_eval_fresh_trajectories_20261225_144635.md` (trajectories, share of the achievable margin, figures).
+
+- **H recovered in all three seeds (verified):** 0.972, 1.000, 0.984 rad against 0.603 ± 0.017 achievable and 1.571 for chance, improving with SNR; 57–59% of the achievable margin.
+  Training and validation loss fall together to 0.53–0.55, so the memorization is gone; both are still falling at epoch 200.
+- **R null in all three seeds (verified):** 1.577, 1.582, 1.578 rad; achievable 0.890.
+- **M not reproducible (verified):** seed 202 is significant but below the 0.10 rad floor (1.523 rad, p = 0.0002), seeds 101 and 303 are null (1.575, 1.587).
+  Seed 202 reaches its lowest validation loss at the last epoch, so the start of learning cannot be excluded.
+- **Reading (inferred).**
+  On `cnn_attention` the noise failure of the registered campaign was a training-set problem: the network reads carrier phase from noisy strain once it cannot memorize the noise.
+  The combination still fails with a working control, so its null on this trunk is now informative: the networks do not turn phase into 2φc ± 2ψ within this budget.
+  The noise-free runs agree for R on both trunks.
+- **Limits.**
+  Exploratory, one trunk, 200 epochs; noise re-drawing, epochs and plateau patience changed together; `tcn` has no passing noisy control.

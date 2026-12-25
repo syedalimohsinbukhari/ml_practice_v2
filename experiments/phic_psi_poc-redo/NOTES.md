@@ -1063,7 +1063,7 @@ Paper, same change:
 
 ## Number trace and critical read-through of the paper (2026-12-25 18:39 +05:00)
 
-- **Trace (verified):** `scripts/trace_paper_numbers.py`, report `paper_trace_output/paper_trace_20261225_183903.md`: 138 numbers in the prose, each tied to a result file or listed as a definition; no open problem.
+- **Trace (verified):** `scripts/trace_paper_numbers.py`, report `paper_trace_output/paper_trace_20261225_193834.md`: 138 numbers in the prose, each tied to a result file or listed as a definition; no open problem.
   Control: a corrupted abstract number is caught.
   Bare integers (run counts, epochs) are not covered by the script and were checked by eye against the reports.
   Rerun it after every edit; it fails on any number that is not in its map.
@@ -1078,3 +1078,12 @@ Paper, same change:
   The scored combination is selected by the true sign of cos ι, for the bound and the networks alike (**verified**, `ceiling_posterior.py`, `retrain_evaluate.py`); the paper now states it.
 - **Appendix:** the sentence "not yet been through independent adversarial review" is removed, since the paper goes to a journal; the review gap stays open in `experiment_index.md`.
 - **Still open for the paper:** no figure shows the main result (planned after the `tcn` runs are scored); the code-availability statement names no address; journal rules unknown (author asks the supervisor on 2026-12-26).
+
+## The paper stands alone (2026-12-25 19:38 +05:00)
+
+- **Decision (author):** the paper presents its own study and does not refer to the original `phic_psi_poc` investigation or call itself a redo.
+  The first campaign, its inverted assignment and the corrected retrain belong to this study and stay.
+- Wording changed in §§1–4, 6, 7 and the appendix ("original", "corrected combination", "earlier investigation", "Round-1", "new finding"); 18 commented-out lines removed from the sources.
+- One disclosure is kept in neutral words: the four analysed runs were "chosen with the help of preliminary experiments and confirmed on positive-control R² alone", because the choice did carry over (entry "Down-select re-validation").
+- Left for the release package: the file name `redo_models_train_val_loss` in the appendix.
+- **Release plan under discussion, nothing done yet:** a standalone Zenodo package without git history, then arXiv, then the journal; no history rewrite of this repository.

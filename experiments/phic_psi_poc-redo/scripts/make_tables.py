@@ -145,7 +145,7 @@ def tab_screen(names: dict[str, str], label: str, verification_ref: str) -> str:
     body.append(None)
     body += [[names[k]] + screen_cells(data[k], r"$^\dagger$") for _, k in DROPPED]
     caption = (
-        f"Round-1 screen: validation values at the final epoch ({FINAL_EPOCHS}) of each run. "
+        f"Architecture screen: validation values at the final epoch ({FINAL_EPOCHS}) of each run. "
         "Runs above the inner rule were carried forward; those below were not analysed further. "
         f"{names['poc_a']}, {names['poc_b']}\\ and {names['tcn']}\\ use the TCN trunk, and {names['poc_a']}\\ and "
         f"{names['tcn']}\\ are two runs of one configuration. "

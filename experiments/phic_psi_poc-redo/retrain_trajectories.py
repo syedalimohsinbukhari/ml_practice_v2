@@ -59,8 +59,8 @@ def main():
         print(lines[-1])
 
     if fresh:
-        cells = [(arm, "cnn_attention", "False") for arm in "HMR"]
-        fig, ax = plt.subplots(1, 3, figsize=(13, 4.2), sharex=True, sharey=True)
+        cells = [(arm, t, "False") for t in TRUNKS for arm in "HMR"]
+        fig, ax = plt.subplots(2, 3, figsize=(13, 8), sharex=True, sharey=True)
     else:
         cells = [(arm, t, k) for arm in ARMS for k in ("False", "True") for t in TRUNKS]
         fig, ax = plt.subplots(4, 4, figsize=(15, 12), sharex=True, sharey=True)
@@ -85,8 +85,8 @@ def main():
     names = [f"{a}_{t}_s{s}" for t in TRUNKS for a in ARMS for s in (101, 202, 303)] + \
             [f"{a}_{t}_s101_clean" for t in TRUNKS for a in "HMR"]
     if fresh:
-        names = [f"{a}_cnn_attention_s{s}_fresh" for a in "HMR" for s in (101, 202, 303)]
-    fig, ax = plt.subplots(*((3, 3) if fresh else (5, 6)), figsize=(9, 9) if fresh else (16, 13.5), sharex=True, sharey=True)
+        names = [f"{a}_{t}_s{s}_fresh" for t in TRUNKS for a in "HMR" for s in (101, 202, 303)]
+    fig, ax = plt.subplots(*((6, 3) if fresh else (5, 6)), figsize=(9, 17) if fresh else (16, 13.5), sharex=True, sharey=True)
     for p, n in zip(ax.flat, names):
         p.plot(z[f"{n}|true"], z[f"{n}|est"], ".", ms=1, c="k", alpha=0.35, rasterized=True)
         p.set_title(n, fontsize=9)

@@ -1102,3 +1102,22 @@ Paper, same change:
 - The `geometry` package overrode the IEEE page margins; without it the paper has 14 pages instead of 19, with the same text (**verified**, build without undefined references).
 - **To redo when the `tcn` fresh-noise runs are scored:** re-pin `RETRAIN_FRESH_CSV`, rerun `paper_figures.py`, the sync and the trace.
 - **Open:** the thesis chapter still has the two-point wording (chapter mirror not done yet).
+
+## Outcome of the `tcn` fresh-noise runs (2026-12-25 22:36 +05:00)
+
+Sources: `retrain_output/retrain_eval_fresh_final_20261225_223130.md` (primary, final epoch), `retrain_eval_fresh_20261225_223347.md` (lowest total loss, same verdicts), `retrain_eval_fresh_trajectories_20261225_223606.md`.
+All nine runs reached epoch 200 (**verified**, `queue.log` and `history.csv`).
+
+- **M and R: null in 3/3 seeds each** (**verified**; M 1.590 / 1.569 / 1.584 rad, R 1.560 / 1.560 / 1.561 rad, smallest p = 0.68).
+  The stop rule (M or R recovered) is not triggered, and the agreed main claim stands.
+- **H, the control: 1/3 passes the numeric rule, 2/3 at chance** (1.575 / 1.385 / 1.584 rad).
+  By the fixed rules the `tcn` nulls are therefore not informative about the combination; the claim rests on `cnn_attention`.
+- **The passing seed (202) hardly tracks the angle** (**verified** by an inline check on `retrain_predictions_fresh_final_20261225_223130.npz`; put it in a script before quoting it in the paper).
+  Its answers form two groups, near 0.8 and near 4.2 rad, with 42% of all events in one 5° bin.
+  Giving only the mean of each group scores 1.402 rad against 1.385 rad for the real predictions, and within a group the network does not beat the best constant.
+  It separates two halves of the circle weakly.
+  The same check on `cnn_attention` seed 101 gives 1.233 rad for two answers against 0.972 rad.
+- That seed's loss leaves chance only after about epoch 160 and is still low-going at the end, so longer training might take it further (**inferred** from the curve).
+- The flat bands in the M and R scatter plots are nearly constant outputs of the two heads; two or more bands appear because the scored head changes with the sign of cos ι (**inferred**).
+- No further training, as agreed.
+- **Pending:** paper text (`% PENDING` comment, abstract, discussion, conclusion, appendix), table source, figure and trace sources; to be done after the author has seen this result.

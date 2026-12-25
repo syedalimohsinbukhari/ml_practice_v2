@@ -185,7 +185,7 @@ Then run `scripts/sync_paper_assets.py` and its `--check`.
 | `setsid nohup bash experiments/phic_psi_poc-redo/retrain_run_fresh.sh > /dev/null 2>&1 &` | both GPUs (✅ finished 2026-12-25 14:43; the same command resumes an interrupted queue) | `runs/phic_psi_retrain_fresh/`, `retrain_output/logs_fresh/` |
 | `python experiments/phic_psi_poc-redo/retrain_evaluate.py --root runs/phic_psi_retrain_fresh --weights final` | GPU (✅ run 2026-12-25 14:43, and without `--weights final` 14:44); then `retrain_trajectories.py --fresh` (CPU, 14:46) | `retrain_output/retrain_eval_fresh_final_<ts>.{log,md,csv}` |
 | `CUDA_VISIBLE_DEVICES= python experiments/phic_psi_poc-redo/fresh_noise_check.py` | CPU (✅ run 2026-12-25 16:20 +05:00) | `retrain_output/retrain_eval_fresh_noise_check_<ts>.{log,md}` |
-| `retrain_run_fresh.sh` again, now with `tcn` | both GPUs (started 2026-12-25 16:20 +05:00; finished runs are skipped) | `runs/phic_psi_retrain_fresh/*_tcn_*` |
+| `retrain_run_fresh.sh` again, now with `tcn` | both GPUs (✅ finished 2026-12-25 22:30 +05:00; scored with the two commands above at 22:31–22:36) | `runs/phic_psi_retrain_fresh/*_tcn_*` |
 | `CUDA_VISIBLE_DEVICES= python experiments/phic_psi_poc-redo/audit_items_check.py` | CPU (✅ run 2026-12-25 18:31 +05:00) | `audit_items_output/audit_items_<ts>.{log,md}` |
 | `python experiments/phic_psi_poc-redo/scripts/trace_paper_numbers.py` | CPU (✅ run 2026-12-25 18:39 +05:00; rerun after every paper edit) | `paper_trace_output/paper_trace_<ts>.{log,md}` |
 | `CUDA_VISIBLE_DEVICES= PYTHONPATH=src:experiments/phic_psi_poc-redo python experiments/phic_psi_poc-redo/collapse_example.py` | CPU, about 3 min (✅ run 2026-12-25 19:51 +05:00) | `collapse_output/collapse_<ts>.{log,md}`, `collapse_predictions_<ts>.npz` |

@@ -1,10 +1,10 @@
 # Number trace of the paper
 
-**Generated**: 2026-12-25 19:38 +05:00
+**Generated**: 2026-12-25 19:56 +05:00
 **Script**: `scripts/trace_paper_numbers.py` (auto-generated report, do not hand-edit).
 
 Control (a corrupted abstract number is caught): **PASS**.
-Numbers traced: 138; problems: 0. Verdict: **PASS**.
+Numbers traced: 144; problems: 0. Verdict: **PASS**.
 
 ## 000_abstract.tex
 
@@ -146,12 +146,14 @@ Numbers traced: 138; problems: 0. Verdict: **PASS**.
 | 0.81 | `retrain_output/retrain_eval_trajectories_20261225_032735.md` | 0.810 @ 46 |
 | 0.972 | `retrain_output/retrain_eval_fresh_final_20261225_144340.md` | H / cnn_attention / 101 / 0.9723 |
 | 0.984 | `retrain_output/retrain_eval_fresh_final_20261225_144340.md` | H / cnn_attention / 303 / 0.9842 |
+| 1,000 | `ceiling_output/ceiling_20261224_214506.md` | first 1000 validation events |
 | 1.00 | `retrain_output/retrain_eval_20261225_032314.md` | 1.00 |
 | 1.000 | `retrain_output/retrain_eval_fresh_final_20261225_144340.md` | H / cnn_attention / 202 / 1.0002 |
 | 1.02 | `definition or derived` | largest validation loss in the 12 cnn_attention histories, 1.017 |
 | 1.099 | `retrain_output/retrain_eval_20261225_032314.md` | M / tcn / 101 / 1.0985 |
 | 1.523 | `retrain_output/retrain_eval_fresh_final_20261225_144340.md` | M / cnn_attention / 202 / 1.5229 |
 | 25,000 | `definition or derived` | training split size |
+| 5,000 | `definition or derived` | validation split size |
 | 59% | `retrain_output/retrain_eval_fresh_trajectories_20261225_144635.md` | +59.1% |
 
 ## 007_pre-registered-lambda-retune.tex
@@ -161,10 +163,13 @@ Numbers traced: 138; problems: 0. Verdict: **PASS**.
 | 0.01 | `definition or derived` | penalty weight, a setting |
 | 0.05 | `definition or derived` | penalty weight, a setting |
 | 0.10 | `definition or derived` | penalty weight, a setting |
+| 0.16 | `collapse_output/collapse_20261225_195128.md` | 0.16° |
 | 0.683 | `diagnostic_output/diagnostic_gate_all_models_20261130_104835.md` | 0.683 / PASS |
 | 0.758 | `diagnostic_output/diagnostic_gate_all_models_20261130_104835.md` | 0.758 / PASS |
-| 0.91 | `definition or derived` | sin(111.0° − 45°)/ = 0.914; angle from the analysis report |
+| 0.929 | `collapse_output/collapse_20261225_195128.md` | 0.929 |
 | 0.930 | `diagnostic_output/diagnostic_logvar_gate_20260916_085902.md` | 0.930 / PASS |
+| 0.964 | `collapse_output/collapse_20261225_195128.md` | 0.964 |
+| 299.6 | `collapse_output/collapse_20261225_195128.md` | 299.6° |
 
 ## 008_discussion.tex
 
@@ -189,6 +194,7 @@ Numbers traced: 138; problems: 0. Verdict: **PASS**.
 | 1.0 | `tables_output/generated/tab_screen.tex` | 1.001 |
 | 1.340 | `retrain_output/retrain_eval_final_20261225_032752.md` | 1.3402 |
 | 1.532 | `retrain_output/retrain_eval_final_20261225_032752.md` | 1.5317 |
+| 1.572 | `collapse_output/collapse_20261225_195128.md` | 1.572 rad |
 
 ## 009_conclusion.tex
 

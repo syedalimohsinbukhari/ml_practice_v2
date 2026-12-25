@@ -1063,7 +1063,7 @@ Paper, same change:
 
 ## Number trace and critical read-through of the paper (2026-12-25 18:39 +05:00)
 
-- **Trace (verified):** `scripts/trace_paper_numbers.py`, report `paper_trace_output/paper_trace_20261225_193834.md`: 138 numbers in the prose, each tied to a result file or listed as a definition; no open problem.
+- **Trace (verified):** `scripts/trace_paper_numbers.py`, report `paper_trace_output/paper_trace_20261225_195609.md`: 144 numbers (138 before the figures were added) in the prose, each tied to a result file or listed as a definition; no open problem.
   Control: a corrupted abstract number is caught.
   Bare integers (run counts, epochs) are not covered by the script and were checked by eye against the reports.
   Rerun it after every edit; it fails on any number that is not in its map.
@@ -1087,3 +1087,18 @@ Paper, same change:
 - One disclosure is kept in neutral words: the four analysed runs were "chosen with the help of preliminary experiments and confirmed on positive-control R² alone", because the choice did carry over (entry "Down-select re-validation").
 - Left for the release package: the file name `redo_models_train_val_loss` in the appendix.
 - **Release plan under discussion, nothing done yet:** a standalone Zenodo package without git history, then arXiv, then the journal; no history rewrite of this repository.
+
+## Figures of the paper (2026-12-25 19:56 +05:00)
+
+- `paper_figures.py` draws every figure except the sweep from pinned result files; report `paper_figures_output/paper_figures_20261225_195552.md`.
+  The mean errors (first campaign and fresh noise) and the chirp-mass R² recomputed from the plotted points match the result files to 1e-3 (**verified**).
+- In the paper: chirp-mass control (redrawn, now a small vector file), truth against prediction for the four first-campaign runs, the collapsed head that passes the gate, training curves with fixed and fresh noise, and truth against estimate with the error distribution for the fresh-noise `cnn_attention` runs.
+  Reason for the scatter plots (author): a good MAE can come from a poor scatter plot.
+  `fig_results` repeats the numbers of the retrain table and is not in the paper.
+- **Correction:** the λ = 0.10 false PASS (`poc_b`, φc) was called a two-point mode collapse in earlier entries and in the paper.
+  It is one constant output: 299.6° for all 5,000 validation events, spread 0.16°; the scatter plot showed the same angle twice because of unwrapping (**verified**, `collapse_output/collapse_20261225_195128.md`, control chirp mass R² = 0.958).
+  A constant output at this angle and norm reads a std_ratio of 0.929, against 0.930 measured; the earlier explanation in the paper used the wrong angle (111°).
+  The gate verdict does not change.
+- The `geometry` package overrode the IEEE page margins; without it the paper has 14 pages instead of 19, with the same text (**verified**, build without undefined references).
+- **To redo when the `tcn` fresh-noise runs are scored:** re-pin `RETRAIN_FRESH_CSV`, rerun `paper_figures.py`, the sync and the trace.
+- **Open:** the thesis chapter still has the two-point wording (chapter mirror not done yet).

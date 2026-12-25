@@ -18,12 +18,35 @@ figures:
             dest: combo_sweep_20261224_211742.pdf
             producer: combo_sweep.py (CPU, needs pycbc)
             used_in: 003_prereq_study.tex
-        scatter_mchirp:
-            source: analysis_output/scatter_mchirp_20261019_125442.png
-            dest: scatter_mchirp_20261019_125442.png
-            producer: "analyse_predictions.py (GPU: model inference)"
+        fig_controls:
+            source: paper_figures_output/fig_controls.pdf
+            dest: fig_controls.pdf
+            producer: paper_figures.py (CPU)
             used_in: 005_diagnostics.tex
-    unused: {}
+        fig_first_campaign:
+            source: paper_figures_output/fig_first_campaign.pdf
+            dest: fig_first_campaign.pdf
+            producer: paper_figures.py (CPU)
+            used_in: 006_results.tex
+        fig_collapse:
+            source: paper_figures_output/fig_collapse.pdf
+            dest: fig_collapse.pdf
+            producer: paper_figures.py (CPU)
+            used_in: 007_pre-registered-lambda-retune.tex
+        fig_curves:
+            source: paper_figures_output/fig_curves.pdf
+            dest: fig_curves.pdf
+            producer: paper_figures.py (CPU)
+            used_in: 0075_corrected_retrain.tex
+        fig_errors:
+            source: paper_figures_output/fig_errors.pdf
+            dest: fig_errors.pdf
+            producer: paper_figures.py (CPU)
+            used_in: 0075_corrected_retrain.tex
+    unused:
+        fig_results:
+            source: paper_figures_output/fig_results.pdf
+            note: shows the numbers of the retrain table, kept for talks
     no_known_source: {}
 
 tables:

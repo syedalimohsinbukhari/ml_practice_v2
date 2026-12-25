@@ -201,6 +201,8 @@ runs/phic_psi_retrain/**/scatter/
 !**/retrain_eval_*.log
 !**/audit_items_*.log
 !**/paper_trace_*.log
+!**/paper_figures_*.log
+!**/collapse_*.log
 experiments/phic_psi_poc-redo/retrain_output/logs/queue.txt
 runs/phic_psi_retrain_fresh/**/*.h5
 runs/phic_psi_retrain_fresh/**/tb/

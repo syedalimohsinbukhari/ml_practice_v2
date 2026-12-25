@@ -49,6 +49,7 @@ FRESH = "retrain_output/retrain_eval_fresh_final_20261225_144340.md"
 FTRAJ = "retrain_output/retrain_eval_fresh_trajectories_20261225_144635.md"
 SCREEN = "tables_output/generated/tab_screen.tex"
 LABELS = "diagnostic_output/true_label_stats.csv"
+COLL = "collapse_output/collapse_20261225_195128.md"
 AUDIT = "audit_items_output/audit_items_20261225_182908.md"
 
 CHANCE = (DEF, "π/2, chance for period 2π")
@@ -95,16 +96,17 @@ CLAIMS: dict[str, dict[str, tuple[str | None, str]]] = {
         "0.060": (COSI, "| +0.060 |"), "0.0042": (COSI, "| 0.0042 |"), "77.5": (ANA, "77.5°"), "87.1": (ANA, "87.1°"),
         "89.4": (SKY, "~89.4°"), "80.15": (SKY, "| 80.15 |"), "77.95": (SKY, "| 77.95 |"), "74.47": (SKY, "| 74.47 |")},
     "007_pre-registered-lambda-retune": {
-        "0.10": LAMBDA, "0.05": LAMBDA, "0.01": LAMBDA, "0.91": (DEF, "|sin(111.0° − 45°)| = 0.914; angle from the analysis report"),
+        "0.10": LAMBDA, "0.05": LAMBDA, "0.01": LAMBDA, "299.6": (COLL, "299.6°"), "0.16": (COLL, "| 0.16° |"), "0.964": (COLL, "| 0.964 |"), "0.929": (COLL, "| 0.929 |"),
         "0.930": (GATE, "| 0.930 | PASS |"), "0.683": (GATE4, "| 0.683 | PASS |"), "0.758": (GATE4, "| 0.758 | PASS |")},
     "0075_corrected_retrain": {
         "0.05": (DEF, "α before correction"), "0.10": FLOOR, "0.129": (EVAL, "| 0.1294 |"), "1.00": (EVAL, "| 1.00 |"),
         "0.157": (EVAL, "| H | cnn_attention | 101 | 0.1570 |"), "0.096": (EVAL, "| H | tcn | 101 | 0.0958 |"),
         "1.099": (EVAL, "| M | tcn | 101 | 1.0985 |"), "0.17": (EVAL, "0.172 / 0.812"), "0.62": (EVAL, "0.619 / 1.001"),
         "0.81": (TRAJ, "0.810 @ 46"), "1.02": (DEF, "largest validation loss in the 12 cnn_attention histories, 1.017"),
-        "25,000": (DEF, "training split size"), "0.972": H1, "1.000": H2, "0.984": H3,
+        "25,000": (DEF, "training split size"), "5,000": (DEF, "validation split size"), "1,000": (CEIL, "first 1000 validation events"), "0.972": H1, "1.000": H2, "0.984": H3,
         "59%": (FTRAJ, "+59.1%"), "1.523": (FRESH, "| M | cnn_attention | 202 | 1.5229 |"), "0.0002": (FRESH, "| 0.0002 |")},
     "008_discussion": {
+        "1.572": (COLL, "| 1.572 rad"),
         "0.603": H_FIXED, "0.800": M_CEIL, "0.890": C890, "0.54": (DEF, "history.csv of the September cnn_attention run, 0.535"),
         "0.56": (DEF, "history.csv of the September cnn_attention run, 0.564"), "1.0": (SCREEN, "1.001"),
         "0.44": (DEF, "same histories, 0.438"), "0.47": (DEF, "same histories, 0.474"),

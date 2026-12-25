@@ -1,0 +1,18 @@
+# The false PASS of the λ = 0.10 gate
+
+**Generated**: 2026-12-25 19:51 +05:00
+**Script**: `collapse_example.py` (auto-generated report, do not hand-edit).
+**Run**: `runs/phic_psi_lam010_retune_b/20260915_181803`, final weights, 5000 validation events.
+
+Control, chirp mass R² = 0.958: **PASS**.
+
+| Quantity (φc head) | Value |
+|---|---|
+| Mean predicted angle | 299.6° (5.229 rad) |
+| circ_r | 1.00000 |
+| Circular standard deviation | 0.16° |
+| Mean raw norm | 0.964 |
+| STD ratio, measured | 0.930 |
+| STD ratio of a constant output at this angle and norm | 0.929 |
+| Mean angular error | 1.572 rad (chance 1.571) |
+

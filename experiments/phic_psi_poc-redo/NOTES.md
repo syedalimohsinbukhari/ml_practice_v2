@@ -1012,3 +1012,13 @@ Sources: `retrain_output/retrain_eval_fresh_final_20261225_144340.md` (primary, 
   No further training after these.
 - **Record gap closed.**
   The check of the re-drawn noise, so far only quoted in these notes, now has a script and a report: `fresh_noise_check.py`, `retrain_output/retrain_eval_fresh_noise_check_20261225_162025.md`.
+
+## Paper rebuilt around the agreed claim (2026-12-25 16:25 +05:00)
+
+- Paper repo commit `main-minor-24`: new abstract, introduction answer, discussion and conclusion; new section "Corrected Retrain with a Phase Control" (`0075_corrected_retrain.tex`); §6 renamed to the first campaign; appendix map extended.
+- **Individual angles (inferred from the verified symmetries, exact argument).**
+  The strain is the same for φc and φc+π, and for (φc, ψ) and (φc+π/2, ψ+π/2), and the priors are uniform, so the mean angular error on φc is exactly π/2 and on ψ exactly π/4 for every estimator.
+  The September nulls on the individual angles were therefore guaranteed and carry no information about the networks.
+- **Inclination section corrected**: the claim "no small real signal" is replaced by the weak cos ι correlation (0.040–0.060, p ≤ 0.0042; `inclination_output/inclination_cos_20261224_165336.md`).
+- **New generated table** `tab_retrain` from the pinned result files through `scripts/make_tables.py`; the paper sync check passes.
+- **Pending**: the `tcn` fresh-noise outcome (marked with a comment in `0075_corrected_retrain.tex`, table source to be re-pinned); the title still says "null result" and is the author's to decide; remaining audit items M3, M4, m1–m7; thesis chapter not mirrored; full number trace and hostile read-through.

@@ -9,6 +9,8 @@ Sources are pinned by file name and run timestamp, so a later rerun cannot silen
 - ``tab_sky``       : ``bootstrap_output/bootstrap_sky_separation_<ts>.md`` and
   ``snr_output/snr_stratification_sky_position_<ts>.md``
 - ``tab_gate``      : ``diagnostic_output/diagnostic_logvar_gate_<ts>.md``
+- ``tab_retrain``   : ``retrain_output/retrain_eval_<ts>.csv``, ``retrain_eval_fresh_final_<ts>.csv`` and
+  ``ceiling_output/ceiling_<ts>.md``
 
 The paper tables are written to ``tables_output/generated/``; ``sync_paper_assets.py`` copies them into the paper
 repo, where the section files ``\\input`` them. This script never writes into the paper repo.
@@ -57,6 +59,9 @@ BOOTSTRAP_MD = EXP / "bootstrap_output/bootstrap_ang_mae_20260916_113955.md"
 SKY_BOOTSTRAP_MD = EXP / "bootstrap_output/bootstrap_sky_separation_20260918_151359.md"
 SKY_SNR_MD = EXP / "snr_output/snr_stratification_sky_position_20260918_153412.md"
 GATE_MD = EXP / "diagnostic_output/diagnostic_logvar_gate_20260916_085902.md"
+RETRAIN_CSV = EXP / "retrain_output/retrain_eval_20261225_032314.csv"
+RETRAIN_FRESH_CSV = EXP / "retrain_output/retrain_eval_fresh_final_20261225_144340.csv"
+CEILING_MD = EXP / "ceiling_output/ceiling_20261224_214506.md"
 
 # Readings that pass the gate numerically but were overruled on scatter inspection (NOTES.md, 2026-09-16).
 OVERRULED = {("0.10", "b", "coa_phase")}
@@ -236,6 +241,40 @@ def tab_gate() -> str:
                  [r"$\lambda$", "Reading", r"final $\stdratio$", "Gate"], body)
 
 
+def tab_retrain() -> str:
+    """Angular MAE of every retrain run; bold = recovered, dagger = significant but not recovered."""
+    ceiling = {row[1]: float(row[2]) for row in md_rows(CEILING_MD) if row[0] == "nothing known" and len(row) == 7}
+    arms = [("H", "H1 phase", "H1 phase"), ("M", "Merger", "merger combo"), ("R", "20\\,Hz", "20 Hz combo"),
+            ("P", "20\\,Hz, built", "20 Hz combo")]
+    parts = [("Fixed noise", RETRAIN_CSV, "False"), ("Noise-free", RETRAIN_CSV, "True"),
+             ("Fresh noise", RETRAIN_FRESH_CSV, "False")]
+
+    def cell(row: dict) -> str:
+        text = f"{float(row['mae']):.3f}"
+        # The SNR-ordering part of the rule has no meaning without noise, so those runs are not graded.
+        if row["clean"] == "True":
+            return text
+        return r"\textbf{%s}" % text if row["recovered"] == "True" else text + (r"$^\dagger$" if row["significant"] == "True" else "")
+
+    body: list[list[str] | None] = []
+    for title, path, clean in parts:
+        rows = [r for r in read_csv(path) if r["clean"] == clean]
+        if body:
+            body.append(None)
+        for trunk in ("cnn_attention", "tcn"):
+            for arm, name, key in arms:
+                runs = sorted((r for r in rows if (r["arm"], r["trunk"]) == (arm, trunk)), key=lambda r: int(r["seed"]))
+                if runs:
+                    body.append([title, PAPER_NAMES[trunk], name, " / ".join(cell(r) for r in runs),
+                                 "--" if clean == "True" else f"{ceiling[key]:.3f}"])
+    text = table(
+        r"Corrected retrain: \MAEang\ in radians on 5{,}000 validation events, one value per seed; guessing gives $1.571$. "
+        r"Bold: recovered. $^\dagger$: significant, but not recovered. Noise-free runs are not graded. "
+        r"``Built'' marks the head construction of \pocB. The last column is the best achievable error (\S\ref{sec:phicpsi:prereq:ceiling}).",
+        "tab:retrain", "@{}llllc@{}", ["Training data", "Trunk", "Target", r"\MAEang\ per seed", "Achievable"], body)
+    return text.replace("{table}", "{table*}").replace(r"\columnwidth", r"\textwidth")
+
+
 def chapter_markdown(current: str) -> str:
     begin, end = "<!-- BEGIN GENERATED tab:screen -->", "<!-- END GENERATED tab:screen -->"
     head, rest = current.split(begin)
@@ -250,6 +289,7 @@ def outputs() -> dict[Path, str]:
         GENERATED / "tab_bootstrap.tex": tab_bootstrap(),
         GENERATED / "tab_sky.tex": tab_sky(),
         GENERATED / "tab_gate.tex": tab_gate(),
+        GENERATED / "tab_retrain.tex": tab_retrain(),
         THESIS / "tab_screen.tex": tab_screen(CHAPTER_NAMES, "tab:phicpsi:redo:screen",
                                               r"\S\ref{sec:phicpsi:verification}"),
         CHAPTER_MD: chapter_markdown(CHAPTER_MD.read_text()),
@@ -276,7 +316,7 @@ def main() -> int:
     GENERATED.mkdir(exist_ok=True)
     stem = OUT / f"tables_{datetime.now():%Y%m%d_%H%M%S}"
     sources = [ROOT / "runs" / run / "history.csv" for run, _ in CARRIED + DROPPED]
-    sources += [PERIODIC_CSV, HEALTH_CSV, BOOTSTRAP_MD, SKY_BOOTSTRAP_MD, SKY_SNR_MD, GATE_MD]
+    sources += [PERIODIC_CSV, HEALTH_CSV, BOOTSTRAP_MD, SKY_BOOTSTRAP_MD, SKY_SNR_MD, GATE_MD, RETRAIN_CSV, RETRAIN_FRESH_CSV, CEILING_MD]
     lines = [f"written   {p}" if p in stale else f"unchanged {p}" for p in built]
     print("\n".join(lines))
     stem.with_suffix(".log").write_text("\n".join(lines) + "\n")

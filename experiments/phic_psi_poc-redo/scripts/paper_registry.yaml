@@ -53,6 +53,11 @@ tables:
             dest: generated/tab_gate.tex
             producer: scripts/make_tables.py (CPU)
             used_in: 007_pre-registered-lambda-retune.tex
+        retrain:
+            source: tables_output/generated/tab_retrain.tex
+            dest: generated/tab_retrain.tex
+            producer: scripts/make_tables.py (CPU)
+            used_in: 0075_corrected_retrain.tex
     unused: {}
     no_known_source:
         population:

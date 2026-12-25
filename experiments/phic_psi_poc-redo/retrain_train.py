@@ -10,6 +10,9 @@ Arms (what the two periodic outputs are trained on; every other head and setting
   P  2φc ± 2ψ at 20 Hz, built from φc and ψ heads as in September, assignment corrected
 
 ``--clean`` trains and validates on the stored noise-free strain.
+``--fresh`` is the exploratory arm of ``exploratory_fresh_noise.md``: every epoch each training signal gets
+new noise (another training event's noise, random circular shift and sign, per detector), 200 epochs,
+plateau patience 15. Validation data are the stored noisy events, unchanged.
 M, R and P weight each combination by 1 where it is the observable one (2φc+2ψ for cos ι ≥ 0,
 2φc−2ψ for cos ι < 0) and by sin²ι otherwise; H is unweighted.
 
@@ -61,6 +64,33 @@ def arm_angles(arm, params, split, targets):
         return (phic2 + phi + argc[:, 0]) % TWO_PI, (phic2 + phi + argc[:, 1]) % TWO_PI
     off = phi if arm == "M" else 0.0
     return (phic2 + psi2 + off) % TWO_PI, (phic2 - psi2 + off) % TWO_PI
+
+
+def make_fresh(cfg):
+    """Turn a config into its fresh-noise version."""
+    cfg["name"] += "_fresh"
+    cfg.update(fresh=True, run_dir=f"runs/phic_psi_retrain_fresh/{cfg['name']}")
+    cfg["optim"]["schedule"]["patience"] = 15
+    return cfg
+
+
+def noise_mapper(noise):
+    """Dataset map adding re-drawn noise; ``noise`` is (events, samples, detectors) of training-split noise."""
+    import tensorflow as tf
+    n, length, det = noise.shape
+    with tf.device("/CPU:0"):
+        flat = tf.constant(noise.transpose(2, 0, 1).reshape(-1))
+    t = tf.range(length, dtype=tf.int64)[None, :, None]
+    d = tf.range(det, dtype=tf.int64)[None, None, :]
+
+    def add(x, *rest):
+        shape = (tf.shape(x)[0], 1, det)
+        ev = tf.random.uniform(shape, 0, n, tf.int64)
+        shift = tf.random.uniform(shape, 0, length, tf.int64)
+        sign = 2.0 * tf.cast(tf.random.uniform(shape, 0, 2, tf.int32), tf.float32) - 1.0
+        return (x + sign * tf.gather(flat, (d * n + ev) * length + (t + shift) % length), *rest)
+
+    return add
 
 
 def load_split(cfg, split):
@@ -131,9 +161,14 @@ def main():
     ap.add_argument("--trunk", choices=TRUNKS, required=True)
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--clean", action="store_true")
+    ap.add_argument("--fresh", action="store_true", help="exploratory: new noise every epoch")
     ap.add_argument("--smoke", action="store_true", help="2 epochs on 512 events, separate run directory")
     a = ap.parse_args()
-    cfg = make_config(a.arm, a.trunk, a.seed, a.clean, *((2, 512) if a.smoke else ()))
+    if a.fresh and a.clean:
+        ap.error("--fresh and --clean exclude each other")
+    cfg = make_config(a.arm, a.trunk, a.seed, a.clean, *((2, 512) if a.smoke else (200,) if a.fresh else ()))
+    if a.fresh:
+        make_fresh(cfg)
     if a.smoke:
         cfg["run_dir"] = "runs/smoke/retrain_" + cfg["name"]
 
@@ -159,7 +194,13 @@ def main():
     tr.to_json(run_dir / "transforms.json")
     b = cfg["data"]["batch_size"]
     t = build_trainer(cfg)
-    t.fit(make_dataset(x, y, tr, b, shuffle=True, seed=a.seed), validation_data=make_dataset(xv, yv, tr, b),
+    if a.fresh:
+        signal = load_split({**cfg, "clean": True}, "training")[0]
+        ds = make_dataset(signal, y, tr, b, shuffle=True, seed=a.seed).map(noise_mapper(x - signal), num_parallel_calls=4).prefetch(4)
+        del x, signal
+    else:
+        ds = make_dataset(x, y, tr, b, shuffle=True, seed=a.seed)
+    t.fit(ds, validation_data=make_dataset(xv, yv, tr, b),
           epochs=cfg["train"]["epochs"], callbacks=[LogLR(), *_build_callbacks(cfg, run_dir, xv, yv, tr)], verbose=2)
     t.save_weights(run_dir / "final.weights.h5")
     print("DONE", run_dir)

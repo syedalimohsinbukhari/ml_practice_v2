@@ -972,3 +972,9 @@ Sources: `retrain_output/retrain_eval_20261225_032314.md` (registered rules), `r
   The second rests on one seed per trunk.
 - **Open.**
   Whether fresh noise each epoch lets the control pass; this would be an exploratory arm and needs the author's decision.
+
+## Exploratory fresh-noise arm started (2026-12-25 13:38 +05:00)
+
+- The author approved nine exploratory runs: H, M, R on `cnn_attention`, seeds 101/202/303; rules frozen beforehand in `exploratory_fresh_noise.md`.
+- The re-drawn noise was checked before launch (**verified**, ad hoc, no artifact): standard deviation 31.66 against 31.67 stored, power in 16 frequency bands within 0.7%, correlation between two draws 0.0002.
+- Scoring uses the final epoch, fixed in advance; the registered verdicts stand whatever the outcome.

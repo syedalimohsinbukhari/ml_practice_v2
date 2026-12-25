@@ -119,9 +119,11 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         return selftest()
-    ts, stamp = start(OUT_DIR, "retrain_eval" if a.weights == "best" else "retrain_eval_final")
+    fresh = "fresh" in a.root
+    STEM = "retrain_eval" + ("_fresh" if fresh else "") + ("" if a.weights == "best" else "_final")
+    ts, stamp = start(OUT_DIR, STEM)
     selftest()
-    stem = "retrain_eval" if a.weights == "best" else "retrain_eval_final"
+    stem = STEM
     rows, arrays = [], {}
     for d in sorted((ROOT / a.root).glob("*/*")):
         if not (d / "final.weights.h5").exists():
@@ -133,7 +135,7 @@ def main():
         print(f"{d.parent.name:<28s} MAE {s['mae']:.4f} margin {s['margin']:+.4f} z {s['z']:+.2f} p {s['p']:.4f} "
               f"terciles {np.round(s['terciles'], 3)} circ_r {s['circ_r']:.2f} mchirp R² {s['mchirp_r2']:.3f} "
               f"train loss {s['train_loss_end']:.3f} val {s['val_loss_end']:.3f}{'  RECOVERED' if s['recovered'] else ''}")
-    np.savez_compressed(OUT_DIR / f"retrain_predictions_{'' if a.weights == 'best' else 'final_'}{ts}.npz", **arrays)
+    np.savez_compressed(OUT_DIR / f"{stem.replace('eval', 'predictions')}_{ts}.npz", **arrays)
     keys = ["arm", "trunk", "seed", "clean", "mae", "margin", "z", "p", "first1000", "face", "edge", "monotonic", "significant",
             "recovered", "circ_r", "mchirp_r2", "healthy", "other_margin", "other_z", "train_loss_end", "val_loss_min",
             "val_loss_min_epoch", "val_loss_end", "best_epoch", "epochs", "run_dir"]
@@ -142,8 +144,8 @@ def main():
         w.writerow(keys + ["snr_low", "snr_mid", "snr_high", "norm_1", "norm_2"])
         w.writerows([r[k] for k in keys] + list(r["terciles"]) + list(r["norms"]) for r in rows)
     with open(OUT_DIR / f"{stem}_{ts}.md", "w") as f:
-        f.write(f"# Retrain evaluation{'' if a.weights == 'best' else ': final-epoch weights (exploratory, not the registered checkpoint rule)'}\n\n**Generated**: {stamp}\n**Script**: `retrain_evaluate.py` (auto-generated report, do not hand-edit).\n"
-                f"**Rules**: `preregistration_retrain.md`; chance {CHANCE:.4f} rad, floor {FLOOR} rad, α = {ALPHA:.5f}.\n\n")
+        f.write(f"# Retrain evaluation{'' if a.weights == 'best' else ': final-epoch weights'}{' — exploratory' if fresh or a.weights == 'final' else ''}\n\n**Runs**: `{a.root}`\n**Generated**: {stamp}\n**Script**: `retrain_evaluate.py` (auto-generated report, do not hand-edit).\n"
+                f"**Rules**: `{'exploratory_fresh_noise.md' if fresh else 'preregistration_retrain.md'}`; chance {CHANCE:.4f} rad, floor {FLOOR} rad, α = {ALPHA:.5f}.\n\n")
         for clean in (False, True):
             f.write(f"## {'Noise-free' if clean else 'Noisy'} runs\n\n### Verdict per cell\n\n")
             for trunk in TRUNKS:

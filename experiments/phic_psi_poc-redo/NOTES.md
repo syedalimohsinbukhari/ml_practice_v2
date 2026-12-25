@@ -1063,7 +1063,7 @@ Paper, same change:
 
 ## Number trace and critical read-through of the paper (2026-12-25 18:39 +05:00)
 
-- **Trace (verified):** `scripts/trace_paper_numbers.py`, report `paper_trace_output/paper_trace_20261225_195609.md`: 144 numbers (138 before the figures were added) in the prose, each tied to a result file or listed as a definition; no open problem.
+- **Trace (verified):** `scripts/trace_paper_numbers.py`, report `paper_trace_output/paper_trace_20261226_010745.md`: 149 numbers (138 at the first run) in the prose, each tied to a result file or listed as a definition; no open problem.
   Control: a corrupted abstract number is caught.
   Bare integers (run counts, epochs) are not covered by the script and were checked by eye against the reports.
   Rerun it after every edit; it fails on any number that is not in its map.
@@ -1090,7 +1090,7 @@ Paper, same change:
 
 ## Figures of the paper (2026-12-25 19:56 +05:00)
 
-- `paper_figures.py` draws every figure except the sweep from pinned result files; report `paper_figures_output/paper_figures_20261225_195552.md`.
+- `paper_figures.py` draws every figure except the sweep from pinned result files; report `paper_figures_output/paper_figures_20261226_010723.md`.
   The mean errors (first campaign and fresh noise) and the chirp-mass R² recomputed from the plotted points match the result files to 1e-3 (**verified**).
 - In the paper: chirp-mass control (redrawn, now a small vector file), truth against prediction for the four first-campaign runs, the collapsed head that passes the gate, training curves with fixed and fresh noise, and truth against estimate with the error distribution for the fresh-noise `cnn_attention` runs.
   Reason for the scatter plots (author): a good MAE can come from a poor scatter plot.
@@ -1121,3 +1121,15 @@ All nine runs reached epoch 200 (**verified**, `queue.log` and `history.csv`).
 - The flat bands in the M and R scatter plots are nearly constant outputs of the two heads; two or more bands appear because the scored head changes with the sign of cos ι (**inferred**).
 - No further training, as agreed.
 - **Pending:** paper text (`% PENDING` comment, abstract, discussion, conclusion, appendix), table source, figure and trace sources; to be done after the author has seen this result.
+
+## `tcn` fresh-noise outcome written into the paper (2026-12-26 01:08 +05:00)
+
+- Changed: abstract, introduction (third answer), §8.3 (new paragraphs and figure), retrain table, discussion, limitations, methodological lessons, conclusion, appendix.
+  The claim that phase reading is not the obstacle is limited to `cnn_attention`; the `tcn` null is stated as uninformative.
+- `two_answer_check.py` replaces the inline check of the previous entry: report `two_answer_output/two_answer_20261226_010643.md`, control PASS (**verified**).
+  With a two-means split, `tcn` seed 202 scores 1.406 rad with two answers against 1.385 rad; `cnn_attention` loses at least 0.21 rad.
+  The 1.402 rad of the previous entry came from a fixed split of the circle.
+- New figure `fig_tcn_control`; the author asked for scatter plots beside every error result.
+- Trace: `paper_trace_20261226_010745.md`, 149 numbers, no open problem. Paper builds at 14 pages without undefined references or overfull lines (**verified**).
+- The appendix table is set at a readable size, and the page break before the references is gone.
+- **Open:** thesis chapter mirror; generator citation, code-availability wording and journal rules (author).

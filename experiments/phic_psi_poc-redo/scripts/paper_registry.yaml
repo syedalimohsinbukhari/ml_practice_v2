@@ -33,6 +33,11 @@ figures:
             dest: fig_collapse.pdf
             producer: paper_figures.py (CPU)
             used_in: 007_pre-registered-lambda-retune.tex
+        fig_tcn_control:
+            source: paper_figures_output/fig_tcn_control.pdf
+            dest: fig_tcn_control.pdf
+            producer: paper_figures.py (CPU)
+            used_in: 0075_corrected_retrain.tex
         fig_curves:
             source: paper_figures_output/fig_curves.pdf
             dest: fig_curves.pdf

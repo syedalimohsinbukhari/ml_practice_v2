@@ -203,6 +203,7 @@ runs/phic_psi_retrain/**/scatter/
 !**/paper_trace_*.log
 !**/paper_figures_*.log
 !**/collapse_*.log
+!**/two_answer_*.log
 experiments/phic_psi_poc-redo/retrain_output/logs/queue.txt
 runs/phic_psi_retrain_fresh/**/*.h5
 runs/phic_psi_retrain_fresh/**/tb/

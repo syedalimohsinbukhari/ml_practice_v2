@@ -188,6 +188,7 @@ Then run `scripts/sync_paper_assets.py` and its `--check`.
 | `retrain_run_fresh.sh` again, now with `tcn` | both GPUs (✅ finished 2026-12-25 22:30 +05:00; scored with the two commands above at 22:31–22:36) | `runs/phic_psi_retrain_fresh/*_tcn_*` |
 | `CUDA_VISIBLE_DEVICES= python experiments/phic_psi_poc-redo/audit_items_check.py` | CPU (✅ run 2026-12-25 18:31 +05:00) | `audit_items_output/audit_items_<ts>.{log,md}` |
 | `python experiments/phic_psi_poc-redo/scripts/trace_paper_numbers.py` | CPU (✅ run 2026-12-25 18:39 +05:00; rerun after every paper edit) | `paper_trace_output/paper_trace_<ts>.{log,md}` |
+| `CUDA_VISIBLE_DEVICES= python experiments/phic_psi_poc-redo/two_answer_check.py` | CPU (✅ run 2026-12-26 01:06 +05:00) | `two_answer_output/two_answer_<ts>.{log,md}` |
 | `CUDA_VISIBLE_DEVICES= PYTHONPATH=src:experiments/phic_psi_poc-redo python experiments/phic_psi_poc-redo/collapse_example.py` | CPU, about 3 min (✅ run 2026-12-25 19:51 +05:00) | `collapse_output/collapse_<ts>.{log,md}`, `collapse_predictions_<ts>.npz` |
 | `CUDA_VISIBLE_DEVICES= python experiments/phic_psi_poc-redo/paper_figures.py` | CPU (✅ run 2026-12-25 19:55 +05:00; rerun after new scoring, then sync) | `paper_figures_output/fig_*.{pdf,png}`, `paper_figures_<ts>.{log,md}` |
 | `python experiments/phic_psi_poc-redo/combo_bootstrap.py` | GPU machine (inference, four runs; ✅ run 2026-12-24 16:52) | `combo_bootstrap_output/combo_bootstrap_<ts>.{log,md}`, `combo_predictions_<ts>.npz` |

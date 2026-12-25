@@ -1,0 +1,29 @@
+# Two-answer check of the fresh-noise runs
+
+**Generated**: 2026-12-26 01:06 +05:00
+**Script**: `two_answer_check.py` (auto-generated report, do not hand-edit).
+**Source**: `retrain_predictions_fresh_final_20261225_223130.npz`, all 5,000 validation events.
+
+Control (H x cnn_attention loses at least 0.1 rad in every seed): **PASS**.
+
+| Arm | Trunk | Seed | MAE | MAE with two answers | Difference | The two answers (rad) | Events in the fullest 5° bin |
+|---|---|---|---|---|---|---|---|
+| H | cnn_attention | 101 | 0.9723 | 1.2056 | +0.2333 | 1.72, 4.88 | 1.8% |
+| H | cnn_attention | 202 | 1.0002 | 1.2235 | +0.2234 | 2.66, 5.59 | 1.8% |
+| H | cnn_attention | 303 | 0.9842 | 1.1978 | +0.2136 | 2.05, 5.06 | 1.7% |
+| H | tcn | 101 | 1.5747 | 1.5747 | +0.0000 | 0.01, 3.14 | 100.0% |
+| H | tcn | 202 | 1.3852 | 1.4064 | +0.0212 | 0.70, 4.45 | 42.4% |
+| H | tcn | 303 | 1.5838 | 1.5820 | -0.0018 | 4.63, 5.46 | 61.4% |
+| M | cnn_attention | 101 | 1.5752 | 1.5830 | +0.0078 | 2.10, 5.41 | 2.3% |
+| M | cnn_attention | 202 | 1.5229 | 1.5524 | +0.0295 | 2.36, 5.67 | 2.1% |
+| M | cnn_attention | 303 | 1.5865 | 1.5823 | -0.0042 | 2.10, 5.03 | 2.6% |
+| M | tcn | 101 | 1.5900 | 1.5876 | -0.0024 | 1.26, 2.72 | 50.2% |
+| M | tcn | 202 | 1.5685 | 1.5685 | +0.0000 | 1.46, 2.43 | 50.4% |
+| M | tcn | 303 | 1.5840 | 1.5849 | +0.0009 | 1.18, 2.89 | 24.2% |
+| R | cnn_attention | 101 | 1.5775 | 1.5747 | -0.0027 | 0.32, 2.48 | 2.8% |
+| R | cnn_attention | 202 | 1.5815 | 1.5787 | -0.0028 | 2.24, 6.03 | 2.3% |
+| R | cnn_attention | 303 | 1.5782 | 1.5819 | +0.0037 | 0.28, 2.53 | 3.5% |
+| R | tcn | 101 | 1.5604 | 1.5604 | +0.0000 | 0.61, 1.79 | 50.4% |
+| R | tcn | 202 | 1.5604 | 1.5604 | +0.0000 | 0.61, 1.78 | 31.8% |
+| R | tcn | 303 | 1.5611 | 1.5602 | -0.0009 | 0.63, 1.81 | 24.2% |
+

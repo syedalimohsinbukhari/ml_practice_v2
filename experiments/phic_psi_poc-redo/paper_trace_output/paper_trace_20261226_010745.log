@@ -1,10 +1,10 @@
 # Number trace of the paper
 
-**Generated**: 2026-12-25 19:56 +05:00
+**Generated**: 2026-12-26 01:07 +05:00
 **Script**: `scripts/trace_paper_numbers.py` (auto-generated report, do not hand-edit).
 
 Control (a corrupted abstract number is caught): **PASS**.
-Numbers traced: 144; problems: 0. Verdict: **PASS**.
+Numbers traced: 149; problems: 0. Verdict: **PASS**.
 
 ## 000_abstract.tex
 
@@ -13,8 +13,8 @@ Numbers traced: 144; problems: 0. Verdict: **PASS**.
 | 0.023 | `ceiling_output/ceiling_20261224_214506.md` | nothing known / 0.8901 / 0.0227 |
 | 0.603 | `ceiling_output/ceiling_20261224_214506.md` | nothing known / H1 phase / 0.6026 |
 | 0.890 | `ceiling_output/ceiling_20261224_214506.md` | nothing known / 0.8901 / 0.0227 |
-| 0.97 | `retrain_output/retrain_eval_fresh_final_20261225_144340.md` | H / cnn_attention / 101 / 0.9723 |
-| 1.00 | `retrain_output/retrain_eval_fresh_final_20261225_144340.md` | H / cnn_attention / 202 / 1.0002 |
+| 0.97 | `retrain_output/retrain_eval_fresh_final_20261225_223130.md` | H / cnn_attention / 101 / 0.9723 |
+| 1.00 | `retrain_output/retrain_eval_fresh_final_20261225_223130.md` | H / cnn_attention / 202 / 1.0002 |
 | 1.571 | `definition or derived` | π/2, chance for period 2π |
 
 ## 001_introduction.tex
@@ -135,26 +135,31 @@ Numbers traced: 144; problems: 0. Verdict: **PASS**.
 
 | Number | Source | Text or reason |
 |---|---|---|
-| 0.0002 | `retrain_output/retrain_eval_fresh_final_20261225_144340.md` | 0.0002 |
+| 0.0002 | `retrain_output/retrain_eval_fresh_final_20261225_223130.md` | 0.0002 |
 | 0.05 | `definition or derived` | α before correction |
 | 0.096 | `retrain_output/retrain_eval_20261225_032314.md` | H / tcn / 101 / 0.0958 |
 | 0.10 | `definition or derived` | registered effect-size floor |
 | 0.129 | `retrain_output/retrain_eval_20261225_032314.md` | 0.1294 |
 | 0.157 | `retrain_output/retrain_eval_20261225_032314.md` | H / cnn_attention / 101 / 0.1570 |
 | 0.17 | `retrain_output/retrain_eval_20261225_032314.md` | 0.172 / 0.812 |
+| 0.21 | `two_answer_output/two_answer_20261226_010643.md` | +0.2136 |
 | 0.62 | `retrain_output/retrain_eval_20261225_032314.md` | 0.619 / 1.001 |
+| 0.68 | `retrain_output/retrain_eval_fresh_final_20261225_223130.md` | 0.6829 |
 | 0.81 | `retrain_output/retrain_eval_trajectories_20261225_032735.md` | 0.810 @ 46 |
-| 0.972 | `retrain_output/retrain_eval_fresh_final_20261225_144340.md` | H / cnn_attention / 101 / 0.9723 |
-| 0.984 | `retrain_output/retrain_eval_fresh_final_20261225_144340.md` | H / cnn_attention / 303 / 0.9842 |
+| 0.972 | `retrain_output/retrain_eval_fresh_final_20261225_223130.md` | H / cnn_attention / 101 / 0.9723 |
+| 0.984 | `retrain_output/retrain_eval_fresh_final_20261225_223130.md` | H / cnn_attention / 303 / 0.9842 |
 | 1,000 | `ceiling_output/ceiling_20261224_214506.md` | first 1000 validation events |
 | 1.00 | `retrain_output/retrain_eval_20261225_032314.md` | 1.00 |
-| 1.000 | `retrain_output/retrain_eval_fresh_final_20261225_144340.md` | H / cnn_attention / 202 / 1.0002 |
+| 1.000 | `retrain_output/retrain_eval_fresh_final_20261225_223130.md` | H / cnn_attention / 202 / 1.0002 |
 | 1.02 | `definition or derived` | largest validation loss in the 12 cnn_attention histories, 1.017 |
 | 1.099 | `retrain_output/retrain_eval_20261225_032314.md` | M / tcn / 101 / 1.0985 |
-| 1.523 | `retrain_output/retrain_eval_fresh_final_20261225_144340.md` | M / cnn_attention / 202 / 1.5229 |
+| 1.385 | `retrain_output/retrain_eval_fresh_final_20261225_223130.md` | H / tcn / 202 / 1.3852 |
+| 1.406 | `two_answer_output/two_answer_20261226_010643.md` | 1.4064 |
+| 1.523 | `retrain_output/retrain_eval_fresh_final_20261225_223130.md` | M / cnn_attention / 202 / 1.5229 |
 | 25,000 | `definition or derived` | training split size |
+| 42.4% | `two_answer_output/two_answer_20261226_010643.md` | 42.4% |
 | 5,000 | `definition or derived` | validation split size |
-| 59% | `retrain_output/retrain_eval_fresh_trajectories_20261225_144635.md` | +59.1% |
+| 59% | `retrain_output/retrain_eval_fresh_trajectories_20261225_223606.md` | +59.1% |
 
 ## 007_pre-registered-lambda-retune.tex
 

@@ -45,11 +45,12 @@ PERT = "perturbation_trace_output/perturbation_trace_early_20260916_114129.md"
 EVAL = "retrain_output/retrain_eval_20261225_032314.md"
 FINAL = "retrain_output/retrain_eval_final_20261225_032752.md"
 TRAJ = "retrain_output/retrain_eval_trajectories_20261225_032735.md"
-FRESH = "retrain_output/retrain_eval_fresh_final_20261225_144340.md"
-FTRAJ = "retrain_output/retrain_eval_fresh_trajectories_20261225_144635.md"
+FRESH = "retrain_output/retrain_eval_fresh_final_20261225_223130.md"
+FTRAJ = "retrain_output/retrain_eval_fresh_trajectories_20261225_223606.md"
 SCREEN = "tables_output/generated/tab_screen.tex"
 LABELS = "diagnostic_output/true_label_stats.csv"
 COLL = "collapse_output/collapse_20261225_195128.md"
+TWO = "two_answer_output/two_answer_20261226_010643.md"
 AUDIT = "audit_items_output/audit_items_20261225_182908.md"
 
 CHANCE = (DEF, "π/2, chance for period 2π")
@@ -104,7 +105,8 @@ CLAIMS: dict[str, dict[str, tuple[str | None, str]]] = {
         "1.099": (EVAL, "| M | tcn | 101 | 1.0985 |"), "0.17": (EVAL, "0.172 / 0.812"), "0.62": (EVAL, "0.619 / 1.001"),
         "0.81": (TRAJ, "0.810 @ 46"), "1.02": (DEF, "largest validation loss in the 12 cnn_attention histories, 1.017"),
         "25,000": (DEF, "training split size"), "5,000": (DEF, "validation split size"), "1,000": (CEIL, "first 1000 validation events"), "0.972": H1, "1.000": H2, "0.984": H3,
-        "59%": (FTRAJ, "+59.1%"), "1.523": (FRESH, "| M | cnn_attention | 202 | 1.5229 |"), "0.0002": (FRESH, "| 0.0002 |")},
+        "59%": (FTRAJ, "+59.1%"), "1.385": (FRESH, "| H | tcn | 202 | 1.3852 |"), "1.406": (TWO, "| 1.4064 |"), "42.4%": (TWO, "| 42.4% |"),
+        "0.21": (TWO, "+0.2136"), "0.68": (FRESH, "| 0.6829 |"), "1.523": (FRESH, "| M | cnn_attention | 202 | 1.5229 |"), "0.0002": (FRESH, "| 0.0002 |")},
     "008_discussion": {
         "1.572": (COLL, "| 1.572 rad"),
         "0.603": H_FIXED, "0.800": M_CEIL, "0.890": C890, "0.54": (DEF, "history.csv of the September cnn_attention run, 0.535"),
@@ -123,6 +125,7 @@ NUMBER = re.compile(r"(?<![\w.])\d{1,3}(?:,\d{3})+|(?<![\w.])\d+\.\d+\s?%?|(?<![
 def numbers(tex: str) -> set[str]:
     tex = re.sub(r"(?<!\\)%.*", "", tex)
     tex = re.sub(r"\\(?:label|ref|citep?|input|includegraphics(?:\[[^]]*\])?|texttt|url|vspace|hspace)\{[^{}]*(?:\\_[^{}]*)*\}", "", tex)
+    tex = re.sub(r"p\{[\d.]+\\textwidth\}", "", tex)   # column widths
     tex = tex.replace("{,}", ",").replace(r"\num{25000}", "").replace(r"\num{5000}", "").replace("\\%", "%")
     tex = re.sub(r"\\[a-zA-Z]+", " ", tex)  # so that a number right after a macro (\\pm0.023) is seen
     return {m.replace(" ", "") for m in NUMBER.findall(tex)}

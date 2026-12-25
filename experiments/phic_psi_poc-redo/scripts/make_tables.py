@@ -60,7 +60,7 @@ SKY_BOOTSTRAP_MD = EXP / "bootstrap_output/bootstrap_sky_separation_20260918_151
 SKY_SNR_MD = EXP / "snr_output/snr_stratification_sky_position_20260918_153412.md"
 GATE_MD = EXP / "diagnostic_output/diagnostic_logvar_gate_20260916_085902.md"
 RETRAIN_CSV = EXP / "retrain_output/retrain_eval_20261225_032314.csv"
-RETRAIN_FRESH_CSV = EXP / "retrain_output/retrain_eval_fresh_final_20261225_144340.csv"
+RETRAIN_FRESH_CSV = EXP / "retrain_output/retrain_eval_fresh_final_20261225_223130.csv"
 CEILING_MD = EXP / "ceiling_output/ceiling_20261224_214506.md"
 
 # Readings that pass the gate numerically but were overruled on scatter inspection (NOTES.md, 2026-09-16).
@@ -270,6 +270,7 @@ def tab_retrain() -> str:
     text = table(
         r"Corrected retrain: \MAEang\ in radians on 5{,}000 validation events, one value per seed; guessing gives $1.571$. "
         r"Bold: recovered. $^\dagger$: significant, but not recovered. Noise-free runs are not graded. "
+        r"The bold \Tcn\ run separates only two halves of the circle (\S\ref{sec:phicpsi:retrain:fresh}). "
         r"``Built'' marks the head construction of \pocB. The last column is the best achievable error (\S\ref{sec:phicpsi:prereq:ceiling}).",
         "tab:retrain", "@{}llllc@{}", ["Training data", "Trunk", "Target", r"\MAEang\ per seed", "Achievable"], body)
     return text.replace("{table}", "{table*}").replace(r"\columnwidth", r"\textwidth")

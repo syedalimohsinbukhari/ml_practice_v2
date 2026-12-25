@@ -2,7 +2,7 @@
 % Do not edit by hand: change the script or its sources and regenerate.
 \begin{table*}[tbp]
     \centering
-    \caption{Corrected retrain: \MAEang\ in radians on 5{,}000 validation events, one value per seed; guessing gives $1.571$. Bold: recovered. $^\dagger$: significant, but not recovered. Noise-free runs are not graded. ``Built'' marks the head construction of \pocB. The last column is the best achievable error (\S\ref{sec:phicpsi:prereq:ceiling}).}
+    \caption{Corrected retrain: \MAEang\ in radians on 5{,}000 validation events, one value per seed; guessing gives $1.571$. Bold: recovered. $^\dagger$: significant, but not recovered. Noise-free runs are not graded. The bold \Tcn\ run separates only two halves of the circle (\S\ref{sec:phicpsi:retrain:fresh}). ``Built'' marks the head construction of \pocB. The last column is the best achievable error (\S\ref{sec:phicpsi:prereq:ceiling}).}
     \label{tab:retrain}
     \resizebox{\textwidth}{!}{
     \begin{tabular}{@{}llllc@{}}
@@ -28,6 +28,9 @@
         Fresh noise & \cnnAttn & H1 phase & \textbf{0.972} / \textbf{1.000} / \textbf{0.984} & 0.603 \\
         Fresh noise & \cnnAttn & Merger & 1.575 / 1.523$^\dagger$ / 1.587 & 0.800 \\
         Fresh noise & \cnnAttn & 20\,Hz & 1.577 / 1.582 / 1.578 & 0.890 \\
+        Fresh noise & \Tcn & H1 phase & 1.575 / \textbf{1.385} / 1.584 & 0.603 \\
+        Fresh noise & \Tcn & Merger & 1.590 / 1.569 / 1.584 & 0.800 \\
+        Fresh noise & \Tcn & 20\,Hz & 1.560 / 1.560 / 1.561 & 0.890 \\
         \bottomrule
     \end{tabular}
 }

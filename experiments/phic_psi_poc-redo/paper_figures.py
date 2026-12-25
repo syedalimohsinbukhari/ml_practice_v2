@@ -5,6 +5,7 @@
 * ``fig_errors``    truth against estimate, and the error distribution against the posterior estimate (two columns);
 * ``fig_first_campaign``  truth against estimate for the four runs of the first campaign (two columns);
 * ``fig_curves``    training and validation loss with fixed and with fresh noise (one column);
+* ``fig_tcn_control``  truth against estimate of the H1-phase control on the TCN, fresh noise (one column);
 * ``fig_controls``  chirp-mass control of the first campaign (one column);
 * ``fig_collapse``  the collapsed head that passes the numeric gate, next to a healthy head (one column).
 
@@ -225,6 +226,23 @@ def fig_curves(fixed, fresh, trunk="cnn_attention"):
     save(fig, "fig_curves")
 
 
+def fig_tcn_control(fresh, z, checks):
+    """Truth against estimate of the H1-phase control on the second network, one panel per seed."""
+    fig, axes = plt.subplots(1, 3, figsize=(3.5, 1.5), sharey=True, layout="constrained")
+    for ax, s in zip(axes, SEEDS):
+        n = f"H_tcn_s{s}_fresh"
+        dots(ax, z[f"{n}|true"], z[f"{n}|est"], c=ORANGE)
+        ax.set_box_aspect(1)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        mae = float(next(r["mae"] for r in fresh if (r["arm"], r["trunk"], r["seed"]) == ("H", "tcn", s)))
+        ax.set_title(f"{mae:.3f} rad")
+        checks.append((f"fig_tcn_control, seed {s}", np.abs(wrap(z[f"{n}|est"] - z[f"{n}|true"])).mean(), mae))
+    fig.supxlabel("true H1 phase (rad)", fontsize=8)
+    axes[0].set_ylabel("estimate (rad)")
+    save(fig, "fig_tcn_control")
+
+
 def fig_collapse():
     z = np.load(COLLAPSE[-1])
     fig, axes = plt.subplots(1, 2, figsize=(3.5, 1.85), layout="constrained")
@@ -251,6 +269,7 @@ def main():
     fig_results(fixed, fresh, CEIL)
     fig_errors(fresh, preds(RETRAIN_FRESH_CSV), np.load(EVENTS), checks)
     fig_curves(fixed, fresh)
+    fig_tcn_control(fresh, preds(RETRAIN_FRESH_CSV), checks)
     fig_first_campaign(checks)
     fig_controls(checks)
     if COLLAPSE:

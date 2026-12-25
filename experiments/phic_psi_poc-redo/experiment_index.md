@@ -1,7 +1,7 @@
 # φc/ψ Degeneracy PoC — Redo — Experiment Index
 
 **Branch**: `poc/phic-psi-degeneracy-redo`
-**Last updated**: 2026-12-25 22:36 +05:00
+**Last updated**: 2026-12-26 01:08 +05:00
 
 ---
 
@@ -72,9 +72,10 @@
 | [`combo_bootstrap.py`](combo_bootstrap.py) | **(2026-12-23 15:10 +05:00)** GPU. Permutation bootstrap on the combination angles 2φc ± 2ψ for all four runs: the observable combination per sample (by sign of cos ι), pooled and in abs cos ι bands, the unobservable one as negative control; controls: mchirp z > 10, reproduction of individual ang_MAE. The test `preregistration_lam_retune.md` Step 1 prescribed, run post hoc. **Run 2026-12-24 16:52 +05:00** → [`combo_bootstrap_output/`](combo_bootstrap_output/): no convincing recovery in any run; `tcn` p = 0.0138 misses the corrected threshold, is sub-floor and does not replicate in `poc_a`. See `NOTES.md`. |
 | [`inclination_cos_eval.py`](inclination_cos_eval.py) | **(2026-12-23 15:10 +05:00)** GPU. Recovery of cos ι (identifiable) vs. sin ι (not) by the inclination head, all four runs; Pearson r, R², permutation test, abs cos ι, scatter figure; control: mchirp R² ≥ 0.9. Answers audit M2. **Run 2026-12-24 16:53 +05:00** → `inclination_output/inclination_cos_20261224_165336.{log,md}`: real but tiny cos ι signal in all four runs (r = 0.04–0.06), none in abs cos ι. See `NOTES.md`. |
 | [`audit_items_check.py`](audit_items_check.py) | **(2026-12-25 18:31 +05:00)** CPU. Audit items M3, M4.4, m4: replays the learning-rate schedule from `val_loss` (control: 30/30 retrain runs match their logged rate), finds clamp saturation per head, recomputes p-values as (k+1)/(B+1). Output: [`audit_items_output/audit_items_20261225_182908.md`](audit_items_output/audit_items_20261225_182908.md). |
-| [`scripts/trace_paper_numbers.py`](scripts/trace_paper_numbers.py) | **(2026-12-25 18:39 +05:00)** CPU. Ties every decimal in the paper's prose to a result file or a stated definition; fails on unlisted numbers. Control: a corrupted number is caught. Output: [`paper_trace_output/paper_trace_20261225_195609.md`](paper_trace_output/paper_trace_20261225_195609.md). |
+| [`scripts/trace_paper_numbers.py`](scripts/trace_paper_numbers.py) | **(2026-12-25 18:39 +05:00)** CPU. Ties every decimal in the paper's prose to a result file or a stated definition; fails on unlisted numbers. Control: a corrupted number is caught. Output: [`paper_trace_output/paper_trace_20261226_010745.md`](paper_trace_output/paper_trace_20261226_010745.md). |
+| [`two_answer_check.py`](two_answer_check.py) | **(2026-12-26 01:08 +05:00)** CPU. Replaces each fresh-noise run's estimates by two fixed answers; shows that the passing `tcn` control seed only separates two halves of the circle. Control: `cnn_attention` H loses at least 0.1 rad. Output `two_answer_output/two_answer_20261226_010643.{log,md}`. |
 | [`collapse_example.py`](collapse_example.py) | **(2026-12-25 19:56 +05:00)** CPU. Predictions of the λ = 0.10 `poc_b` run behind the false gate PASS: φc is one constant angle (299.6°, spread 0.16°), not two points. Control: chirp mass R² = 0.958. Output `collapse_output/collapse_20261225_195128.{log,md}` and predictions `.npz`. |
-| [`paper_figures.py`](paper_figures.py) | **(2026-12-25 19:56 +05:00)** CPU. All paper figures except the sweep, from pinned result files; checks plotted means against the result files. Output `paper_figures_output/fig_*.{pdf,png}` and `paper_figures_20261225_195552.{log,md}`. Rerun after the `tcn` fresh-noise scoring. |
+| [`paper_figures.py`](paper_figures.py) | **(2026-12-25 19:56 +05:00)** CPU. All paper figures except the sweep, from pinned result files; checks plotted means against the result files. Output `paper_figures_output/fig_*.{pdf,png}` and `paper_figures_20261226_010723.{log,md}`. Rerun 2026-12-26 01:08 with the `tcn` scores. |
 
 ## Analysis outputs
 

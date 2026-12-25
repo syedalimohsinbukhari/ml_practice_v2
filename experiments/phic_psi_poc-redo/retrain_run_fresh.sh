@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.." || exit 1
 D=experiments/phic_psi_poc-redo; L=$D/retrain_output/logs_fresh; mkdir -p "$L"
 export TF_CPP_MIN_LOG_LEVEL=2 TF_FORCE_GPU_ALLOW_GROWTH=true
 jobs_file=$L/queue.txt; : > "$jobs_file"
-for seed in 101 202 303; do for arm in H R M; do echo "$arm cnn_attention $seed --fresh" >> "$jobs_file"; done; done
+for trunk in cnn_attention tcn; do for seed in 101 202 303; do for arm in H M R; do echo "$arm $trunk $seed --fresh" >> "$jobs_file"; done; done; done
 worker() {
   while true; do
     job=$(flock "$jobs_file" bash -c 'head -1 "$0"; sed -i 1d "$0"' "$jobs_file"); [ -z "$job" ] && break

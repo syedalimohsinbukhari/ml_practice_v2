@@ -1001,3 +1001,14 @@ Sources: `retrain_output/retrain_eval_fresh_final_20261225_144340.md` (primary, 
   The noise-free runs agree for R on both trunks.
 - **Limits.**
   Exploratory, one trunk, 200 epochs; noise re-drawing, epochs and plateau patience changed together; `tcn` has no passing noisy control.
+
+## Decisions: main claim agreed, `tcn` fresh-noise runs added (2026-12-25 16:20 +05:00)
+
+- **Main claim, agreed by the author.**
+  The combination 2φc ± 2ψ is present in the strain (0.890 rad achievable against 1.571 for chance); the regression networks tested here do not recover it, even where they read the signal's phase; the individual angles cannot be recovered from the strain by any method.
+  It replaces the September claim that the angles and their combinations are "not recoverable", and it stands unless the runs below recover M or R.
+- **Fresh-noise test labelled exploratory in the paper**, with its limits stated.
+- **Nine `tcn` fresh-noise runs approved**; dated addendum in `exploratory_fresh_noise.md`, written before launch.
+  No further training after these.
+- **Record gap closed.**
+  The check of the re-drawn noise, so far only quoted in these notes, now has a script and a report: `fresh_noise_check.py`, `retrain_output/retrain_eval_fresh_noise_check_20261225_162025.md`.

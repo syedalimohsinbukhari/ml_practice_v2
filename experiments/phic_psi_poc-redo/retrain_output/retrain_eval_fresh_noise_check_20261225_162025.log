@@ -1,0 +1,5 @@
+| each drawn row is one stored row of its own detector, shifted and signed | True | PASS |
+| standard deviation, drawn / stored | 31.653 / 31.654 | PASS |
+| power ratio drawn / stored, 16 bands | 0.995 to 1.008 | PASS |
+| correlation between two draws | +0.00010 | PASS |
+| correlation with the event's own noise | +0.00005 | PASS |

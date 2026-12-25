@@ -32,3 +32,13 @@ Arms H, M, R on `cnn_attention`, seeds 101, 202, 303: nine runs, `retrain_run_fr
 - **H recovered, M and R null**: the network reads phase in noise but not the combination, on this trunk and training budget.
 - **H not recovered**: the paper says that these networks do not extract the phase reliably at this SNR and training-set size.
 - Any other pattern is reported as it is.
+
+## Addendum, 2026-12-25 16:20 +05:00: second trunk
+
+Written after the nine `cnn_attention` runs were scored and before any run listed here; approved by the author.
+`tcn` partly learned arm M without noise, so it is the trunk most likely to recover the combination and has no passing noisy control yet.
+
+- Runs: arms H, M, R on `tcn`, seeds 101, 202, 303, same settings (200 epochs, patience 15, fresh noise).
+- Scoring, thresholds and reading: unchanged; final-epoch weights are primary.
+- If M or R is recovered, writing stops and the main claim is discussed again.
+- This is the last training of the campaign whatever the outcome.

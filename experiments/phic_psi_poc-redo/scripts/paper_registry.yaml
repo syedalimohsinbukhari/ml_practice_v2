@@ -13,10 +13,10 @@
 
 figures:
     active:
-        sweep_ratio_vs_iota:
-            source: sweep_1_1_ratio_vs_iota.png
-            dest: sweep_1_1_ratio_vs_iota.png
-            producer: prereq_checks.py (CPU)
+        combo_sweep:
+            source: combo_sweep_output/combo_sweep_20261224_211742.pdf
+            dest: combo_sweep_20261224_211742.pdf
+            producer: combo_sweep.py (CPU, needs pycbc)
             used_in: 003_prereq_study.tex
         scatter_mchirp:
             source: analysis_output/scatter_mchirp_20261019_125442.png

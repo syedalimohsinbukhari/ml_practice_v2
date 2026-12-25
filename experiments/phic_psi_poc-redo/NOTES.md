@@ -978,3 +978,9 @@ Sources: `retrain_output/retrain_eval_20261225_032314.md` (registered rules), `r
 - The author approved nine exploratory runs: H, M, R on `cnn_attention`, seeds 101/202/303; rules frozen beforehand in `exploratory_fresh_noise.md`.
 - The re-drawn noise was checked before launch (**verified**, ad hoc, no artifact): standard deviation 31.66 against 31.67 stored, power in 16 frequency bands within 0.7%, correlation between two draws 0.0002.
 - Scoring uses the final epoch, fixed in advance; the registered verdicts stand whatever the outcome.
+
+## Paper §3 rewritten with the corrected assignment (2026-12-25 13:42 +05:00)
+
+- Paper repo commit `main-minor-23`: §3 now holds the corrected sweep and its figure, the correction to the original sweep, the best achievable error and the curriculum weight; §4 states that `poc_b` was trained with the inverted assignment; the appendix map and `scripts/paper_registry.yaml` point at the new figure and at the ceiling report.
+- Still carrying the old claims: abstract, §1, §2 (hypothesis wording, ψ range, meaning of φc), §6, §7, §8, §9. They wait for the fresh-noise result and the author's decision.
+- The thesis chapter is not mirrored yet (open item).

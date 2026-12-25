@@ -1,7 +1,7 @@
 # φc/ψ Degeneracy PoC — Redo — Experiment Index
 
 **Branch**: `poc/phic-psi-degeneracy-redo`
-**Last updated**: 2026-12-25 13:38 +05:00
+**Last updated**: 2026-12-25 13:42 +05:00
 
 ---
 

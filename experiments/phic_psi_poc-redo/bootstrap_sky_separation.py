@@ -101,7 +101,7 @@ def bootstrap_null(true_vec: np.ndarray, pred_vec: np.ndarray,
     observed = float(np.mean(np.degrees(angular_separation(true_vec, pred_vec))))
 
     # One-sided: is observed significantly BETTER (lower separation) than null?
-    p_value = float(np.mean(null_means <= observed))
+    p_value = float((np.sum(null_means <= observed) + 1) / (n_bootstrap + 1))  # never exactly zero
 
     null_mean = float(np.mean(null_means))
     null_ci_lo = float(np.percentile(null_means, 100 * ALPHA / 2))

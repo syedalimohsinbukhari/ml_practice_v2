@@ -46,9 +46,8 @@ def _load_config(config: str) -> tuple[Path, dict]:
 
 
 def _run_base_dir(cfg: dict) -> Path:
-    if 'experiment' in str(ROOT_):
-        ROOT = ROOT_.parents[1]
-    return ROOT / cfg.get("run_dir", f"runs/{cfg['name']}")
+    root = ROOT_.parents[1] if "experiment" in str(ROOT_) else ROOT_
+    return root / cfg.get("run_dir", f"runs/{cfg['name']}")
 
 
 def _latest_run_dir(base_dir: Path) -> Path:

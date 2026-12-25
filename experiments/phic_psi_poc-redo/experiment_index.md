@@ -71,6 +71,7 @@
 | [`posthoc_common.py`](posthoc_common.py) | **(2026-12-23 15:10 +05:00)** Shared helpers for the two scripts below: console tee, per-run load/predict with model freeing, (k+1)/(B+1) permutation test, reproduction check against `bootstrap_ang_mae_20260916_113955.md`. |
 | [`combo_bootstrap.py`](combo_bootstrap.py) | **(2026-12-23 15:10 +05:00)** GPU. Permutation bootstrap on the combination angles 2φc ± 2ψ for all four runs: the observable combination per sample (by sign of cos ι), pooled and in abs cos ι bands, the unobservable one as negative control; controls: mchirp z > 10, reproduction of individual ang_MAE. The test `preregistration_lam_retune.md` Step 1 prescribed, run post hoc. **Run 2026-12-24 16:52 +05:00** → [`combo_bootstrap_output/`](combo_bootstrap_output/): no convincing recovery in any run; `tcn` p = 0.0138 misses the corrected threshold, is sub-floor and does not replicate in `poc_a`. See `NOTES.md`. |
 | [`inclination_cos_eval.py`](inclination_cos_eval.py) | **(2026-12-23 15:10 +05:00)** GPU. Recovery of cos ι (identifiable) vs. sin ι (not) by the inclination head, all four runs; Pearson r, R², permutation test, abs cos ι, scatter figure; control: mchirp R² ≥ 0.9. Answers audit M2. **Run 2026-12-24 16:53 +05:00** → `inclination_output/inclination_cos_20261224_165336.{log,md}`: real but tiny cos ι signal in all four runs (r = 0.04–0.06), none in abs cos ι. See `NOTES.md`. |
+| [`audit_items_check.py`](audit_items_check.py) | **(2026-12-25 18:31 +05:00)** CPU. Audit items M3, M4.4, m4: replays the learning-rate schedule from `val_loss` (control: 30/30 retrain runs match their logged rate), finds clamp saturation per head, recomputes p-values as (k+1)/(B+1). Output: [`audit_items_output/audit_items_20261225_182908.md`](audit_items_output/audit_items_20261225_182908.md). |
 
 ## Analysis outputs
 
@@ -94,12 +95,10 @@
 
 ## What's still open?
 
-Current list as of 2026-12-25 16:20 +05:00; the earlier text of this section is kept under "History" below.
+Current list as of 2026-12-25 18:31 +05:00; the earlier text of this section is kept under "History" below.
 
 **Waiting on a decision or an edit**
 
-- `diagnostic_output/true_label_distributions.png` plots only about half the samples for declination, ι and ψ (`UNDERSTANDING.md` §5.5).
-  The histogram ranges in `diagnostic_checks.py` need fixing before the figure is regenerated.
 - Whether to delete the two throwaway scripts once their figures are folded back.
 
 **Evidence not yet gathered**
@@ -112,7 +111,6 @@ Current list as of 2026-12-25 16:20 +05:00; the earlier text of this section is 
 - `poc_b` was trained with the combination assignment inverted, and the individual angles are unlearnable by construction (`pycbc_combo_check_output/`, 2026-12-23 15:10 +05:00); whether 2φc ± 2ψ is recoverable is untested beyond `poc_b`. The direct test is poc mode with the corrected assignment on a trunk that trains, e.g. `cnn_attention`; not decided.
 - The chapter's and paper's central claim needs reframing; the two GPU results are in (2026-12-24), and only a threats-to-validity bullet has been added so far.
 - The inclination wording in the paper and chapter needs softening after the cos ι result.
-- Audit items not yet checked: M3, M4 (partly known), m2, m4–m7.
 - `cnn_attention`'s sky-localization mechanism is untested.
 
 **Parked or unexplained**
@@ -120,7 +118,6 @@ Current list as of 2026-12-25 16:20 +05:00; the earlier text of this section is 
 - `perturbation_trace_standalone.py final`: parked after its positive control failed.
 - A stabilization mechanism other than λ for the combo heads: not decided; the pre-registration authorizes no further λ.
 - The cause of the `poc_a`/`tcn` difference is **assumed** to be nondeterminism or data order.
-- The `min_lr` difference between trunk configs is **unknown** in effect; settling it needs a rerun.
 - The head-selection decisions for the sister paper are recorded in `qvalue_carryover.md`.
 
 ## History
@@ -131,7 +128,7 @@ Paper §4.2 and chapter §4.2 now say so, and "4 certified models" in the rows a
 The cause of their run-to-run difference (ψ circ_r 0.966 vs. 0.629) is **assumed** to be nondeterminism or data order and is not confirmed.
 §6.4's sentence on `tcn`/φ_c was checked and rewritten on 2026-12-13 14:29 +05:00 (paper and chapter; see `NOTES.md`).
 One further item is open and **unknown**:
-- The `min_lr` difference (1e-7 in the `cnn_attention`/`cnn_baseline` configs, 1e-6 in the `tcn`-trunk configs) was kept out of the paper by decision on 2026-12-07.
+- (Settled 2026-12-25 18:31 +05:00, see `audit_items_check.py`.) The `min_lr` difference (1e-7 in the `cnn_attention`/`cnn_baseline` configs, 1e-6 in the `tcn`-trunk configs) was kept out of the paper by decision on 2026-12-07.
   Settling it needs a rerun, and `history.csv` has no learning-rate column.
 
 **Erratum (2026-10-19):** the sky-position table in `analysis_output/analysis_report_20260916_113847.md` (4.4°-10.3°, median 0.0°) is wrong (script bug, fixed in `analyse_predictions.py`); superseded by the rerun on all 5,000 validation samples, `analysis_output/analysis_report_20261019_125442.md` (sky 77.5°-87.1°, matching `bootstrap_output/bootstrap_sky_separation_20260918_151359.md`). See `NOTES.md`.

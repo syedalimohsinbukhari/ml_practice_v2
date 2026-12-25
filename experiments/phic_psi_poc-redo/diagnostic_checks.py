@@ -75,6 +75,7 @@ sys.path.insert(0, str(ROOT))
 
 from experiments.plot_style import (LEGEND_FONT_SIZE, GRID_ALPHA, GRID_LINESTYLE, TITLE_FONT_SIZE, LINE_WIDTH,
                                     LABEL_FONT_SIZE, SAVE_DPI, ANNOTATION_FONT_SIZE)
+from combo_labels import COMBO_LABELS
 from model_labels import MODEL_LABELS
 
 # ---------------------------------------------------------------------------
@@ -270,11 +271,11 @@ def _plot_true_labels(data_path, out_dir, all_stats=None):
 
     fig, axes = plt.subplots(2, 5, figsize=(20, 8))
     params_map = [
-        (0, "ra", "RA", 2 * np.pi, PARAM_COLUMNS["ra"]),
-        (1, "declination", r"$\delta$", np.pi, PARAM_COLUMNS["declination"]),
-        (2, "inclination", r"$\iota$", np.pi, PARAM_COLUMNS["inclination"]),
-        (3, "coa_phase", r"$\phi_c$", 2 * np.pi, PARAM_COLUMNS["coa_phase"]),
-        (4, "polarization_angle", r"$\psi$", np.pi, PARAM_COLUMNS["polarization_angle"]),
+        (0, "ra", "RA", (0, 2 * np.pi), PARAM_COLUMNS["ra"]),
+        (1, "declination", r"$\delta$", (-np.pi / 2, np.pi / 2), PARAM_COLUMNS["declination"]),
+        (2, "inclination", r"$\iota$", (0, 2 * np.pi), PARAM_COLUMNS["inclination"]),
+        (3, "coa_phase", r"$\phi_c$", (0, 2 * np.pi), PARAM_COLUMNS["coa_phase"]),
+        (4, "polarization_angle", r"$\psi$", (0, 2 * np.pi), PARAM_COLUMNS["polarization_angle"]),
     ]
 
     for row, split in enumerate(["training", "validation"]):
@@ -282,13 +283,13 @@ def _plot_true_labels(data_path, out_dir, all_stats=None):
         transforms = TargetTransforms(heads=heads).fit(params)
         # targets = transforms.transform(params)
 
-        for col_idx, label, x_label, period, param_col in params_map:
+        for col_idx, label, x_label, (lo, hi), param_col in params_map:
             ax = axes[row][col_idx]
             raw_vals = params[:, param_col]
-            ax.hist(raw_vals, bins=32, range=(0, period), alpha=0.7, color="steelblue", edgecolor="white",
+            ax.hist(raw_vals, bins=32, range=(lo, hi), alpha=0.7, color="steelblue", edgecolor="white",
                     linewidth=0.3)
-            # Circular stats
-            theta = raw_vals * (2 * np.pi / period)
+            # Circular stats, with the stored range mapped onto one full turn
+            theta = raw_vals * (2 * np.pi / (hi - lo))
             circ_r = np.sqrt(np.sin(theta).mean() ** 2 + np.cos(theta).mean() ** 2)
             if row == 0:
                 ax.set_title(f"N={len(raw_vals)}  " + r'$\bar{R}$' + f"={circ_r:.4f}", fontsize=TITLE_FONT_SIZE)
@@ -463,8 +464,7 @@ def check_logvar_trajectory():
 
 log_var_targets = {
     "coa_phase": r"$\phi_\text{c}$",
-    "combo_A": r"$\phi_c+2\psi$",
-    "combo_B": r"$\phi_c-2\psi$",
+    **COMBO_LABELS,
     "inclination": "Inclination",
     "mchirp": r"M$_\text{chirp}$",
     "merger_time": r"t$_\text{merge}$",

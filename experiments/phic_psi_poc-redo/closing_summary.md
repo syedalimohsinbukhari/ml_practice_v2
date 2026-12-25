@@ -7,6 +7,11 @@ Full narrative: [`NOTES.md`](NOTES.md).
 File-by-file index: [`experiment_index.md`](experiment_index.md).
 Reproducible command reference: [`run_commands.md`](run_commands.md).
 
+> **Notice added 2026-12-25 18:31 +05:00: the central verdict below is superseded.**
+> The text below is the 2026-09-18 snapshot and is kept unchanged.
+> The individual angles are unrecoverable by exact symmetry, the September combination runs used the inverted assignment, and the combination 2φc ± 2ψ is present in the strain (0.890 rad achievable, 1.571 for chance).
+> Current results: [`NOTES.md`](NOTES.md), entries from 2026-12-23 on; corrections to individual paragraphs are in the addenda at the end.
+
 ## Why this redo existed
 
 The original investigation (`experiments/phic_psi_poc/`) tested whether a network can recover the individual coalescence phase (`φc`) and polarization angle (`ψ`) from strain, using the combination `φc±2ψ`.

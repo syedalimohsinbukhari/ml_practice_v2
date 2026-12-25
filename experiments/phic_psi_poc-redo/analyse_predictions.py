@@ -592,7 +592,7 @@ def _generate_plots(results, out_dir, ts):
                 continue
             ax = axes[idx // n_cols][idx % n_cols]
             pred_vals = np.ravel(r["_pred"][h])
-            true_vals = np.ravel(r["_true"][h])
+            true_vals = np.ravel(r["_true"][h]) % period  # stored ψ spans [0, 2π)
 
             ax.hist(pred_vals, bins=40, range=(0, period), alpha=0.7,
                     color=MODEL_COLORS[idx], label="predicted", edgecolor="white",

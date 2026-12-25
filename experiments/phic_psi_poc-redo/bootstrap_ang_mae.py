@@ -146,7 +146,7 @@ def bootstrap_null(
     observed = angular_mae(true_vals, pred_vals, period)
 
     # One-sided test: is observed significantly BETTER (lower) than null?
-    p_value = float(np.mean(null_maes <= observed))
+    p_value = float((np.sum(null_maes <= observed) + 1) / (n_bootstrap + 1))  # never exactly zero
 
     # Two-sided CI on the null mean
     null_mean = float(np.mean(null_maes))

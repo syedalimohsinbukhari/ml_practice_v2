@@ -91,7 +91,7 @@ def plot(head: str) -> None:
         ax = axes[idx // 2][idx % 2]
         ax.hist(z[f"{m}__pred"], bins=40, range=(0, period), alpha=0.7, color=colors[idx],
                 label="Predicted", edgecolor="white", linewidth=0.3)
-        ax.hist(z[f"{m}__true"], bins=40, range=(0, period), alpha=0.3, color="grey",
+        ax.hist(z[f"{m}__true"] % period, bins=40, range=(0, period), alpha=0.3, color="grey",
                 label="True", edgecolor="white", linewidth=0.3)
         r, mae = float(z[f"{m}__r"]), float(z[f"{m}__mae"])
         status = "collapse" if r > 0.9 and mae > 0.5 else "good" if mae < 0.3 else "marginal" if mae < 0.8 else "dead"

@@ -1022,3 +1022,40 @@ Sources: `retrain_output/retrain_eval_fresh_final_20261225_144340.md` (primary, 
 - **Inclination section corrected**: the claim "no small real signal" is replaced by the weak cos ι correlation (0.040–0.060, p ≤ 0.0042; `inclination_output/inclination_cos_20261224_165336.md`).
 - **New generated table** `tab_retrain` from the pinned result files through `scripts/make_tables.py`; the paper sync check passes.
 - **Pending**: the `tcn` fresh-noise outcome (marked with a comment in `0075_corrected_retrain.tex`, table source to be re-pinned); the title still says "null result" and is the author's to decide; remaining audit items M3, M4, m1–m7; thesis chapter not mirrored; full number trace and hostile read-through.
+
+## Remaining audit items settled, paper title changed (2026-12-25 18:31 +05:00)
+
+Each open item of `antigravity_audit/ANTIGRAVITY_AUDIT.md` is marked fixed, disclosed or not adopted; evidence in `audit_items_output/audit_items_20261225_182908.md` unless named.
+
+- **M3, loss weighting: disclosed in the paper (§4.5).**
+  The ~1.35 plateau of the combination weights is 1/0.75, the optimum for a loss at chance with mean curriculum weight 0.75 (**verified**, arithmetic and histories).
+  `mchirp` reaches the clamp in every run and `merger_time` in most; `snr` does not on noisy `tcn`, so the audit's statement is too general there (**verified**).
+  The imbalance does not by itself prevent phase learning, because the H target is learned under the same weighting without noise and, on `cnn_attention`, with fresh noise (**inferred**).
+- **M4.4, learning-rate floor and warm-up: disclosed in the paper (§4.5), no rerun needed.**
+  The schedule was replayed from the logged `val_loss`; control: the replay matches the logged rate at every epoch in 30 of 30 retrain runs (**verified**).
+  In September only `cnn_attention` (last 13 epochs) and `cnn_baseline` (last 17) went below 1e-6; the `tcn`-trunk runs never reached their floor.
+  This replaces the 2026-12-07 decision to keep the difference out of the paper, which rested on its effect being unknown.
+  `resnet1d` was also the only trunk with warm-up (5 epochs).
+  The retrain uses 1e-6 and no warm-up on both trunks.
+- **M4, other points:** single seed, missing phase control and missing bound are answered by the retrain and the ceiling; the ι prior and the threshold-free down-selection are stated in the paper.
+- **m1: fixed.** `diagnostic_checks.py` imports `COMBO_LABELS`; Figs. 5.2 and 5.3 regenerated with 2φc ± 2ψ.
+- **m2: disclosed.** The 25 steps on one batch are named in the paper as a possible cause of the probe's failure; not tested (**assumed**).
+- **m3: fixed.** True ψ is wrapped to [0, π) in both histogram scripts, and `histogram_throwaway_polarization_angle` is regenerated.
+  The timestamped `analysis_output/` histograms stay as they were.
+  The same flaw in `true_label_distributions` (δ, ι, ψ) is fixed and the figure regenerated.
+- **m4: fixed in code.** Both bootstrap scripts now use (k+1)/(B+1); no verdict changes (**verified**).
+  Existing reports keep their printed values, so 0.0000 there means p ≤ 0.0001.
+  The rose and sky histograms use 2,000 samples; no paper figure or number depends on them.
+  `snr_stratification_sky_position.py` prints NULL for effects below the floor; the paper and chapter wording "sub-floor" is the correct reading.
+- **m5: disclosed.** The 0.10 rad floor is 6 % of chance for period 2π and 13 % for ψ; stated in the paper (§4.6).
+  Nothing depends on it, since the individual-angle error is exactly chance.
+- **m6: `plot_run.py` fixed.**
+  The duplicated endpoint in `curriculum.py` is left as the record: `curriculum_dip_check.py` documents that grid, and training uses the analytic sin²ι (`tf_w_iota`).
+  The chapter's citation mismatches are left for the chapter mirror.
+- **m7: addressed** with a dated notice at the top of `closing_summary.md`.
+
+Paper, same change:
+- Title is now "Recovering Coalescence Phase and Polarization Angle from Gravitational-Wave Strain" (author asked for a shorter one without the null-result claim).
+- The research question names the combinations, and no longer asks whether the degeneracy is "effectively exact".
+- The §4.1 paragraph that defended the null with the face-on skew is replaced: it relied on the individual angles, which are at chance at any inclination.
+  Networks and achievable error are both evaluated on validation events of the same dataset, so their comparison does not depend on the skew.

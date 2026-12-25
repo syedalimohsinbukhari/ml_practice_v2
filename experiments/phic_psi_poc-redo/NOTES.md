@@ -1039,7 +1039,8 @@ Each open item of `antigravity_audit/ANTIGRAVITY_AUDIT.md` is marked fixed, disc
   The retrain uses 1e-6 and no warm-up on both trunks.
 - **M4, other points:** single seed, missing phase control and missing bound are answered by the retrain and the ceiling; the ι prior and the threshold-free down-selection are stated in the paper.
 - **m1: fixed.** `diagnostic_checks.py` imports `COMBO_LABELS`; Figs. 5.2 and 5.3 regenerated with 2φc ± 2ψ.
-- **m2: disclosed.** The 25 steps on one batch are named in the paper as a possible cause of the probe's failure; not tested (**assumed**).
+- **m2: disclosed.** Corrected 2026-12-25 18:39 +05:00: an earlier version of this line and of the paper named overfitting to the single batch as a possible cause.
+  The `early` report speaks against that: the `mchirp` error on held-out samples fell in three of four models (t = −2.24, −4.92, −8.73), so the fault is in the direction score (**inferred**), and the paper now says so.
 - **m3: fixed.** True ψ is wrapped to [0, π) in both histogram scripts, and `histogram_throwaway_polarization_angle` is regenerated.
   The timestamped `analysis_output/` histograms stay as they were.
   The same flaw in `true_label_distributions` (δ, ι, ψ) is fixed and the figure regenerated.
@@ -1059,3 +1060,21 @@ Paper, same change:
 - The research question names the combinations, and no longer asks whether the degeneracy is "effectively exact".
 - The §4.1 paragraph that defended the null with the face-on skew is replaced: it relied on the individual angles, which are at chance at any inclination.
   Networks and achievable error are both evaluated on validation events of the same dataset, so their comparison does not depend on the skew.
+
+## Number trace and critical read-through of the paper (2026-12-25 18:39 +05:00)
+
+- **Trace (verified):** `scripts/trace_paper_numbers.py`, report `paper_trace_output/paper_trace_20261225_183903.md`: 138 numbers in the prose, each tied to a result file or listed as a definition; no open problem.
+  Control: a corrupted abstract number is caught.
+  Bare integers (run counts, epochs) are not covered by the script and were checked by eye against the reports.
+  Rerun it after every edit; it fails on any number that is not in its map.
+- **Errors found and corrected in the paper:**
+  - The p ≤ 0.0042 quoted for the cos ι correlation belongs to the permutation test on the cos ι error; the sentence now says that.
+  - The highest validation loss of the noisy `cnn_attention` runs is 1.02, not 1.01.
+  - A head collapsed at 111° reads a std_ratio of 0.91, not 0.92.
+  - The machinery was called "verifiably healthy" and the loss wiring "confirmed correct", in a paper that reports the inverted assignment; both passages now say what the checks covered and that they missed it.
+- **Achievable error, definition made explicit (§3.3).**
+  The estimate is the direction of the posterior mean, which is optimal for the circular loss and not strictly for the angular MAE, so 0.890 is an upper limit on the smallest possible MAE.
+  This can only strengthen the conclusion that the networks miss available information (**inferred**).
+  The scored combination is selected by the true sign of cos ι, for the bound and the networks alike (**verified**, `ceiling_posterior.py`, `retrain_evaluate.py`); the paper now states it.
+- **Appendix:** the sentence "not yet been through independent adversarial review" is removed, since the paper goes to a journal; the review gap stays open in `experiment_index.md`.
+- **Still open for the paper:** no figure shows the main result (planned after the `tcn` runs are scored); the code-availability statement names no address; journal rules unknown (author asks the supervisor on 2026-12-26).

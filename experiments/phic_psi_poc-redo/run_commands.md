@@ -187,6 +187,7 @@ Then run `scripts/sync_paper_assets.py` and its `--check`.
 | `CUDA_VISIBLE_DEVICES= python experiments/phic_psi_poc-redo/fresh_noise_check.py` | CPU (✅ run 2026-12-25 16:20 +05:00) | `retrain_output/retrain_eval_fresh_noise_check_<ts>.{log,md}` |
 | `retrain_run_fresh.sh` again, now with `tcn` | both GPUs (started 2026-12-25 16:20 +05:00; finished runs are skipped) | `runs/phic_psi_retrain_fresh/*_tcn_*` |
 | `CUDA_VISIBLE_DEVICES= python experiments/phic_psi_poc-redo/audit_items_check.py` | CPU (✅ run 2026-12-25 18:31 +05:00) | `audit_items_output/audit_items_<ts>.{log,md}` |
+| `python experiments/phic_psi_poc-redo/scripts/trace_paper_numbers.py` | CPU (✅ run 2026-12-25 18:39 +05:00; rerun after every paper edit) | `paper_trace_output/paper_trace_<ts>.{log,md}` |
 | `python experiments/phic_psi_poc-redo/combo_bootstrap.py` | GPU machine (inference, four runs; ✅ run 2026-12-24 16:52) | `combo_bootstrap_output/combo_bootstrap_<ts>.{log,md}`, `combo_predictions_<ts>.npz` |
 | `python experiments/phic_psi_poc-redo/inclination_cos_eval.py` | GPU machine (inference, four runs; ✅ run 2026-12-24 16:53) | `inclination_output/inclination_cos_<ts>.{log,md}`, `inclination_cos_scatter_<ts>.{png,pdf}`, `inclination_cos_predictions_<ts>.npz` |
 

@@ -353,7 +353,7 @@ A direct forward-pass check makes the collapse concrete: three combo_A predictio
 A direct code trace shows that in both training modes each loss acts on its intended heads; the error lay in which combination received the full weight (§3.2).
 The gradient path is confirmed live end to end on `poc_b` (§5.1).
 The collapse is confirmed genuine, not a metric artifact, by direct histogram inspection (§6.1).
-This study's own pre-registered interpretability gate (§7), which covers `poc_b` and `poc_a`, never clears at any λ tried, so these confound checks are reported directly against the trained checkpoints rather than inferred from a passing gate — an evidentiary substitution argued explicitly in §9.2.
+The pre-registered interpretability gate (§7), which covers `poc_b` and `poc_a`, never clears at any λ tried, so these confound checks are reported directly against the trained checkpoints rather than inferred from a passing gate — an evidentiary substitution argued explicitly in §9.2.
 
 ### 6.3 Statistical significance
 
@@ -399,7 +399,7 @@ For `poc_b`'s ψ head the raw norms are 0.75–0.83, and a constant output at it
 
 ### 6.6 The perturbation-trace probe: parked, not closed
 
-This study's calibration stage for the multi-step perturbation trace failed on its own pre-declared terms for every one of the four models: the mchirp positive control never reads directional even under favorable fresh-init conditions, so the probe's verdicts on the heads under test cannot be trusted.
+The calibration stage of the multi-step perturbation trace failed on its pre-declared terms for every one of the four models: the mchirp positive control never reads directional even under favorable fresh-init conditions, so the probe's verdicts on the heads under test cannot be trusted.
 In three of the four models the chirp-mass error on held-out samples did fall significantly during the probe, so the fault lies in how the probe scores direction, not in the training step.
 One exception within that untrusted output: `cnn_attention` reads directional on both φ_c and ψ, but neither probe-loss change is significant (t=−0.56 and +0.94), so it carries no weight.
 No salvage was attempted; the probe is stated as parked, not closed, and carried forward as future work (§9.7).
@@ -407,7 +407,7 @@ No salvage was attempted; the probe is stated as parked, not closed, and carried
 ### 6.7 Inclination: partial mode collapse with a very weak signal
 
 Inclination was used throughout as a same-model noise-floor calibration for judging φ_c/ψ's own band-to-band deviations, on the premise that its apparent failure was clean noise.
-That premise does not survive this study's bootstrap evidence (§6.3): ι is not uninformative in the sense of pure random guessing.
+The bootstrap contradicts that premise (§6.3): ι is not uninformative in the sense of pure random guessing.
 Its predictions cluster into a handful of preferred angles largely independent of the true value — partial mode collapse, quantified by this head's own circular resultant (circ_r=0.32–0.60 across the four models), well short of the circ_r>0.9 full-collapse grade used elsewhere for φ_c/ψ, but far above the ≈0 that either clean noise or genuine recovery would give.
 A weak signal remains inside this collapse.
 The strain determines cos ι but not ι itself, since ι and 2π−ι give the same waveform, so we also scored the predictions on cos ι.
@@ -641,7 +641,7 @@ The fresh-noise runs show that this capacity can be turned to a phase target tha
 We did not test larger networks, longer training, or larger sets of signals.
 
 > **Figure 11.** Training and validation circular loss of the four first-campaign models.
-> File: `redo_models_train_val_loss.pdf`.
+> File: `four_models_train_val_loss.pdf`.
 
 ### 9.4 Relation to full-posterior methods
 
@@ -666,7 +666,8 @@ The contribution is a documented account of both failure modes, and of the bound
 - The population is uniform in ι and not in cos ι, so it over-represents face-on systems, where the individual angles are most degenerate.
 - The first campaign used one seed, 80 epochs, and one noise realization per event.
 - The down-selection from five trunk families to two used positive-control R² with no numeric threshold.
-- The perturbation-trace probe is open, not closed, and the waveform-provenance and inclination-prior gaps remain unresolved (§9.7).
+- The perturbation-trace probe is open, not closed (§9.7).
+- The dataset cannot be regenerated from a version-controlled script (§9.7), and its inclinations are drawn uniformly in ι, not isotropically (§4.1).
 
 In the first campaign, `poc_a` and `tcn` are two runs of one configuration, and they differ on ψ (circ_r 0.966 vs. 0.629) and on φ_c (0.532 vs. 0.836), in opposite directions.
 Run-to-run variation is therefore comparable to some differences between configurations, which is why the retrain uses three seeds.
@@ -685,7 +686,7 @@ Chirp mass, merger time, and SNR were recovered throughout, and they said nothin
 **A passing gate is not proof that its subject matter is what the gate measures.**
 The λ=0.10 false positive (§7) demonstrated this directly: a checkpoint that cleared every numeric gate threshold gave one constant answer for every event (Fig. 7), with a mean error of 1.572 rad that looks like ordinary guessing.
 The recovery rule of the retrain has the same weakness: it passed a `tcn` run whose estimates carry little more than two answers (Fig. 10).
-STD_ratio is a pooled-element statistic: it tracks the raw norm only for angularly spread predictions, and for a head collapsed at angle θ_0 it reads |sin(θ_0−π/4)| instead (§2.2); the corrective, as with every lesson in this arc, is mechanism inspection — a scatter plot, not a summary statistic.
+STD_ratio is a pooled-element statistic: it tracks the raw norm only for angularly spread predictions, and for a head collapsed at angle θ_0 it reads |sin(θ_0−π/4)| instead (§2.2); the corrective, as with the other lessons, is mechanism inspection — a scatter plot, not a summary statistic.
 
 ### 9.7 Future work
 
@@ -728,11 +729,11 @@ All paths are relative to this study's directory in that repository.
 | SNR stratification (§6.4) | `snr_output/snr_stratification_20260916_113730.md` |
 | Table 5 | `snr_output/snr_stratification_20260916_113730.md`, via `scripts/make_tables.py` |
 | Table 6, band spread of the control | `inclination_output/inclination_stratification_20260916_113601.md`, `inclination_output/inclination_control_stratification_20260916_113639.md` |
-| Inclination reframing (§6.7) | `inclination_output/inclination_stratification_20260923_132228.md`; partial-collapse scatter, `inclination_output/inclination_scatter_20260923_132228.{png,pdf}` |
+| Inclination analysis (§6.7) | `inclination_output/inclination_stratification_20260923_132228.md`; partial-collapse scatter, `inclination_output/inclination_scatter_20260923_132228.{png,pdf}` |
 | Table 7, sky-position finding (§6.8) | `bootstrap_output/bootstrap_sky_separation_20260918_151359.md`, `snr_output/snr_stratification_sky_position_20260918_153412.md` |
 | Table 8, STD_ratio false-positive | `diagnostic_output/diagnostic_logvar_gate_20260916_085902.md`; scatter PNGs |
 | Post hoc gate readings (§7.3) | `diagnostic_output/diagnostic_gate_all_models_20261130_104835.md`; `cnn_attention` scatter PNGs |
-| Memorization-gap numbers (§9.3) | `diagnostic_output/redo_models_train_val_loss.{png,pdf}` |
+| Memorization-gap numbers (§9.3) | `diagnostic_output/four_models_train_val_loss.{png,pdf}` |
 | Combination test on the first campaign (§6.3) | `combo_bootstrap_output/combo_bootstrap_20261224_165242.md` |
 | Correlation with cos ι (§6.7) | `inclination_output/inclination_cos_20261224_165336.md` |
 | Table 9, registered runs (§8.2) | `preregistration_retrain.md`, `retrain_output/retrain_eval_20261225_032314.{md,csv}` |

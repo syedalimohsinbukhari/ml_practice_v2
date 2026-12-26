@@ -1160,3 +1160,12 @@ All nine runs reached epoch 200 (**verified**, `queue.log` and `history.csv`).
 - Two places visible in the PDF still point to it: the file name `redo_models_train_val_loss` in the appendix, and "preliminary experiments" in the methods.
 - The full list with suggested wording is in `paper_backreference_check.md`.
 - **Open:** the author checks the list; the paper and the chapter are unchanged until then.
+
+## Back-references removed from the paper and the chapter (2026-12-26 16:02 +05:00)
+
+- Applied the list in `paper_backreference_check.md` (paper commit `f934f7f`); "preliminary experiments" in the methods is kept by the author's decision, because it discloses how the four runs were chosen.
+- `redo_models_train_val_loss` is now `four_models_train_val_loss`; its title also said "(Redo)", so the figure was redrawn from the same histories.
+- The limitation on "waveform-provenance and inclination-prior gaps" now names both gaps.
+- The comment on top of the generated tables no longer names this directory, and the old paper title is gone from `references.bib`.
+- **Verified:** number traces PASS (paper 149, chapter 160, no problems), table and sync checks ok, both test builds succeed, and neither PDF contains the word "redo".
+- **Open:** the directory name `phic_psi_poc-redo`, to settle with the release package.

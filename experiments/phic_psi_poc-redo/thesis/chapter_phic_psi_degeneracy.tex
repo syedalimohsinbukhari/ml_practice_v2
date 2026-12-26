@@ -421,7 +421,7 @@ A direct forward-pass check makes the collapse concrete: three \comboA\ predicti
 A direct code trace shows that in both training modes each loss acts on its intended heads; the error lay in which combination received the full weight (\S\ref{sec:phicpsi:prereq:correction}).
 The gradient path is confirmed live end to end on \pocB\ (\S\ref{sec:phicpsi:verification}).
 The collapse is confirmed genuine, not a metric artifact, by direct histogram inspection (\S\ref{sec:phicpsi:headline}).
-This study's own pre-registered interpretability gate (\S\ref{sec:phicpsi:prereg}), which covers \pocB\ and \pocA, never clears at any $\lambda$ tried, so these confound checks are reported directly against the trained checkpoints rather than inferred from a passing gate --- an evidentiary substitution argued explicitly in \S\ref{sec:phicpsi:reconcile}.
+The pre-registered interpretability gate (\S\ref{sec:phicpsi:prereg}), which covers \pocB\ and \pocA, never clears at any $\lambda$ tried, so these confound checks are reported directly against the trained checkpoints rather than inferred from a passing gate --- an evidentiary substitution argued explicitly in \S\ref{sec:phicpsi:reconcile}.
 
 \subsection{Statistical significance}
 \label{sec:phicpsi:bootstrap}
@@ -461,7 +461,7 @@ For \pocB's $\psi$ head the raw norms are $0.75$--$0.83$, and a constant output 
 
 \subsection{The perturbation-trace probe: parked, not closed}
 
-This study's calibration stage for the multi-step perturbation trace failed on its own pre-declared terms for every one of the four models: the mchirp positive control never reads directional even under favorable fresh-init conditions, so the probe's verdicts on the heads under test cannot be trusted.
+The calibration stage of the multi-step perturbation trace failed on its pre-declared terms for every one of the four models: the mchirp positive control never reads directional even under favorable fresh-init conditions, so the probe's verdicts on the heads under test cannot be trusted.
 In three of the four models the chirp-mass error on held-out samples did fall significantly during the probe, so the fault lies in how the probe scores direction, not in the training step.
 One exception within that untrusted output: \cnnAttn\ reads directional on both $\varphi_c$ and $\psi$, but neither probe-loss change is significant ($t=-0.56$ and $+0.94$), so it carries no weight.
 No salvage was attempted; the probe is stated as parked, not closed, and carried forward as future work (\S\ref{sec:phicpsi:future}).
@@ -470,7 +470,7 @@ No salvage was attempted; the probe is stated as parked, not closed, and carried
 \label{sec:phicpsi:inclination}
 
 Inclination was used throughout as a same-model noise-floor calibration for judging $\varphi_c/\psi$'s own band-to-band deviations, on the premise that its apparent failure was clean noise.
-That premise does not survive this study's bootstrap evidence (\S\ref{sec:phicpsi:bootstrap}): $\iota$ is not uninformative in the sense of pure random guessing.
+The bootstrap contradicts that premise (\S\ref{sec:phicpsi:bootstrap}): $\iota$ is not uninformative in the sense of pure random guessing.
 Its predictions cluster into a handful of preferred angles largely independent of the true value --- partial mode collapse, quantified by this head's own circular resultant ($\text{circ}_r=0.32$--$0.60$ across the four models), well short of the $\text{circ}_r>0.9$ full-collapse grade used elsewhere for $\varphi_c$/$\psi$, but far above the $\approx0$ that either clean noise or genuine recovery would give.
 A weak signal remains inside this collapse.
 The strain determines $\cos\iota$ but not $\iota$ itself, since $\iota$ and $2\pi-\iota$ give the same waveform, so we also scored the predictions on $\cos\iota$.
@@ -683,7 +683,7 @@ We did not test larger networks, longer training, or larger sets of signals.
 
 \begin{figure}[tbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{redo_models_train_val_loss.pdf}
+    \includegraphics[width=0.9\textwidth]{four_models_train_val_loss.pdf}
     \caption{Training and validation circular loss of the four first-campaign models.}
     \label{fig:memorization}
 \end{figure}
@@ -713,7 +713,8 @@ The contribution is a documented account of both failure modes, and of the bound
     \item The population is uniform in $\iota$ and not in $\cos\iota$, so it over-represents face-on systems, where the individual angles are most degenerate.
     \item The first campaign used one seed, 80 epochs, and one noise realization per event.
     \item The down-selection from five trunk families to two used positive-control $R^2$ with no numeric threshold.
-    \item The perturbation-trace probe is open, not closed, and the waveform-provenance and inclination-prior gaps remain unresolved (\S\ref{sec:phicpsi:future}).
+    \item The perturbation-trace probe is open, not closed (\S\ref{sec:phicpsi:future}).
+    \item The dataset cannot be regenerated from a version-controlled script (\S\ref{sec:phicpsi:future}), and its inclinations are drawn uniformly in $\iota$, not isotropically (\S\ref{sec:phicpsi:dataset}).
 \end{itemize}
 
 In the first campaign, \pocA\ and \Tcn\ are two runs of one configuration, and they differ on $\psi$ ($\circr$ $0.966$ vs.\ $0.629$) and on $\varphi_c$ ($0.532$ vs.\ $0.836$), in opposite directions.
@@ -734,7 +735,7 @@ Chirp mass, merger time, and SNR were recovered throughout, and they said nothin
 \textbf{A passing gate is not proof that its subject matter is what the gate measures.}
 The $\lambda=0.10$ false positive (\S\ref{sec:phicpsi:prereg}) demonstrated this directly: a checkpoint that cleared every numeric gate threshold gave one constant answer for every event (Fig.~\ref{fig:collapse}), with a mean error of $1.572$~rad that looks like ordinary guessing.
 The recovery rule of the retrain has the same weakness: it passed a \Tcn\ run whose estimates carry little more than two answers (Fig.~\ref{fig:tcn}).
-\stdratio\ is a pooled-element statistic: it tracks the raw norm only for angularly spread predictions, and for a head collapsed at angle $\theta_0$ it reads $|\sin(\theta_0-\pi/4)|$ instead (\S\ref{sec:phicpsi:circular}); the corrective, as with every lesson in this arc, is mechanism inspection --- a scatter plot, not a summary statistic.
+\stdratio\ is a pooled-element statistic: it tracks the raw norm only for angularly spread predictions, and for a head collapsed at angle $\theta_0$ it reads $|\sin(\theta_0-\pi/4)|$ instead (\S\ref{sec:phicpsi:circular}); the corrective, as with the other lessons, is mechanism inspection --- a scatter plot, not a summary statistic.
 
 \subsection{Future work}
 \label{sec:phicpsi:future}
@@ -787,11 +788,11 @@ All paths are relative to this study's directory in that repository.
         SNR stratification (\S\ref{sec:phicpsi:snr}) & \texttt{snr\_output/\allowbreak snr\_stratification\_\allowbreak 20260916\_113730.md} \\
         Table~\ref{tab:snr} & \texttt{snr\_output/\allowbreak snr\_stratification\_\allowbreak 20260916\_113730.md}, via \texttt{scripts/\allowbreak make\_tables.py} \\
         Table~\ref{tab:edge}, band spread of the control & \texttt{inclination\_output/\allowbreak inclination\_stratification\_\allowbreak 20260916\_113601.md}, \texttt{inclination\_output/\allowbreak inclination\_control\_stratification\_\allowbreak 20260916\_113639.md} \\
-        Inclination reframing (\S\ref{sec:phicpsi:inclination}) & \texttt{inclination\_output/\allowbreak inclination\_stratification\_\allowbreak 20260923\_132228.md}; partial-collapse scatter, \newline \texttt{inclination\_output/\allowbreak inclination\_scatter\_\allowbreak 20260923\_132228.\allowbreak\{png,pdf\}} \\
+        Inclination analysis (\S\ref{sec:phicpsi:inclination}) & \texttt{inclination\_output/\allowbreak inclination\_stratification\_\allowbreak 20260923\_132228.md}; partial-collapse scatter, \newline \texttt{inclination\_output/\allowbreak inclination\_scatter\_\allowbreak 20260923\_132228.\allowbreak\{png,pdf\}} \\
         Table~\ref{tab:sky}, sky-position finding (\S\ref{sec:phicpsi:sky}) & \texttt{bootstrap\_output/\allowbreak bootstrap\_sky\_separation\_\allowbreak 20260918\_151359.md}, \newline \texttt{snr\_output/\allowbreak snr\_stratification\_sky\_position\_\allowbreak 20260918\_153412.md} \\
         Table~\ref{tab:gate}, \stdratio\ false-positive & \texttt{diagnostic\_output/\allowbreak diagnostic\_logvar\_gate\_\allowbreak 20260916\_085902.md}; scatter PNGs \\
         Post hoc gate readings (\S\ref{sec:phicpsi:prereg:posthoc}) & \texttt{diagnostic\_output/\allowbreak diagnostic\_gate\_all\_models\_\allowbreak 20261130\_104835.md}; \cnnAttn\ scatter PNGs \\
-        Memorization-gap numbers (\S\ref{sec:phicpsi:pool}) &\texttt{diagnostic\_output/\allowbreak redo\_models\_train\_val\_loss.\allowbreak\{png,pdf\}} \\
+        Memorization-gap numbers (\S\ref{sec:phicpsi:pool}) &\texttt{diagnostic\_output/\allowbreak four\_models\_train\_val\_loss.\allowbreak\{png,pdf\}} \\
         Combination test on the first campaign (\S\ref{sec:phicpsi:bootstrap}) & \texttt{combo\_bootstrap\_output/\allowbreak combo\_bootstrap\_\allowbreak 20261224\_165242.md} \\
         Correlation with $\cos\iota$ (\S\ref{sec:phicpsi:inclination}) & \texttt{inclination\_output/\allowbreak inclination\_cos\_\allowbreak 20261224\_165336.md} \\
         Table~\ref{tab:retrain}, registered runs (\S\ref{sec:phicpsi:retrain:outcome}) & \texttt{preregistration\_retrain.md}, \newline \texttt{retrain\_output/\allowbreak retrain\_eval\_\allowbreak 20261225\_032314.\allowbreak\{md,csv\}} \\

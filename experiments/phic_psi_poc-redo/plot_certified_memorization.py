@@ -28,7 +28,7 @@ Usage:
     python experiments/phic_psi_poc-redo/plot_certified_memorization.py
 
 Output:
-    diagnostic_output/redo_models_train_val_loss.{png,pdf}
+    diagnostic_output/four_models_train_val_loss.{png,pdf}
 """
 
 from __future__ import annotations
@@ -100,7 +100,7 @@ def main() -> None:
                              default=str(DEFAULT_RUNS[model]),
                              help=f"path to {model}'s history.csv")
     parser.add_argument("--out",
-                         default=str(ROOT / "experiments/phic_psi_poc-redo/diagnostic_output/redo_models_train_val_loss.png"),
+                         default=str(ROOT / "experiments/phic_psi_poc-redo/diagnostic_output/four_models_train_val_loss.png"),
                          help="output PNG path (a matching .pdf is written alongside)")
     parser.add_argument("--dpi", type=int, default=SAVE_DPI,
                          help="figure DPI (default: update_style()'s savefig.dpi)")
@@ -139,9 +139,7 @@ def main() -> None:
                 ax.set_ylabel("Circular Loss")
             ax.legend(loc="lower left", fontsize=LEGEND_FONT_SIZE, title=log_var_targets[label])
 
-    fig.suptitle("Train vs. Validation Circular Loss — Down-Select-Confirmed 4-Model Set (Redo)\n"
-                  "No model is null-certified here (Step 0 gate never cleared) — shown uniformly, not restricted",
-                  fontsize=10)
+    fig.suptitle("Training and validation circular loss, four down-selected models", fontsize=10)
     fig.tight_layout()
 
     out_path = Path(args.out)

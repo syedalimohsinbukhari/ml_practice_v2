@@ -2,7 +2,8 @@
 
 **Checked:** 2026-12-26 16:00 +05:00, paper commit `8b4fca1` (`gw_research_paper`).
 **Method:** all `.tex` files and captions read in full, a keyword search over `.tex` and `.bib`, and the text inside the figure PDFs.
-**The paper was not changed.**
+**Status (2026-12-26 16:02 +05:00):** sections 1 to 3 are fixed in paper commit `f934f7f` and in the chapter, except `c4:61` (kept, author's decision) and `c10:1,2` (waits for the release package).
+The line numbers below refer to the commit checked, not to the fixed files.
 
 **Result (verified):** no sentence calls the paper a redo or names the original experiment.
 Two places that show in the PDF still point to it, one by a file name and one by an unexplained mention.
@@ -54,3 +55,5 @@ The two-stage story should stay, because the paper has to say that the first run
 
 The chapter shares this text, so any change to sections 1 and 2 has to be made there too.
 It also includes the figure file `redo_models_train_val_loss.pdf`, but the name shows only in its artifact table.
+
+**Addendum (2026-12-26 16:02 +05:00):** the figure itself also had "(Redo)" in its title, which showed in the chapter but not in the paper; the title is changed and the figure redrawn as `four_models_train_val_loss`.

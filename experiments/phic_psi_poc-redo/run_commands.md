@@ -105,7 +105,7 @@ Checks 4 and 6 of `diagnostic_checks.py` use `config_poc.yaml` only, so the grad
 
 | Command | Runs | Status |
 |---|---|---|
-| `python experiments/phic_psi_poc-redo/plot_certified_memorization.py` | Reads `history.csv` for all 4 down-select-confirmed models (no GPU) — train-vs-val circular loss, adapted from the original's 2-model "certified" version since this redo hasn't certified a null on anything | **done** → [`diagnostic_output/redo_models_train_val_loss.{png,pdf}`](diagnostic_output/) — found `cnn_attention` train/val divergence (memorization), see `NOTES.md` |
+| `python experiments/phic_psi_poc-redo/plot_certified_memorization.py` | Reads `history.csv` for all 4 down-select-confirmed models (no GPU) — train-vs-val circular loss, adapted from the original's 2-model "certified" version since this redo hasn't certified a null on anything | **done** → [`diagnostic_output/four_models_train_val_loss.{png,pdf}`](diagnostic_output/) — found `cnn_attention` train/val divergence (memorization), see `NOTES.md` |
 
 Every original `.py` check now has a redo counterpart (`bootstrap_ang_mae.py` ported 2026-09-16, closing the last gap) except the per-λ training-launcher wrapper scripts, which the redo's own config-based `train_poc.py` workflow already covers directly.
 

@@ -1153,3 +1153,10 @@ All nine runs reached epoch 200 (**verified**, `queue.log` and `history.csv`).
 - **Verified:** chapter number trace PASS, 160 numbers, no problems; paper trace still 149, no problems; test build in a plain `report` wrapper, 29 pages, no undefined references.
 - `thesis/references.bib` is a copy of the paper's file.
 - **Open:** fit to the thesis template (small tables are stretched to the text width there); no adversarial review.
+
+## Paper checked for back-references to the original experiment (2026-12-26 16:00 +05:00)
+
+- No sentence calls the paper a redo or names the original experiment (**verified**, full read and keyword search at paper commit `8b4fca1`).
+- Two places visible in the PDF still point to it: the file name `redo_models_train_val_loss` in the appendix, and "preliminary experiments" in the methods.
+- The full list with suggested wording is in `paper_backreference_check.md`.
+- **Open:** the author checks the list; the paper and the chapter are unchanged until then.

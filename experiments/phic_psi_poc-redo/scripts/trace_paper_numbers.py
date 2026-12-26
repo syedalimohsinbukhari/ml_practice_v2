@@ -12,9 +12,12 @@ section with either
 It fails on an unlisted number, on a source that no longer contains its text, and on a listed
 number that the paper no longer uses.  Control: a corrupted copy of one number must be caught.
 
-    python experiments/phic_psi_poc-redo/scripts/trace_paper_numbers.py
+    python experiments/phic_psi_poc-redo/scripts/trace_paper_numbers.py            # the paper
+    python experiments/phic_psi_poc-redo/scripts/trace_paper_numbers.py --chapter  # the thesis chapter
 
-Output: paper_trace_output/paper_trace_<timestamp>.{log,md}; exit code 1 on any failure.
+The chapter shares the paper's text, so its sections use the same map plus ``CHAPTER_EXTRA``.
+
+Output: paper_trace_output/{paper,chapter}_trace_<timestamp>.{log,md}; exit code 1 on any failure.
 """
 
 from __future__ import annotations
@@ -119,6 +122,27 @@ CLAIMS: dict[str, dict[str, tuple[str | None, str]]] = {
     "009_conclusion": {"0.890": C890, "1.571": CHANCE},
     "010_appendix1": {"0.00417": (DEF, "0.05/12"), "0.05": (DEF, "α")},
 }
+CHAPTER = HERE / "thesis/chapter_phic_psi_degeneracy.tex"
+PREREQ = "prereq_checks_output/prereq_checks_20260914_160834.log"
+EDGE = "inclination_output/inclination_stratification_20260916_113601.md"
+BANDS = "inclination_output/inclination_control_stratification_20260916_113639.md"
+# Numbers that only the chapter uses, by the paper section they sit in.
+CHAPTER_EXTRA: dict[str, dict[str, tuple[str | None, str]]] = {
+    "003_prereq_study": {
+        "1.65": ("sweep_1_1_ratio_vs_iota.csv", "combo_B,1.6454244588716385"),
+        "0.142": ("curriculum_dip_output/curriculum_dip_20261101_115902.md", "| 0.363 | 0.142 |"),
+        "28.7%": (PREREQ, "(|cos ι| > 0.9): 28.7%"), "32.7%": (PREREQ, "(|cos ι| < 0.5): 32.7%"),
+        "0.9": (DEF, "face-on band edge"), "0.5": (DEF, "edge-on band edge")},
+    "006_results": {"0.017": (BANDS, "| 0.0166 |"), "0.0457": (EDGE, "| -0.0457 |"), "0.0028": (EDGE, "| +0.0028 |")},
+    "007_pre-registered-lambda-retune": {
+        "0.700": (GATE4, "| tcn | coa_phase | no (post hoc) | 0.700 |"),
+        "0.175": (GATE4, "| tcn | polarization_angle | no (post hoc) | 0.175 |")},
+}
+CHAPTER_SECTIONS = {
+    "intro": "001_introduction", "problem": "002_problem-formulation", "prereq": "003_prereq_study", "methods": "004_methods",
+    "arc": "005_diagnostics", "results": "006_results", "prereg": "007_pre-registered-lambda-retune",
+    "retrain": "0075_corrected_retrain", "discussion": "008_discussion", "conclusion": "009_conclusion", "appendix": "010_appendix1",
+}
 NUMBER = re.compile(r"(?<![\w.])\d{1,3}(?:,\d{3})+|(?<![\w.])\d+\.\d+\s?%?|(?<![\w.])\d+\s?%")
 
 
@@ -131,10 +155,21 @@ def numbers(tex: str) -> set[str]:
     return {m.replace(" ", "") for m in NUMBER.findall(tex)}
 
 
+def paper_sections() -> dict[str, str]:
+    return {p.stem: p.read_text() for p in sorted(PAPER.glob("0*.tex")) if p.stem != "000_preamble"}
+
+
+def chapter_sections() -> dict[str, str]:
+    """The chapter's text by the name of the matching paper section; the summary is the abstract."""
+    parts = re.split(r"\\section\*?\{.*\}\n\\label\{sec:phicpsi:(\w+)\}", CHAPTER.read_text())
+    summary = parts[0].split(r"\label{ch:phicpsi}")[1]
+    return {"000_abstract": summary} | {CHAPTER_SECTIONS[k]: v for k, v in zip(parts[1::2], parts[2::2])}
+
+
 def check(name: str, tex: str) -> tuple[list[str], list[tuple[str, str, str]]]:
     found, claims = numbers(tex), CLAIMS[name]
-    bad, rows = [f"{name}: {n} is in the paper but not in the map" for n in sorted(found - claims.keys())], []
-    bad += [f"{name}: {n} is in the map but not in the paper" for n in sorted(claims.keys() - found)]
+    bad, rows = [f"{name}: {n} is in the text but not in the map" for n in sorted(found - claims.keys())], []
+    bad += [f"{name}: {n} is in the map but not in the text" for n in sorted(claims.keys() - found)]
     for n in sorted(found & claims.keys()):
         src, text = claims[n]
         ok = src is DEF or text in (HERE / src).read_text()
@@ -147,27 +182,31 @@ def check(name: str, tex: str) -> tuple[list[str], list[tuple[str, str, str]]]:
 def main() -> int:
     OUT_DIR.mkdir(exist_ok=True)
     now = datetime.datetime.now()
-    lines = ["# Number trace of the paper", "", f"**Generated**: {now:%Y-%m-%d %H:%M} +05:00",
+    chapter = "--chapter" in sys.argv[1:]
+    kind, texts = ("chapter", chapter_sections()) if chapter else ("paper", paper_sections())
+    if chapter:
+        for name, extra in CHAPTER_EXTRA.items():
+            CLAIMS[name] = CLAIMS[name] | extra
+    lines = [f"# Number trace of the {kind}", "", f"**Generated**: {now:%Y-%m-%d %H:%M} +05:00",
              "**Script**: `scripts/trace_paper_numbers.py` (auto-generated report, do not hand-edit).", ""]
     bad, body, total = [], [], 0
-    files = sorted(p for p in PAPER.glob("0*.tex") if p.stem != "000_preamble")
-    missing = {p.stem for p in files} ^ CLAIMS.keys()
+    missing = texts.keys() ^ CLAIMS.keys()
     bad += [f"{m}: section and map disagree" for m in sorted(missing)]
-    for p in files:
-        if p.stem in missing:
+    for name, tex in texts.items():
+        if name in missing:
             continue
-        b, rows = check(p.stem, p.read_text())
+        b, rows = check(name, tex)
         bad, total = bad + b, total + len(rows)
-        body += [f"\n## {p.name}\n", "| Number | Source | Text or reason |", "|---|---|---|"]
+        body += [f"\n## {name}\n", "| Number | Source | Text or reason |", "|---|---|---|"]
         body += [f"| {n} | `{s}` | {t.strip('| ').replace('|', '/')} |" for n, s, t in rows]
-    abstract = (PAPER / "000_abstract.tex").read_text()
+    abstract = texts["000_abstract"]
     control = bool(check("000_abstract", abstract.replace("0.890", "0.870"))[0])
     lines += [f"Control (a corrupted abstract number is caught): **{'PASS' if control else 'FAIL'}**.",
               f"Numbers traced: {total}; problems: {len(bad)}. Verdict: **{'PASS' if control and not bad else 'FAIL'}**."]
     lines += [f"- {b}" for b in bad] + body
     text = "\n".join(lines) + "\n"
     for ext in ("md", "log"):
-        (OUT_DIR / f"paper_trace_{now:%Y%m%d_%H%M%S}.{ext}").write_text(text)
+        (OUT_DIR / f"{kind}_trace_{now:%Y%m%d_%H%M%S}.{ext}").write_text(text)
     print("\n".join(lines[5:7 + len(bad)]))
     return 0 if control and not bad else 1
 

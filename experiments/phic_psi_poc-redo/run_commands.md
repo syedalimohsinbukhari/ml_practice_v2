@@ -157,7 +157,7 @@ Run in this order; the last command changes nothing and must print `in sync`.
 
 | Command | Reads | Writes |
 |---|---|---|
-| `python experiments/phic_psi_poc-redo/scripts/make_tables.py` | pinned `runs/*/history.csv` and the `analysis_output/`, `bootstrap_output/`, `snr_output/`, `diagnostic_output/` reports | `tables_output/generated/tab_*.tex`, `thesis/tab_screen.tex`, the marked block in the chapter `.md`, `tables_output/tables_<ts>.{log,md}` |
+| `python experiments/phic_psi_poc-redo/scripts/make_tables.py` | pinned `runs/*/history.csv` and the `analysis_output/`, `bootstrap_output/`, `snr_output/`, `diagnostic_output/` reports | `tables_output/generated/tab_*.tex`, `thesis/tab_{gate_full,snr,edge}.tex`, `tables_output/tables_<ts>.{log,md}` |
 | `python experiments/phic_psi_poc-redo/scripts/sync_paper_assets.py` | `scripts/paper_registry.yaml` and the files it lists | figures and `generated/` tables in `../gw_research_paper` |
 | `python experiments/phic_psi_poc-redo/scripts/sync_paper_assets.py --check` | the same, plus the paper's `.tex` files | nothing; exit 1 if anything is out of sync |
 
@@ -188,6 +188,8 @@ Then run `scripts/sync_paper_assets.py` and its `--check`.
 | `retrain_run_fresh.sh` again, now with `tcn` | both GPUs (✅ finished 2026-12-25 22:30 +05:00; scored with the two commands above at 22:31–22:36) | `runs/phic_psi_retrain_fresh/*_tcn_*` |
 | `CUDA_VISIBLE_DEVICES= python experiments/phic_psi_poc-redo/audit_items_check.py` | CPU (✅ run 2026-12-25 18:31 +05:00) | `audit_items_output/audit_items_<ts>.{log,md}` |
 | `python experiments/phic_psi_poc-redo/scripts/trace_paper_numbers.py` | CPU (✅ run 2026-12-25 18:39 +05:00; rerun after every paper edit) | `paper_trace_output/paper_trace_<ts>.{log,md}` |
+| `python experiments/phic_psi_poc-redo/scripts/trace_paper_numbers.py --chapter` | CPU (✅ run 2026-12-26 06:05 +05:00; rerun after every chapter edit) | `paper_trace_output/chapter_trace_<ts>.{log,md}` |
+| `python experiments/phic_psi_poc-redo/scripts/chapter_tex_to_md.py` | CPU (✅ run 2026-12-26 06:05 +05:00; rerun after every edit of the chapter `.tex`) | `thesis/chapter_phic_psi_degeneracy.md` |
 | `CUDA_VISIBLE_DEVICES= python experiments/phic_psi_poc-redo/two_answer_check.py` | CPU (✅ run 2026-12-26 01:06 +05:00) | `two_answer_output/two_answer_<ts>.{log,md}` |
 | `CUDA_VISIBLE_DEVICES= PYTHONPATH=src:experiments/phic_psi_poc-redo python experiments/phic_psi_poc-redo/collapse_example.py` | CPU, about 3 min (✅ run 2026-12-25 19:51 +05:00) | `collapse_output/collapse_<ts>.{log,md}`, `collapse_predictions_<ts>.npz` |
 | `CUDA_VISIBLE_DEVICES= python experiments/phic_psi_poc-redo/paper_figures.py` | CPU (✅ run 2026-12-25 19:55 +05:00; rerun after new scoring, then sync) | `paper_figures_output/fig_*.{pdf,png}`, `paper_figures_<ts>.{log,md}` |

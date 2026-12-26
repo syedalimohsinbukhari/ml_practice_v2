@@ -1,45 +1,63 @@
-# Chapter — On the Recoverability of Coalescence Phase and Polarization Angle from Gravitational-Wave Strain: A Systematically Verified Null Result Under the Corrected Combination Formula
+# Recovering Coalescence Phase and Polarization Angle from Gravitational-Wave Strain
 
-> **Draft status.** Chapter number, cross-references to other chapters, and citation keys (`[@…]`) are placeholders to be resolved against the thesis bibliography.
-> All quantitative values are taken verbatim from this study's experiment record on branch `poc/phic-psi-degeneracy-redo` (primary sources: `NOTES.md`, `closing_summary.md`, and the auto-generated reports under `experiments/phic_psi_poc-redo/`); a claim-to-artifact map is given in the chapter appendix.
+<!-- GENERATED from chapter_phic_psi_degeneracy.tex by scripts/chapter_tex_to_md.py. Edit the .tex and rerun. -->
 
-> **A note on evidentiary architecture.** A pre-registered metric-health gate was meant to license a clean, certified test of the degeneracy: on the two models it covers (`poc_b` and its control `poc_a`), it never cleared at any regularization strength tried.
-> The null defended below therefore rests on a different kind of evidence: a broad, convergent battery of checks run across all four down-selected models, not a narrow gated subset.
-> This is disclosed up front because it is the single most important qualifier on this chapter's argument, not a detail to be buried in the Discussion.
+For the dominant quadrupole mode of a compact-binary signal, the coalescence phase φ_c and the polarization angle ψ enter the strain almost entirely through one combination, 2φ_c+2ψ or 2φ_c−2ψ, chosen by the sign of cos ι.
+We ask whether regression networks can recover these angles, or this combination, from simulated two-detector strain at signal-to-noise ratios of 7 to 15.
+The individual angles cannot be recovered: exact symmetries of the strain fix the average error of any estimator at the random-guessing value.
+The combination can: importance sampling of the posterior gives a best achievable error of 0.890±0.023 rad, against 1.571 rad for guessing.
+The networks do not reach it.
+A first campaign stayed at chance, but it was trained with the two combinations assigned the wrong way round, an error we found and report here.
+A pre-registered retrain with the correct assignment also stayed at chance, but its positive control, the phase of the signal in one detector, was recovered in only one run of six, so that null is not informative.
+When the noise was drawn afresh in every epoch, an exploratory step, a convolution-transformer network recovered this phase in all three seeds (0.97–1.00 rad, with 0.603 rad achievable), but still did not recover the combination.
+Failure to read the signal's phase therefore does not explain the null result on that network.
+A second network, a temporal convolutional network, did not read the phase reliably, so its null remains uninformative.
+We also show that a numeric check on output health can pass on a collapsed network, and that a null result of this kind needs both a bound on what is achievable and a control of the same type as the target.
 
 ## 1. Introduction
 
-Deep-learning approaches to gravitational-wave parameter estimation have matured rapidly, from early proof-of-concept classifiers [@george2018deep] to amortized neural posterior estimators that approach the accuracy of stochastic-sampling pipelines [@gabbard2022vitamin; @dax2021dingo] at a fraction of their latency.
-Most of this progress has concentrated on parameters that imprint strongly and non-degenerately on the observed strain: the chirp mass through the phase evolution [@cutler1994gw], the merger time through the temporal localization of the signal, the signal-to-noise ratio through overall amplitude, and the sky position through inter-detector time delays and antenna-pattern amplitudes.
+Since the first direct detection of gravitational waves from a binary black hole merger [@abbott2016gw150914], deep-learning approaches to gravitational-wave parameter estimation have matured rapidly, from early proof-of-concept classifiers [@george2018deep] to amortized neural posterior estimators that approach the accuracy of stochastic-sampling pipelines [@gabbard2022vitamin; @dax2021dingo] at a fraction of their latency.
+Most of this progress has concentrated on parameters that imprint strongly on the observed strain, i.e., the chirp mass [@cutler1994gw], the merger time and signal-to-noise ratio [@allen2012findchirp], and the sky position [@fairhurst2009triangulation; @singer2016bayestar].
 
 Two extrinsic parameters have received far less attention as direct regression targets: the orbital phase at coalescence, φ_c, and the polarization angle, ψ.
-For the dominant quadrupole (ℓ = 2, |m| = 2) mode of a quasi-circular compact binary, the two polarization states are
+There is a physical reason for this neglect.
+For the dominant quadrupole (ℓ=2, |m|=2) mode of a quasi-circular compact binary, the two polarization states are [@sathyaprakash2009physics]
 
-h₊ ∝ (1 + cos²ι) cos(2φ(t) + 2φ_c), h_× ∝ 2 cos ι sin(2φ(t) + 2φ_c),
+h_+ ∝ (1+cos²ι)cos(2φ(t)+2φ_c),
+h_× ∝ 2cos ιsin(2φ(t)+2φ_c),
 
 and the detector response mixes them through antenna patterns that depend on 2ψ [@cutler1994gw; @sathyaprakash2009physics].
-Both φ_c and ψ enter the strain doubled, so the analytically degenerate combination in the face-on limit is **2φ_c ± 2ψ**, with the sign set by the sign of cos ι.
-The correction traces directly to how `coa_phase` is injected in this dataset's generator: it is PyCBC/LALSimulation's orbital reference phase, and for a dominant-mode-only waveform that orbital phase enters the strain through `e^{i·2·coa_phase}`, exactly like ψ already does.
-In the face-on limit (cos ι → ±1) the signal becomes circularly polarized and depends on φ_c and ψ only through this single combination, so the individual angles are exactly unidentifiable there, and only partially disentangled as the inclination moves toward edge-on.
-Bayesian samplers absorb this structure into broad, multimodal joint posteriors [@veitch2015lalinference]; a point-estimate regression network has no such refuge.
+Both φ_c and ψ enter the strain doubled, so the analytically degenerate combination in the face-on limit (cos ι → ± 1) is 2φ_c ± 2ψ, with the sign set by the sign of cos ι.
+Here φ_c is the generator's reference phase, defined at a gravitational-wave frequency of 20 Hz; we keep the usual name, coalescence phase.
+In the face-on limit the signal becomes circularly polarized and depends on φ_c and ψ only through this single combination, so the individual angles are exactly unidentifiable there, and only partially disentangled as the inclination moves toward edge-on.
+Bayesian samplers absorb this structure into broad, multimodal joint posteriors [@veitch2010bayesian; @aasi2013pe; @veitch2015lalinference; @ashton2019bilby]; a point-estimate regression network has no such option.
 
-This chapter asks:
+This chapter asks the question:
 
-> **Can φ_c and ψ be recovered from strain alone by a deep neural network — individually, or through their better-conditioned sum/difference combinations — or is the degeneracy effectively exact for a realistic detection-scale population?**
+> Can a deep neural network recover φ_c and ψ from strain alone, either individually or through the combinations 2φ_c±2ψ?
 
-The answer is a **null result**: screened across five trunk architectures and established in full on four down-selected runs (three configurations) on two of them (`tcn` and `cnn_attention`), across two head parameterizations, three values of the magnitude-regularization coefficient (on `poc_a` and `poc_b`), and a comprehensive diagnostic battery, no model performed measurably better than random guessing on either angle, while the same networks simultaneously recovered chirp mass, merger time, and signal-to-noise ratio with high fidelity from the same shared features.
-The pre-registered metric-health gate that would have certified a clean test never cleared on the two models it covers (§7).
-The null defended here instead rests on convergence across four independent lines of evidence — direct inspection of the prediction distributions, a code-level gradient-health trace ruling out an implementation bug, a formal label-permutation bootstrap, and population stratification by inclination and signal-to-noise ratio — applied to all four down-selected models without excluding any on interpretability grounds, except the gradient trace, which was run on `poc_b` alone.
-This study additionally surfaced two findings: a genuine, SNR-monotonic partial sky-localization skill in one architecture (`cnn_attention`), unrelated to the φ_c/ψ question, and the inclination control head, which had been assumed to be clean noise, turned out to be partially mode-collapsed: neither clean noise nor a small recoverable signal.
+The answer has three parts.
 
-The chapter is organized as follows, with one section deliberately compressed.
+- The individual angles cannot be recovered from the strain by any method, because the strain has exact symmetries that leave them ambiguous (§3.1).
+- The combination can be recovered in principle: the best achievable error is 0.890 rad, against 1.571 rad for guessing (§3.3).
+- The regression networks tested here do not recover it, although one of them reads the phase of the signal itself (§8).
+
+The null result on the combination is therefore a statement about these networks and this training set, not about the data.
+
+The work was done in two campaigns.
+The first screened five trunk architectures and analysed four runs on two of them in full.
+It was trained with the two combinations assigned the wrong way round, which we found only afterwards.
+We report it because its checks and its failures shaped the second campaign, a pre-registered retrain with the corrected assignment and a phase control.
+
+The chapter is organized as follows.
 Section 2 formalizes the problem and the circular-regression framework.
-Section 3 presents the analytic prerequisite study.
-Section 4 details the datasets, architectures, losses, and training protocol, including the combination construction.
-Section 5 summarizes, briefly, two optimization pathologies in this training pipeline (tanh saturation, magnitude drift) and how they were fixed prior to the main sweep.
-Section 6 presents the defended null result, its verification battery, and the two new findings.
+Section 3 derives which combination the strain depends on, explains how the first campaign came to use the opposite assignment, and computes the best achievable error.
+Section 4 details the datasets, architectures, losses, and training protocol, including how the combinations are built and two choices made for training stability (a linear activation on the periodic heads and an explicit magnitude penalty).
+Section 5 checks the labels, the gradient path, and the control heads on trained checkpoints.
+Section 6 presents the first campaign and its checks.
 Section 7 describes the pre-registered magnitude-penalty retune and its outcome.
-Section 8 discusses interpretation, limitations, and future work; Section 9 concludes.
+Section 8 presents the corrected retrain.
+Section 9 discusses interpretation, limitations, and future work; Section 10 concludes.
 
 ## 2. Problem Formulation
 
@@ -47,471 +65,691 @@ Section 8 discusses interpretation, limitations, and future work; Section 9 conc
 
 We consider a ten-parameter description of a compact binary coalescence signal injected into two-detector noise: chirp mass M, mass ratio q, inclination ι, coalescence phase φ_c, polarization angle ψ, declination, right ascension, injection time, merger time within the analysis window, and network signal-to-noise ratio.
 Eight of these are used as supervised regression targets, in seven heads since declination and right ascension share one sky-position head (mass ratio and injection time are excluded; §4.1).
-The scientific targets are φ_c ∈ [0, 2π), period 2π, and ψ ∈ [0, π), period π.
+The scientific targets are φ_c ∈ [0, 2π) with a period 2π, and ψ with a period of π (it is drawn from [0,2π), but the strain repeats after π).
 Inclination, chirp mass, merger time, SNR, and sky position are retained as *control heads*: parameters trained through the identical pipeline whose success or failure calibrates what the network can extract from strain when information is present.
 
-The **degeneracy hypothesis** under test is: *φ_c and ψ carry no strain-only recoverable signal for this population, in this architecture and loss family* — a point-estimating network can do no better than the optimal constant prediction, because in the face-on limit the likelihood constrains only the combination `2φ_c ± 2ψ` and leaves the orthogonal direction unconstrained, and the two angles separate only partially away from face-on.
-The alternative hypothesis motivating the experimental design is that even if φ_c and ψ are individually unrecoverable, their **sum and difference combinations** may be well-conditioned: a network parameterized in `2φ_c ± 2ψ` combination space, with a curriculum that weights each combination according to how well the current inclination constrains it, might learn the recoverable structure that a naive per-angle parameterization misses.
-
-Conditioning on inclination ι — tested as future work in §8.5 — is treated throughout as a *training-paradigm design choice*, motivated by the analytic structure of §3 showing that the well-constrained combination is recoverable given ι, not as a forced move necessitated by a proof that ι itself is unrecoverable; §6.7 shows ι's own behavior is more complicated than clean noise — partial mode collapse, not a real per-sample signal — which still leaves this question open rather than resolving it.
-No model in this chapter takes ι, or any function of it, as an input at any stage; it appears only as a control *output* head.
+The initial hypothesis of this study was that *φ_c and ψ carry no strain-only recoverable signal for this population, in this architecture and loss family*.
+For the individual angles this follows from the symmetries of the strain and needs no network to test it (§3.1).
+The question that does need a test is whether a network recovers the combination.
+In the face-on limit the likelihood constrains only the combination 2φ_c ± 2ψ and leaves the orthogonal direction unconstrained; away from face-on the two angles separate only partially.
+The experimental design is motivated by the possibility that the sum and difference combinations are well-conditioned even though φ_c and ψ are not.
+Face-on systems constrain 2φ_c ± 2ψ (sign by cos ι), so a network parameterized in combination space might learn the recoverable structure that a naive per-angle parameterization misses.
+Such a network is trained with a curriculum that weights each combination by how well the current inclination constrains it, quantified by the condition number of the local (φ_c,ψ)→(R,δ) Jacobian.
+That number diverges at face-on and is finite away from it; the measured curve, and the simpler weight used in training, are described below.
 
 ### 2.2 Circular regression framework
 
 Periodic targets are regressed on the unit circle [@mardia2000circular].
-An angle θ with period T is encoded as the two-vector u(θ) = (sin(2πθ/T), cos(2πθ/T)), so the ψ head, with T = π, physically encodes 2ψ.
-Each periodic head outputs a raw two-vector v ∈ ℝ², projected onto the unit circle by `tf_normalize_unit`, û = v/sqrt(max(‖v‖²,ε)) — a clamp on the squared norm, for a stable gradient at v=0, rather than a floor on ‖v‖ itself — and trained with the cosine (circular) loss L_circ = 1 − cos Δθ.
-For uniformly distributed targets and any fixed prediction, the expected circular loss is exactly 1 for the heads trained with it (φ_c and ψ).
-The null baselines are ang_MAE = π/2 ≈ 1.5708 rad for φ_c and ι, π/4 ≈ 0.7854 rad for ψ.
-The ψ head's circular loss is computed on the doubled angle 2ψ, whereas ang_MAE is measured in ψ itself, with residuals wrapped by the head's period π.
-The inclination head is not trained with the circular loss, so only its ang_MAE baseline applies.
-Two diagnostic statistics recur throughout.
+An angle θ with period T is encoded as the two-vector u(θ) = (sin(2πθ/T), cos(2πθ/T)), so the ψ head, with T=π, physically encodes 2ψ.
+Each periodic head outputs a raw two-vector v∈R², projected onto the unit circle by a normalization layer, û = v/sqrt(max(‖v‖²,ε)), ε=10⁻⁸, and trained with the cosine (circular) loss L_circ = 1 − û_pred·u_true = 1−cos Δθ.
+The clamp acts on the squared norm for a stable gradient (at v=0), rather than a floor on ‖v‖ itself.
+
+For uniformly distributed targets and any fixed prediction, the expected circular loss is exactly 1 for the heads trained with it. This includes the individual angles of φ_c and ψ.
+The expected wrap-aware angular mean absolute error (MAE_ang) is T/4 for every periodic head.
+The circular loss of the ψ head is computed on the doubled angle 2ψ, whereas MAE_ang is measured in ψ itself, with residuals wrapped by the head's period π.
+The inclination head is not trained with the circular loss (see below).
+These values are the null baselines against which every result in this chapter is judged.
+
+Training does not take the curriculum weight from the measured condition number.
+It uses the analytically motivated w(ι)=sin²ι instead, which rises steadily from face-on to edge-on and commits only to the one fact that is certain, exact degeneracy at face-on.
+The curve fitted from the empirical Jacobian sweep, and why it was not used, are covered in §3.
+The weight multiplies only the poorly-constrained combination; the well-constrained one keeps weight 1, and the two roles swap when cos ι<0.
+
+Two diagnostic statistics recur throughout the chapter.
 
 The first, circ_r, detects mode collapse in a periodic head.
-It is the length of the average of the predicted unit vectors, circ_r = ‖mean(û)‖, and lies between 0 and 1.
+It is the length of the average of the predicted unit vectors, circ_r = ‖mean(û)‖, and lies between 0 and 1.
 A value near 1 means the head predicts almost the same angle for every input.
 A value near 0 is weaker evidence: it occurs when predictions are spread evenly around the circle, but also when they cluster at two opposite angles, so a low circ_r does not rule out collapse.
 
-The second, std_ratio, checks the size of a head's raw outputs.
+The second, σ_head,target, checks the size of a head's raw outputs.
 It is the standard deviation of the raw outputs divided by the standard deviation of the encoded targets, with both vector components pooled together.
 When the predictions are spread around the circle it equals their raw vector length, so a healthy head lies in the band [0.5, 2.0], and values far outside it mean the raw output has shrunk or grown too large.
+From §7 onward we call it STD_ratio, the name used in the diagnostic scripts and their output files.
 
 The remaining heads use other losses.
-The scalar heads (chirp mass, merger time and SNR) use a Huber loss on transformed targets, and the sky-position head uses a closed-form von Mises–Fisher negative log-likelihood on the unit sphere.
+The scalar heads (chirp mass, merger time and SNR) use a Huber loss on transformed targets, and the sky-position head uses a closed-form von Mises–Fisher negative log-likelihood on the unit sphere [@fisher1953dispersion].
 The inclination head is an exception to this split.
-It keeps the periodic two-vector encoding, but is trained with a Huber loss on the raw output vector, with no `tf_normalize_unit` projection and no circular loss anywhere in its path.
+It keeps the periodic two-vector encoding, but is trained with a Huber loss on the raw output vector, with no normalization and no circular loss anywhere in its path.
+All heads share a single trunk and are combined by learned homoscedastic uncertainty weighting [@kendall2018multi].
 
-## 3. Analytic Prerequisite Study
+## 3. Prerequisite Study
 
-The combination-space hypothesis was tested analytically, using a toy detector-response model in which `h_plus`/`h_cross` add `2φ_c` to the orbital-phase term `2Φ`, not `φ_c` singly (`formulae_reference.md` §A.5).
-A required self-check — sweeping ψ at fixed `2φ_c + 2ψ`, confirming (R, δ) stays exactly constant at ι = 0 — passed to machine precision (max std(R) = 1.16×10⁻¹⁴, max std(δ) = 5.87×10⁻¹⁶; `prereq_checks_20260914_160834.log`), gating trust in everything that follows.
+### 3.1 Which combination the strain depends on
 
-The 100-point inclination sweep (50 points per sign of cos ι, 200 sky positions, 5,000-draw bootstrap) confirms the expected combination structure:
+For the dominant quadrupole mode, the strain in one detector is the sum of two terms.
+One rotates with 2φ_c+2ψ and has an amplitude proportional to (1+cos ι)²; the other rotates with 2φ_c−2ψ and has an amplitude proportional to (1−cos ι)².
+The strain therefore depends mainly on combo_A (2φ_c + 2ψ) for cos ι>0 and on combo_B (2φ_c − 2ψ) for cos ι<0.
+At face-on only one term survives, and at edge-on the two are equal.
 
-- for cos ι > 0, combo **B** (`2φ_c − 2ψ`) is the better-constrained combination throughout; for cos ι < 0, combo **A** (`2φ_c + 2ψ`) wins — a clean sign flip driven by the sign of cos ι;
-- the preference ratio is strongest face-on, ≈ **1.62–1.65×**, and falls toward edge-on, where the sweep points lie between ≈ **1.0×** and ≈ **1.1×**;
-- population-bootstrapped mean ratios are **1.17× (95% CI [1.11, 1.24])** for cos ι > 0 and **1.19× (95% CI [1.12, 1.26])** for cos ι < 0, with the simple two-point reference check clearing statistical significance directly.
+We measure this dependence by turning one combination through a full circle while holding the other fixed.
+With s_v the strain at step v and s̄ its mean over the circle, the spread is
 
-The curriculum weight derivation (`formulae_reference.md` §A.7) gives w(face-on) = 0.0000 and w(edge-on) = 0.1416, with an intermediate-peak shape; training uses the analytically motivated fallback w(ι) = 1 − cos²ι = sin²ι rather than the fitted empirical curve.
-The fitted curve's edge-on dip is an artifact of the condition number, not a physical feature: the Jacobian mixes an amplitude row in raw units with a phase row in radians, rescaling the amplitude changes the size of the dip and the position of the peak, and with a dimensionless amplitude the weight peaks at edge-on instead (`curriculum_dip_output/curriculum_dip_20261101_115902.md`).
-The edge-on value 0.1416 should therefore not be read as a physical property, and the check does not show what the true weight is.
-The weight multiplies only the poorly-constrained combination; the well-constrained one keeps weight 1, and the two roles swap when cos ι < 0.
-Population balance: 28.7% face-on (|cos ι| > 0.9), 32.7% edge-on (|cos ι| < 0.5).
+S = sqrt((⟨‖s_v-s̄‖²⟩_v)/(⟨‖s_v‖²⟩_v)) .
 
-> **Figure 3.1.** Analytic check of the corrected 2φ_c–2ψ degeneracy structure, ratio of the strain correlation with the well-constrained combination to the poorly-constrained one, as a function of inclination. Source: `sweep_1_1_ratio_vs_iota.png`.
+It is 0 when the strain ignores the combination and 1 when all of the strain power follows it.
+We computed it in three ways: from the closed form above, from a toy detector-response model with 200 random sky positions, and from the waveform generator used for the dataset (IMRPhenomD in both detectors, six sky positions).
+The toy model agrees with the closed form to machine precision, and the generator agrees to within 2.4×10⁻⁵.
+Figure 1 shows the result: combo_A dominates at every tested cos ι>0 and combo_B at every tested cos ι<0.
 
-The prerequisite study's verdict is GO: the combination structure exists in the data, with the predicted sign behavior.
-Whatever the networks below fail to learn, they do not fail for want of an analytically real target.
+> **Figure 1.** Dependence of the strain on 2φ_c+2ψ and 2φ_c−2ψ as a function of inclination. Lines: closed form. Markers: the waveform generator used for the dataset. The two curves cross at edge-on (vertical line).
+> File: `combo_sweep_20261224_211742.pdf`.
+
+The same symmetry limits the individual angles.
+The strain is unchanged under φ_c→φ_c+π, and under (φ_c,ψ)→(φ_c+π/2,ψ+π/2); on the generator, both hold to a relative change below 10⁻¹⁴.
+For any strain, φ_c and φ_c+π are thus equally likely, and the errors of any estimate with respect to the two add up to π.
+The average angular error on φ_c is then exactly π/2, the guessing value, for every estimator and at any signal-to-noise ratio.
+The same argument gives exactly π/4 for ψ.
+A network that scores at chance on the individual angles therefore shows nothing about the network; only the combination is a test.
+
+### 3.2 The assignment used in the first campaign
+
+A simpler sweep, run before the first campaign, had reached the opposite assignment, combo_B for cos ι>0.
+It scored each combination by the correlation between the swept value and the signal's amplitude and phase.
+A correlation does not measure how large a change is, and close to face-on it ranked a phase change of 2.8×10⁻⁷ rad above one of 1.8 rad.
+Close to face-on it preferred the wrong combination by a factor of up to 1.65.
+The first campaign, including `poc_b`, was trained with this inverted assignment.
+The assignment above was derived afterwards and is the one used in the corrected retrain.
+
+### 3.3 How well the combination can be recovered
+
+A network can only be judged against what the data allow, so we computed the achievable error directly.
+For the first 1,000 validation events we evaluated the posterior of the observable combination by importance sampling, using the dataset's own waveform family, priors, and measured noise spectrum, with masses, sky position, inclination, and merger time all unknown.
+The estimate for each event is the direction of the posterior mean of the unit vector, which is optimal for the circular loss that the networks are trained with.
+An estimator tuned to the angular MAE itself could only do better, so the errors below are, if anything, too large.
+The combination scored for each event is the one its true cos ι selects, for this estimate and for the networks alike.
+The resulting angular MAE is 0.890±0.023 rad, against π/2≈1.571 rad for guessing.
+It falls to 0.538±0.019 rad when the masses are known, and to 0.165±0.005 rad when the masses and sky position are both known.
+The combination is therefore present in the strain at the signal-to-noise ratios studied here, and an estimator that stays at chance is missing information that is there.
+This bound holds for the simulated population of this chapter, not for detector data in general.
+
+### 3.4 Curriculum weight
+
+A curriculum weight can also be fitted numerically, from the conditioning of the toy model.
+It is zero at face-on, peaks at an intermediate inclination, and falls to 0.142 of its peak at edge-on.
+Training does not use this fitted curve; it uses the simpler analytic weight w(ι)=1−cos²ι=sin²ι.
+The physics above does not predict the fitted curve's drop at edge-on.
+It only says the map is far from singular there, not what its condition number should be.
+When the training weight was chosen, we could not tell whether the drop was a real feature or an artifact of the measurement, so we did not build it into the training signal.
+A later check found that it is an artifact.
+The weight comes from the condition number of a map whose two outputs, an amplitude and a phase, have different units.
+Rescaling the amplitude changes the size of the drop and where the curve peaks, and with a dimensionless amplitude the drop disappears.
+The fitted curve's shape is therefore set by an arbitrary scale, and it would under-weight edge-on samples, where the degeneracy is weakest, for no physical reason.
+The check does not show what the true weight is, only that this one is unreliable near edge-on.
+The analytic weight commits only to what is certain: zero weight at face-on, where the degeneracy is total.
+From there it rises steadily toward edge-on.
+In the population, 28.7% of events are close to face-on (|cos ι|>0.9) and 32.7% close to edge-on (|cos ι|<0.5).
 
 ## 4. Methods
 
 ### 4.1 Dataset
 
-All experiments use a single pre-generated dataset, `combined_repackaged.hdf` (referenced by `config_baseline.yaml`): 25,000 training and 5,000 validation samples, two-detector (H1/L1), network SNR uniform in [7,15].
-The injection convention behind the combination formula of §1 is traced directly through the dataset's actual generator source code (`ml-gw-search/mlgwsc-1/gen.py:202`, `ml-gw-search/extended_mass/gen.py:179`), confirming PyCBC/LALSimulation's `phiRef` convention and IMRPhenomD, dominant-mode-only, from code rather than recollection; the dataset itself was not regenerated from a version-controlled generator, so a reproducibility gap remains open (§8.3, §8.5).
+All experiments use a single pre-generated HDF5 dataset of simulated two-detector observations: 25,000 training and 5,000 validation samples, each a pair of 4,096 sample noisy strain series for the H1 and L1 detectors — a 2 s window at 2048 Hz — stacked as a (4096,2) input tensor.
+All injections use the dominant quadrupole (ℓ=2, |m|=2) mode only (IMRPhenomD [@husa2016phenomd; @khan2016phenomd]), with no higher-order modes.
+The signals and noise come from the generator that Zelenka, Brügmann, and Ohme wrote for their entry in the first machine-learning gravitational-wave search challenge [@schafer2023mlgwsc; @zelenka2023thesis], which is built on PyCBC [@pycbc]; we rescaled each signal to a chosen SNR.
+In the generator's code, φ_c is passed to the waveform as LALSimulation's orbital reference phase, which is why it enters the dominant mode doubled.
+The dataset file itself was not regenerated from a version-controlled script, so a reproducibility gap remains (§9.7).
+Table 1 gives the marginal parameter distributions.
+
+**Table 1.** Marginal parameter distributions for the injected population.
+
+| Parameter | Support | Distribution |
+|---|---|---|
+| m_1 | [10, 50] M_⊙ | Uniform pair |
+| m_2 | [10, 50] M_⊙ | Uniform pair |
+| q=m_2/m_1 | [0.20, 1.00) | Derived |
+| m_1≥ m_2 |  |  |
+| M | [8.84, 43.45] M_⊙ | Derived |
+| SNR | [7,15] | Uniform |
+| φ_c | [0,2π) | Uniform |
+| ψ | [0,2π) | Uniform |
+| ι | [0,2π) | Uniform in ι |
+| Right ascension | [0,2π) | Uniform |
+| Declination | [−π/2,π/2] | cos weighted |
+
+Component masses are drawn via two independent Uniform(10,50) M_⊙ values, sorted so m_1≥ m_2.
+These drawn values were then used to derive both mass ratio and chirp mass.
+
+The important parameter here is the inclination angle (ι).
+The parameter distribution is uniform in itself, over-representing face-on systems and under-representing edge-on systems relative to a truly isotropic population.
+All errors in this chapter, including the best achievable one (§3.3), therefore refer to this population and would change for an isotropic one.
+The comparison between a network and the achievable error is not affected, because both are evaluated on validation events of the same dataset.
+The strain is then fed to the model already whitened; targets are transformed per §2.2 on training-split statistics.
 
 ### 4.2 Trunk architectures
 
-Five one-dimensional trunk architectures (`tcn`, `cnn_baseline`, `cnn_attention`, `inception_time`, `resnet1d`) were screened, all mapping the (4096, 2) input to a pooled feature vector shared by every head.
-The Round-1 screen comprised seven runs of six distinct configurations, the `tcn` trunk appearing in three of the runs (`baseline`, `poc`, and plain `tcn`); the `baseline` and plain `tcn` runs share one configuration.
-All seven sat at the random-guessing level on φ_c and ψ in Round 1 (circular loss 0.99–1.02), so this round could not discriminate between them.
-Down-selection therefore used the positive controls instead: validation R² on chirp mass, merger time, and SNR (`NOTES.md`, "Round 1" and "Down-select re-validation").
-`cnn_baseline` and `inception_time` (which did not learn merger time at all) were measurably weaker and `resnet1d` intermediate, while `tcn` and `cnn_attention` were carried forward (Table 4.1).
+Five one-dimensional trunk architectures were screened, all mapping the (4096,2) input to a pooled feature vector shared by every head: a temporal convolutional network (`tcn`) with dilated residual blocks [@bai2018tcn] and a receptive field (8191 samples) wider than the 4096-sample window, a plain hierarchical CNN (`cnn_baseline`), a strided Convolution-Transformer network with learned attention pooling (`cnn_attention` [@vaswani2017attention]), a multi-scale-kernel network (`inception_time` [@fawaz2019inceptiontime]), and a residual network (`resnet1d` [@he2016resnet]).
+
+These five were chosen as five distinct inductive-bias families, so that each represents a different hypothesis about how phase information might be encoded in the strain.
+The screen comprised seven runs of six distinct configurations, the `tcn` trunk appearing in three of the runs (baseline, `poc_b`-style combination, and plain `tcn`); the baseline and plain `tcn` runs share one configuration.
+All seven sat at the random-guessing level on φ_c and ψ in this screen (circular loss 0.99–1.02), so it could not discriminate between them.
+Down-selection therefore used the positive controls instead: validation R² on chirp mass, merger time, and SNR.
+`cnn_baseline` and `inception_time` (which did not learn merger time at all) were measurably weaker and `resnet1d` intermediate, while `tcn` and `cnn_attention` were carried forward (Table 2).
 This selection used no numeric threshold.
+
 The four runs analysed in the remainder of this chapter are `poc_a`, `poc_b`, `tcn`, and `cnn_attention`.
 `poc_a` and `poc_b` are the registered control and primary pair on the `tcn` trunk; `tcn` and `cnn_attention` are the screen entries carried forward.
-`poc_a` and `tcn` are the same configuration (`mode: baseline` on the `tcn` trunk, identical heads, losses, and λ = 0.01), trained as two separate runs.
+`poc_a` and `tcn` are the same configuration (baseline mode on the `tcn` trunk, identical heads, losses, and λ=0.01), trained as two separate runs.
 The four runs therefore comprise three configurations on two trunks; the three dropped trunks are not part of any later analysis.
-In what follows, "model" means one trained run.
-The four-run set was inherited from the earlier investigation and re-validated on positive-control R² alone, not on the φ_c/ψ outcomes reported here.
+In what follows, “model” means one trained run.
+This set was chosen with the help of preliminary experiments and confirmed on positive-control R² alone, not on the φ_c/ψ outcomes reported here.
 `poc_a` has a registered role as the matched control for `poc_b`, and `tcn` was carried forward from the screen as its trunk's entry.
 The two share one configuration and differ only in the run, so we count them as one configuration, not as two independent lines of evidence.
 Dropping either after the fact would be an analysis choice made with the results in view, and it would change the multiple-comparison family and with it one reported verdict (§6.3).
-`mode: baseline` and `mode: poc` on the primary `tcn` trunk give the named configurations `poc_a` and `poc_b`.
-The `tcn` run uses the same configuration as `poc_a`, and the two are kept under separate labels because they were trained and analysed separately.
+Each head is a two-layer MLP (64 hidden units, ReLU) on the shared features, with a linear 2-unit output for periodic heads.
+Periodic heads use this linear activation rather than the more common bounded (tanh) one: tanh saturates at random initialization on this architecture, and the unit-circle normalization layer (§2.2) already projects the raw output onto the circle, so a bounded activation is unnecessary and actively harmful here.
 
-<!-- BEGIN GENERATED tab:screen -->
-**Table 4.1 — Round-1 screen, validation values at the final epoch (80) of each run.** The first four runs were carried forward. `poc_a`, `poc_b` and `tcn` use the `tcn` trunk, and `poc_a` and `tcn` are two runs of one configuration. §5.2 reports the control R² at each run's best-weights checkpoint. Generated by `scripts/make_tables.py` from `runs/*/history.csv`.
+**Table 2.** Architecture screen: validation values at the final epoch (80) of each run. Runs above the inner rule were carried forward; those below were not analysed further. `poc_a`, `poc_b` and `tcn` use the TCN trunk, and `poc_a` and `tcn` are two runs of one configuration. §5.1 reports the control R² at each run's best-weights checkpoint.
 
-| Run | R² mchirp | R² merger time | R² SNR | circular loss φ_c | circular loss ψ | Carried forward |
-|---|---|---|---|---|---|---|
-| `poc_a` | 0.961 | 0.916 | 0.787 | 1.018 | 1.001 | yes |
-| `poc_b` | 0.960 | 0.921 | 0.785 | 1.000† | 0.990† | yes |
-| `tcn` | 0.961 | 0.919 | 0.790 | 1.009 | 1.007 | yes |
-| `cnn_attention` | 0.922 | 0.904 | 0.720 | 1.001 | 1.009 | yes |
-| `resnet1d` | 0.897 | 0.870 | 0.757 | 1.007 | 1.004 | no |
-| `inception_time` | 0.906 | 0.000 | 0.712 | 1.008 | 0.994 | no |
-| `cnn_baseline` | 0.833 | 0.818 | 0.699 | 1.008 | 1.000 | no |
+| Run | R² M | R² t_merger | R² SNR | L_circ φ_c | L_circ ψ |
+|---|---|---|---|---|---|
+| `poc_a` | 0.961 | 0.916 | 0.787 | 1.018 | 1.001 |
+| `poc_b` | 0.960 | 0.921 | 0.785 | 1.000† | 0.990† |
+| `tcn` | 0.961 | 0.919 | 0.790 | 1.009 | 1.007 |
+| `cnn_attention` | 0.922 | 0.904 | 0.720 | 1.001 | 1.009 |
+|  |  |  |  |  |  |
+| `resnet1d` | 0.897 | 0.870 | 0.757 | 1.007 | 1.004 |
+| `inception_time` | 0.906 | 0.000 | 0.712 | 1.008 | 0.994 |
+| `cnn_baseline` | 0.833 | 0.818 | 0.699 | 1.008 | 1.000 |
 
-† Circular losses of the combination heads A and B, not of φ_c and ψ.
-<!-- END GENERATED tab:screen -->
+†Circular losses of the combination heads A and B, not of φ_c and ψ.
 
-### 4.3 Head parameterizations
+### 4.3 Head parametrization
 
-**Baseline mode** uses independent circular-loss heads directly on φ_c and ψ.
-**PoC mode** (`SumDiffTrainer`) constructs the two combination heads explicitly rather than treating φ_c and ψ as independent outputs.
-The φ_c head's unit vector, **z**_φc, is first passed through a `double_angle` operation, **z**_2φc = complex_mul(**z**_φc, **z**_φc), which turns a unit vector at angle φ_c into one at angle 2φ_c (`formulae_reference.md` §A.1.5); the ψ head's own encoding already stores `2ψ` internally, since `polarization_angle` is declared with period π and `PERIODIC.transform_head` rescales by `2π/period` before taking sin/cos.
-The two combination vectors are then **z**_A = complex_mul(**z**_2φc, **z**_ψ), angle `2φ_c + 2ψ`, and **z**_B = complex_mul_conj(**z**_2φc, **z**_ψ), angle `2φ_c − 2ψ` (`formulae_reference.md` §A.2).
-The isotropic circular loss, the sign-dependent per-sample curriculum weighting, and the uncertainty-weighting scheme are fixed pipeline components, applied identically to every head.
-The well-constrained combination assignment (combo_B for cos ι ≥ 0) is derived from this study's own prerequisite analysis (§3).
+The baseline mode uses independent circular-loss heads directly on φ_c and ψ, each with its own uncertainty weight.
+The named configuration proof-of-concept A (`poc_a`) is baseline mode on the `tcn` trunk.
+The `tcn` run uses the same configuration, and the two are kept under separate labels because they were trained and analysed separately.
+`poc_b` (also on `tcn`) constructs the two combination heads explicitly rather than treating φ_c and ψ as independent outputs.
+The φ_c head's unit vector, z_φ_c, is first passed through a `double_angle` operation, z_2φ_c = z_φ_c ⊗ z_φ_c
+which turns a unit vector at angle φ_c into one at angle 2φ_c; the ψ head's own encoding already stores 2ψ internally (§2.2).
+The two combination vectors are z_A = z_2φ_c⊗z_ψ (angle 2φ_c+2ψ) and z_B = z_2φ_c⊗z_ψ̄ (angle 2φ_c−2ψ).
+The isotropic circular loss, sign-dependent per-sample curriculum weighting, and uncertainty-weighting scheme are fixed pipeline components, applied identically to every head.
+The strain constrains combo_A where cos ι≥0 and combo_B where cos ι<0 (§3.1).
+`poc_b` was trained with the opposite assignment, taken from the simpler sweep (§3.2), so it gave full weight to the combination that the strain does not constrain and the reduced weight sin²ι to the one that it does.
 
 ### 4.4 Magnitude penalty
 
-Following the diagnosis in §5, all configurations add an explicit radial regularizer on the raw, pre-normalization periodic outputs, `L_mag = λ · Σ mean[(‖v‖ − 1)² ]`, present in every configuration from the first training run.
-λ = 0.01 for the Round-1 sweep (§6), retuned to 0.05 and 0.10 in §7.
+The isotropic circular loss (§2.2) provides no restoring force on a periodic head's raw output magnitude ‖v‖: as ‖v‖ drifts during training, the unit-circle normalization layer's backward pass (division by ‖v‖) either crushes or explodes the angular gradient.
+All configurations therefore add an explicit radial regularizer on the raw, pre-normalization periodic outputs, L_mag = λ · Σ mean[(‖v‖−1)²], in every configuration.
+λ=0.01 for the main sweep (§6), retuned to 0.05 and 0.10 in §7.
 
 ### 4.5 Training protocol
 
-Adam, initial learning rate 10⁻³, `ReduceLROnPlateau` (factor 0.5, patience 5), batch size 128, 80 epochs, seed 42, uncertainty weighting with log-variance clamp ±3, Huber δ = 1.
-Periodic epoch-10 checkpoints (`checkpoint_every_n: 10`) were saved throughout, not only best/final weights, per this repository's standing convention requirement.
+Adam, with an initial learning rate 10⁻³, `ReduceLROnPlateau` (factor 0.5, patience 5), batch size 128, 80 epochs, seed 42, uncertainty weighting with log-variance clamp ±3, Huber δ=1.
+The learning-rate floor is 10⁻⁶, except for `cnn_attention` and `cnn_baseline` in the first campaign, where it is 10⁻⁷; `resnet1d` also had five warm-up epochs.
+The lower floor affected `cnn_attention` only in its last 13 epochs, when its learning rate fell below 10⁻⁶.
+In every run the weights of at least one well-recovered scalar head reach the upper clamp (e³≈20) during training (Fig. 4), while those of the periodic heads that stay at chance end between 1 and 4.
+This imbalance does not by itself prevent phase learning: the control target of §8 is learned under the same weighting.
+Periodic epoch-10 checkpoints were saved throughout, not only best/final weights.
 
 ### 4.6 Evaluation
 
 Point predictions are scored by wrap-aware angular MAE, circ_r, and, for scalar heads, MAE/R².
-Statistical significance is assessed by a label-permutation bootstrap (N = 10,000 shuffles), and population heterogeneity is probed by SNR-tercile stratification.
-Two additional checks were added in response to a genuine new finding for one architecture (§6.8) rather than planned in advance: a formal shuffle-null bootstrap and SNR-tercile stratification for the sky-position head's own angular separation (`bootstrap_sky_separation.py`, `snr_stratification_sky_position.py`).
+Statistical significance is assessed by a label-permutation bootstrap (N=10,000 shuffles), and population heterogeneity is probed by SNR-tercile and inclination-band stratification.
+Two additional checks were added in response to a result for one architecture (§6.8) rather than planned in advance: a formal shuffle-null bootstrap and SNR-tercile stratification for the sky-position head's own angular separation.
+An improvement over guessing below 0.10 rad is treated as too small to count as recovery, whatever its significance; this is the materiality floor used below.
+The floor is 6% of the chance error for a target with period 2π and 13% for ψ, whose period is π.
 
-## 5. Inherited Diagnostic History and Present-Day Machinery Check
+## 5. Verifying the Training Machinery
 
-### 5.1 What was inherited, not rediscovered
+### 5.1 Verification on trained checkpoints
 
-Before any measurement of the degeneracy could be trusted, two genuine optimization pathologies in this training pipeline had to be found and fixed: tanh saturation at random initialization on the periodic head output layers (fixed by switching to a linear output activation, since `tf_normalize_unit` already projects onto the unit circle), and, once that was fixed, a second pathology in which the isotropic circular loss provides no restoring force on the raw output's magnitude, so `tf_normalize_unit`'s backward pass — which divides by that magnitude — either crushes or explodes the angular gradient as the magnitude drifts (fixed by the explicit magnitude penalty of §4.4).
-Both are established facts about *this codebase's training mechanism*, fixed before the Round-1 sweep in §6 began; the sections that follow do not re-narrate the bug hunt that found them.
-
-### 5.2 Verification on trained checkpoints
-
-Confirming, on the Round-1 (λ = 0.01) checkpoints, that the machinery above is healthy is a prerequisite to trusting anything it produces.
-
-**Labels are clean.** True φ_c/ψ/ι/right-ascension are uniform to circular resultant ≤ 0.013 (`true_label_distributions.png`).
-
-**Gradients reach the periodic-head weights, end to end, through the corrected construction.** A full forward/backward trace on `poc_redo_b`'s real trained checkpoint shows healthy, non-vanishing gradient at every stage of the combination pipeline: dL/d(combo_A_pred) = 0.4245, dropping through the new `double_angle` stage (dL/d(z_2φc_norm) = 0.375) to dL/d(z_φc_raw) = 0.570 and dL/d(z_ψ_raw) = 0.514 — all comparable in order of magnitude to the inclination head's 0.728, a size reference only since that head is itself partly collapsed (§6.7) (`diagnostic_output/diagnostic_checks_20260916_113913.log`, lines 297–304).
-A single optimizer step, applied only to the two periodic heads' weights and the combination log-variances, changed both heads' weights and predictions, confirming the gradient path is live, not disconnected.
-
-**The chirp-mass, merger-time and SNR positive controls recover well** (Fig. 5.4): chirp mass R² = 0.921–0.961 (poc_a 0.960, poc_b 0.958, tcn 0.961, cnn_attention 0.921), merger time R² = 0.901–0.921, SNR R² = 0.749–0.794.
+We checked the labels, the gradient path, and the control heads on the trained checkpoints of the first campaign (λ=0.01).
+True labels are clean (Fig. 3; circular resultant ≤ 0.013 for φ_c/ψ/ι/right ascension).
+On `poc_b`'s trained checkpoint, the only one traced, gradients reach the periodic-head weights end to end through the combination construction: dL/d(combo_A) = 0.4245, dropping through the `double_angle` stage (dL/d(z_2φ_c,norm)=0.375) to dL/d(z_φ_c,raw)=0.570 and dL/d(z_ψ,raw)=0.514 — comparable in order of magnitude to the inclination head's 0.728, a size reference only since that head is itself partly collapsed (§6.7).
+A single optimizer step, applied only to the two periodic heads and the combination log-variances, changed the weights and predictions of both heads, so the gradient path is live.
+The chirp-mass, merger-time and SNR positive controls recover well (Fig. 2): chirp mass R²=0.921–0.961, merger time R²=0.901–0.921, SNR R²=0.749–0.794.
 Sky position is a weaker control: its mean great-circle separation is 77.5°–87.1° against ≈90° for chance, with only `cnn_attention` clearly better (§6.8).
-Inclination is deliberately excluded from this positive-control list for a documented, code-level reason — its Huber-loss, non-normalized path is architecturally distinct from φ_c/ψ's — not omitted quietly; its own, more nuanced result is presented on its own terms in §6.7.
 
-> **Figure 5.1.** True label distributions (Check 1) — `diagnostic_output/true_label_distributions.png`. The declination, inclination and polarization panels show only part of each stored range, so about half the samples are not plotted; the resultants for inclination and polarization use all samples, and the declination value is not meaningful for a non-periodic angle.
-> **Figure 5.2.** Circular-loss trajectories for all seven Round-1 runs over 80 epochs, training and validation: the two combination losses for `poc_b`, the individual φ_c and ψ losses for the other six — `diagnostic_output/combo_loss_trajectories.png`. The legend's φ_c ± 2ψ labels are stale; the plotted combinations are 2φ_c ± 2ψ (`diagnostic_checks.py` keeps its own label table).
-> **Figure 5.3.** Uncertainty-weighting exp(−s) trajectories per head — `diagnostic_output/logvar_trajectories.png`.
-> **Figure 5.4.** Positive-control recovery (chirp mass, merger time, SNR) for the four Round-1 models — `analysis_output/scatter_{mchirp,merger_time,snr}_20261019_125442.png`. `poc_a` and `tcn` are two runs of one configuration.
+> **Figure 2.** Positive-control recovery (chirp mass) for the four down-selected models. `poc_a` and `tcn` are two runs of one configuration.
+> File: `fig_controls.pdf`.
 
-The machinery this study depends on is verifiably healthy.
-What it produces on the actual question of interest is presented next.
+These checks show that the labels are clean, that gradients reach the periodic heads, and that the scalar heads learn.
+They do not test the physics of the targets, and they did not reveal that the two combinations were assigned the wrong way round (§3.2).
 
-## 6. Results: A Defended Null, Under the Corrected Formula
+> **Figure 3.** True label distributions. The declination, inclination and polarization panels show only part of each stored range, so about half the samples are not plotted; the resultants quoted in the text use all samples.
+> File: `true_label_distributions.pdf`.
+
+> **Figure 4.** Uncertainty weights exp(−s) of each head during the first campaign.
+> File: `logvar_trajectories.pdf`.
+
+## 6. Results of the First Campaign
+
+The results in this section come from the runs trained before the assignment error was found.
+The individual-angle errors are at chance by construction (§3.1); we report them as a consistency check and to describe how the networks fail.
 
 ### 6.1 Headline result
 
-At epoch 79 (last-10-epoch mean), `poc_redo_b`'s combination-space circular loss reads combo_A = 0.9999, combo_B = 0.9895 — both essentially at the ceiling value of 1 expected under random guessing.
+At epoch 79 (last-10-epoch mean), `poc_b`'s combination-space circular loss reads combo_A=0.9999, combo_B=0.9895 — both essentially at the ceiling value of 1 expected under random guessing.
+Table 3 reports angular recovery for all four down-selected models at λ=0.01.
 
-**Table 6.1 — Periodic-head recovery, four down-selected models, λ = 0.01, Round 1 (2026-09-15).** `poc_a` and `tcn` are two runs of one configuration. Source: `analysis_output/analysis_report_20261019_125442.md`.
+**Table 3.** Periodic-head recovery, four down-selected models, λ=0.01. `poc_a` and `tcn` are two runs of one configuration.
 
-| Head | Model | circ_r | ang_MAE (rad) | Null | Health grade |
-|---|---|---|---|---|---|
-| coa_phase | poc_a | 0.532 | 1.574 | 1.571 | XX |
-| coa_phase | poc_b | 0.971 | 1.572 | 1.571 | **COLLAPSE** |
-| coa_phase | tcn | 0.836 | 1.585 | 1.571 | XX |
-| coa_phase | cnn_attention | 0.385 | 1.594 | 1.571 | XX |
-| polarization_angle | poc_a | 0.966 | 0.785 | 0.785 | **COLLAPSE** |
-| polarization_angle | poc_b | 1.000 | 0.784 | 0.785 | **COLLAPSE** |
-| polarization_angle | tcn | 0.629 | 0.788 | 0.785 | ~ |
-| polarization_angle | cnn_attention | 0.395 | 0.778 | 0.785 | ~ |
+| Head | Model | circ_r | MAE_ang | Grade |
+|---|---|---|---|---|
+| φ_c | `poc_a` | 0.532 | 1.574 | XX |
+| φ_c | `poc_b` | 0.971 | 1.572 | **COLLAPSE** |
+| φ_c | `tcn` | 0.836 | 1.585 | XX |
+| φ_c | `cnn_attention` | 0.385 | 1.594 | XX |
+| ψ | `poc_a` | 0.966 | 0.785 | **COLLAPSE** |
+| ψ | `poc_b` | 1.000 | 0.784 | **COLLAPSE** |
+| ψ | `tcn` | 0.629 | 0.788 | ~ |
+| ψ | `cnn_attention` | 0.395 | 0.778 | ~ |
 
-`poc_b` (both heads) and `poc_a` (ψ only) are, by the systematic COLLAPSE grade (circ_r > 0.9 **and** ang_MAE > 0.5 — a near-constant output that is also wrong), genuinely mode-collapsed: `poc_b`'s `polarization_angle` predictions place 99.9% of 5,000 validation samples in one 10°-wide histogram bin.
-`tcn` and `cnn_attention` are not COLLAPSE-graded on either head — noisy and uninformative rather than collapsed — but ang_MAE sits at the null for both regardless of failure style.
+`poc_b` (both heads) and `poc_a` (ψ only) are, by a systematic COLLAPSE grade (circ_r>0.9 *and* MAE_ang>0.5), genuinely mode-collapsed: `poc_b`'s ψ predictions place 99.9% of 5,000 validation samples in one 10°-wide histogram bin.
+`tcn` and `cnn_attention` are not COLLAPSE-graded on either head — noisy and uninformative rather than collapsed — but MAE_ang sits at the null for both.
 `poc_a` and `tcn` are one configuration yet differ on ψ (COLLAPSE vs. ~), so that grade distinguishes runs, not architectures.
-A direct forward-pass snapshot on `poc_redo_b`'s real checkpoint makes the collapse concrete in three raw numbers rather than one aggregate statistic: three `combo_A_pred` angles from very different true angles (−1.45, −2.22, +1.76 rad) come back at 1.468, 1.496, 1.499 rad — nearly identical regardless of input (`diagnostic_output/diagnostic_checks_20260916_113913.log`).
+Figure 5 shows predictions against truth.
+None of the panels follows the diagonal, but the networks fail in different ways: `poc_b` gives almost one value of ψ for every event, `tcn` stays inside a band, and `cnn_attention` spreads its predictions widely.
+Their mean errors are nearly the same, so the error alone does not tell these cases apart.
+
+> **Figure 5.** First campaign: prediction against truth for all 5,000 validation events. Top: ψ, folded to its period π. Bottom: the combination that the strain constrains, built from the predicted angles. The dashed line marks perfect recovery.
+> File: `fig_first_campaign.pdf`.
+
+A direct forward-pass check makes the collapse concrete: three combo_A predictions from very different true angles (−1.45,−2.22,+1.76 rad) come back at 1.468,1.496,1.499 rad regardless of input.
 
 ### 6.2 Confound elimination
 
-This section works through five confounds directly against the trained checkpoints: is the penalty active, does |v|-space invalidate the metrics, is the gradient path dead, is a sub-null MAE real signal, and does learning hide in loud events.
-This study's own pre-registered interpretability gate (§7), which covers `poc_b` and `poc_a`, never clears at any λ tried, so this section reports the *ungated* answers to these questions, run directly against the actual trained checkpoints rather than inferred from a passing gate.
-
-Loss wiring is confirmed correct in both training modes by direct code trace against `trainer.py`'s actual loss-dispatch logic, not merely by inspecting the (misleadingly generic) `head_loss` dictionary listing.
-The gradient path is confirmed live end-to-end on `poc_b` (§5.2).
+A direct code trace shows that in both training modes each loss acts on its intended heads; the error lay in which combination received the full weight (§3.2).
+The gradient path is confirmed live end to end on `poc_b` (§5.1).
 The collapse is confirmed genuine, not a metric artifact, by direct histogram inspection (§6.1).
-Whether a sub-null MAE reflects real signal is answered formally in §6.3; whether learning concentrates in loud events, in §6.4.
+This study's own pre-registered interpretability gate (§7), which covers `poc_b` and `poc_a`, never clears at any λ tried, so these confound checks are reported directly against the trained checkpoints rather than inferred from a passing gate — an evidentiary substitution argued explicitly in §9.2.
 
 ### 6.3 Statistical significance
 
-**Table 6.3 — Label-permutation bootstrap (N = 10,000 shuffles, 5,000 validation samples, one-sided).** z > 0 means observed ang_MAE beats the shuffled-null mean.
-Source: `bootstrap_output/bootstrap_ang_mae_20260916_113955.md`.
+**Table 4.** Label-permutation bootstrap (N=10,000, one-sided). z>0: better than shuffled-null.
 
-| Model | φ_c: z, p | ψ: z, p | ι: z, p |
+| Model | φ_c: z,p | ψ: z,p | ι: z,p |
 |---|---|---|---|
-| poc_a | −0.38, 0.649 | −0.82, 0.793 | +2.00, 0.0223 |
-| poc_b | −0.39, 0.649 | −0.63, 0.740 | +2.58, 0.0052 |
-| tcn | −1.18, 0.879 | −0.50, 0.692 | +2.58, 0.0059 |
-| cnn_attention | −1.97, 0.976 | +1.33, 0.091 | +3.58, 0.0003 |
+| `poc_a` | −0.38, .649 | −0.82, .793 | +2.00, .0223 |
+| `poc_b` | −0.39, .649 | −0.63, .740 | +2.58, .0052 |
+| `tcn` | −1.18, .879 | −0.50, .692 | +2.58, .0059 |
+| `cnn_attention` | −1.97, .976 | +1.33, .091 | +3.58, .0003 |
 
-**φ_c and ψ: 0 of 8 tests significant, most worse than chance.**
-
-**ι: significant in all four models at the uncorrected α = 0.05 level — but this claim needs a correction this chapter's own record has not previously stated.** Applying a 12-test Bonferroni correction (threshold 0.05/12 ≈ 0.00417) to these four inclination tests: only `cnn_attention`'s p = 0.0003 clears it.
-`poc_a` (p = 0.0223), `poc_b` (p = 0.0052), and `tcn` (p = 0.0059) do **not** survive the correction.
-This chapter's own prior working record (`closing_summary.md`) reported "significant in all 4 models" without stating or applying this threshold; that statement is corrected here.
-The honest summary is: inclination reads statistically distinguishable from the shuffled null in `cnn_attention` under multiple-comparisons correction, and distinguishable only at the uncorrected level in the other three models — but §6.7 shows this reflects partial mode collapse, not a recoverable per-sample signal, in every case with an effect size well below this chapter's own materiality floor.
+φ_c and ψ: 0 of 8 tests significant, as the symmetries require.
+The combinations are the informative test, and we added it after the fact by building them from each run's predicted angles.
+On the combination that the strain constrains, the four runs score between 1.552 and 1.585 rad.
+The smallest p-value, 0.0138 for `tcn`, does not pass a four-test correction (0.05/4=0.0125) and is not repeated by `poc_a`, the other run of the same configuration (p=0.905).
+ι reads significant in all four models at the uncorrected α=0.05 level, but applying a 12-test Bonferroni correction (0.05/12≈0.00417) leaves only `cnn_attention`'s p=0.0003 surviving; `poc_a` (p=0.0223), `poc_b` (p=0.0052), and `tcn` (p=0.0059) do not.
+Inclination therefore reads as distinguishable from the shuffled null in one model under correction, and only without correction in the other three, in every case with an effect well below this study's materiality floor of 0.10 rad.
+§6.7 shows that a very weak dependence on cos ι lies behind it.
 
 ### 6.4 SNR stratification
 
-**Table 6.4 — High-SNR-tercile Δ vs. null (rad).** Source: `snr_output/snr_stratification_20260916_113730.md`.
+**Table 5.** Improvement over guessing in the high-SNR tercile (rad); positive is better than guessing.
 
-| Head | poc_a | poc_b | tcn | cnn_attention |
+| Head | `poc_a` | `poc_b` | `tcn` | `cnn_attention` |
 |---|---|---|---|---|
-| coa_phase | −0.0293 | −0.0328 | **+0.0209** | −0.0293 |
-| polarization_angle | −0.0004 | +0.0039 | +0.0078 | +0.0109 |
+| φ_c | −0.0293 | −0.0328 | +0.0209 | −0.0293 |
+| ψ | −0.0004 | +0.0039 | +0.0078 | +0.0109 |
 
-No head/model combination clears this chapter's 0.10 rad materiality floor in the high-SNR tercile for φ_c or ψ.
-Three of the eight combinations improve monotonically with SNR (`tcn`/coa_phase, `poc_b`/polarization_angle, `cnn_attention`/polarization_angle), with a high-SNR margin over chance of at most 0.021 rad.
+No head/model combination clears the 0.10 rad floor in the high-SNR tercile for φ_c or ψ (Table 5).
+Three of the eight combinations improve monotonically with SNR (`tcn`/φ_c, `poc_b`/ψ, `cnn_attention`/ψ), with a high-SNR margin over chance of at most 0.021 rad.
 The only such trend in φ_c, in `tcn`, does not reproduce in `poc_a`, the other run of the same configuration, whose high-SNR tercile is its worst.
 
 ### 6.5 Loss trajectory and failure signature
 
-Across all 80 epochs, `poc_b`'s combination-space circular loss is flat within noise (Fig. 5.2); `poc_b` is the only one of the four models trained on, and logging, the combinations.
-The pre-registered gate's criterion fails in `poc_a`, `poc_b` and, post hoc, `tcn` (§7), but a low std_ratio is not by itself evidence of a shrinking raw output: for a collapsed head it reads the collapse angle (§7.2).
-For `poc_b`'s ψ head the raw norms are 0.75–0.83 (`diagnostic_output/diagnostic_checks_20260916_113913.log`), and a constant output at its collapse angle gives std_ratio ≈ 0.25, the value on which it fails the gate (0.251).
-`cnn_attention` does not share it: its std_ratio stays inside the gate band for all 80 epochs (§7.4), yet its φ_c/ψ ang_MAE sits at the null all the same (Table 6.1).
+Across all 80 epochs, `poc_b`'s combination-space circular loss is flat within noise (Fig. 6); `poc_b` is the only one of the four models trained on, and logging, the combinations.
+The gate's criterion fails in `poc_a`, `poc_b` and, post hoc, `tcn` (§7), but a low STD_ratio is not by itself evidence of a shrinking raw output: for a collapsed head it reads the collapse angle.
+For `poc_b`'s ψ head the raw norms are 0.75–0.83, and a constant output at its collapse angle gives STD_ratio ≈ 0.25, the value on which it fails the gate.
+`cnn_attention` does not share it: its STD_ratio stays inside the gate band for all 80 epochs (§7.3), yet its φ_c/ψ error sits at chance all the same.
+
+> **Figure 6.** Circular loss during training and validation for all seven runs of the screen: the two combination losses for `poc_b`, the individual φ_c and ψ losses for the other six. The legend writes the combinations as φ_c±2ψ; the plotted quantities are 2φ_c±2ψ.
+> File: `combo_loss_trajectories.pdf`.
 
 ### 6.6 The perturbation-trace probe: parked, not closed
 
-This study's calibration stage for the multi-step perturbation trace failed on its own pre-declared terms for **every one of the four models**: the mchirp positive control never reads DIRECTIONAL even under the favorable fresh-init-plus-warmup conditions designed to make it read that way (`perturbation_trace_output/perturbation_trace_early_20260916_114129.md`).
-One exception within that untrusted output is reported here rather than averaged away: `cnn_attention` reads DIRECTIONAL on both φ_c and ψ at the `early` stage, while its own mchirp control does not, and neither probe-loss change is significant (t = −0.56 for φ_c, +0.94 for ψ), so the escalation rule is not triggered and the reading carries no weight.
-No salvage was attempted: `final` was never run, because its output would be untrusted by this study's own rule regardless.
-The probe is stated here as **parked, not closed** — an open instrument-calibration problem, not a resolved confound — and is carried forward as future work (§8.5) rather than presented with any closure language.
+This study's calibration stage for the multi-step perturbation trace failed on its own pre-declared terms for every one of the four models: the mchirp positive control never reads directional even under favorable fresh-init conditions, so the probe's verdicts on the heads under test cannot be trusted.
+In three of the four models the chirp-mass error on held-out samples did fall significantly during the probe, so the fault lies in how the probe scores direction, not in the training step.
+One exception within that untrusted output: `cnn_attention` reads directional on both φ_c and ψ, but neither probe-loss change is significant (t=−0.56 and +0.94), so it carries no weight.
+No salvage was attempted; the probe is stated as parked, not closed, and carried forward as future work (§9.7).
 
-### 6.7 Inclination: partial mode collapse, not a small real signal or a clean noise floor
+### 6.7 Inclination: partial mode collapse with a very weak signal
 
 Inclination was used throughout as a same-model noise-floor calibration for judging φ_c/ψ's own band-to-band deviations, on the premise that its apparent failure was clean noise.
 That premise does not survive this study's bootstrap evidence (§6.3): ι is not uninformative in the sense of pure random guessing.
-But neither is it a small, real, per-sample-recoverable signal, the reading originally given here — most clearly in `cnn_attention` (p = 0.0003, survives Bonferroni correction) and, at the uncorrected level only, in the other three models, with an effect size of roughly 0.02–0.04 rad, well below this chapter's 0.10 rad materiality floor either way.
-A predicted-vs-true inclination scatter (`inclination_output/inclination_scatter_20260923_132228.{png,pdf}`) shows no diagonal trend toward either the true value or the confirmed exact ι↔2π−ι waveform-mirror value (verified directly against the real IMRPhenomD generator via `pycbc.waveform.get_td_waveform`, not assumed) in any of the four models.
-Instead, predictions cluster into a handful of preferred angles largely independent of the true value — partial mode collapse, quantified by this head's own circular resultant (circ_r = 0.32–0.60 across the four models), well short of the circ_r > 0.9 full-collapse grade used elsewhere for φ_c/ψ, but far above the ≈0 that either clean noise or genuine recovery would give.
+Its predictions cluster into a handful of preferred angles largely independent of the true value — partial mode collapse, quantified by this head's own circular resultant (circ_r=0.32–0.60 across the four models), well short of the circ_r>0.9 full-collapse grade used elsewhere for φ_c/ψ, but far above the ≈0 that either clean noise or genuine recovery would give.
+A weak signal remains inside this collapse.
+The strain determines cos ι but not ι itself, since ι and 2π−ι give the same waveform, so we also scored the predictions on cos ι.
+The correlation between predicted and true cos ι is only 0.040–0.060, but the error on cos ι beats the shuffled null in all four runs (p≤0.0042).
+The error on |cos ι| does not in any run (p≥0.25), which suggests that the signal is in the sign of cos ι.
 Tellingly, the ranking tracks each run's own φ_c/ψ collapse severity: `poc_a` (ψ COLLAPSE-graded) and `poc_b` (COLLAPSE-graded on both heads) show the highest inclination circ_r, `tcn`/`cnn_attention` (not COLLAPSE-graded on either head) the lowest.
-Because `poc_a` and `tcn` are one configuration, this is a property of the run and its training dynamics, not of the architecture — consistent with a shared training-dynamics origin across a run's periodic heads, not head-specific recoverable physics.
-The earlier claim that this scatter showed "a genuine, if noisy, diagonal trend" was not backed by a saved, checkable artifact when originally written; this correction is grounded in the actual plot, generated for the first time during this pass.
+Because `poc_a` and `tcn` are one configuration, this is a property of the run and its training dynamics, not of the architecture — consistent with a shared training-dynamics origin across a run's periodic heads.
+No φ_c/ψ deviation, face-on to edge-on, clears the 0.10 rad floor in either direction for any model (Table 6 gives the edge-on band); a companion check on a non-angular control (chirp mass, banded identically) shows small band-to-band spread (R² spread at most 0.017), ruling out the banding scheme itself as an alternative explanation.
 
-This changes how the face-on/mixed/edge-on stratification below must be read.
-It is no longer a clean noise-floor test; it is a descriptive comparison against a control that is itself partially collapsed, not cleanly random, and is presented on those terms rather than as a formal calibration.
+**Table 6.** Improvement over guessing in the edge-on band (rad); positive is better than guessing.
 
-**Table 6.7 — Edge-on Δ vs. null, φ_c/ψ (rad).** Source: `inclination_output/inclination_stratification_20260916_113601.md`.
-
-| Head | poc_a | poc_b | tcn | cnn_attention |
+| Head | `poc_a` | `poc_b` | `tcn` | `cnn_attention` |
 |---|---|---|---|---|
-| coa_phase | +0.0028 | +0.0123 | −0.0457 | +0.0039 |
-| polarization_angle | −0.0019 | +0.0043 | −0.0240 | −0.0063 |
+| φ_c | +0.0028 | +0.0123 | −0.0457 | +0.0039 |
+| ψ | −0.0019 | +0.0043 | −0.0240 | −0.0063 |
 
-No model clears the 0.10 rad floor in either direction.
-The largest-magnitude deviation (`tcn`/coa_phase, −0.0457) is worse than chance, not better, and `poc_a`, the other run of the same configuration, reads +0.0028 in the same cell, so it does not reproduce across runs.
-A companion check on a known-good, non-angular control (chirp mass, banded the same way) shows small band-to-band spread (MAE spread 0.051–0.081, R² spread 0.006–0.017 across the four models; `inclination_output/inclination_control_stratification_20260916_113639.md`) — ruling out the banding scheme itself as an alternative explanation for the deviations above, independent of the noise-floor reframing.
+The largest deviation in that band, −0.0457 rad for φ_c in `tcn`, is worse than chance and does not appear in `poc_a`, the other run of the same configuration (+0.0028 rad).
 
-### 6.8 A new finding: `cnn_attention`'s partial sky-localization skill
+### 6.8 `cnn_attention`'s partial sky-localization skill
 
-`sky_position` was carried throughout as a control head, though a weak one (mean separation 77.5°–87.1° against ≈90° for chance); here it is tested for significance directly.
+Sky position was carried throughout as a control head, though a weak one (mean separation 77.5°–87.1° against ≈90° for chance); here it is tested for significance directly.
 
-**Table 6.8 — Sky-position angular separation, bootstrap and SNR stratification.** Sources: `bootstrap_output/bootstrap_sky_separation_20260918_151359.md`, `snr_output/snr_stratification_sky_position_20260918_153412.md`.
+**Table 7.** Sky-position angular separation.
 
-| Model | Bootstrap Δ vs. null (deg), z | High-SNR Δ vs. null (deg) | Monotonic with SNR? | Verdict |
-|---|---|---|---|---|
-| poc_a | 3.43, +6.54σ | +3.01 | No | small-but-real, sub-floor |
-| poc_b | 3.03, +5.51σ | +2.90 | No | small-but-real, sub-floor |
-| tcn | 2.86, +5.21σ | +2.53 | No | small-but-real, sub-floor |
-| cnn_attention | **12.58, +23.23σ** | **+15.53** | **Yes** | **REAL-RECOVERY-CONSISTENT** |
+| Model | Bootstrap Δ (deg), z | High-SNR Δ | Verdict |
+|---|---|---|---|
+| `poc_a` | 3.43, +6.54σ | +3.01 | sub-floor |
+| `poc_b` | 3.03, +5.51σ | +2.90 | sub-floor |
+| `tcn` | 2.86, +5.21σ | +2.53 | sub-floor |
+| `cnn_attention` | **12.58**, +23.23σ | **+15.53** | **Recovery** |
 
 Three models show a statistically significant but sub-floor effect, the pattern inclination showed in the bootstrap (§6.3); for inclination §6.7 traces it to partial mode collapse, and sky position was not examined for that.
-`cnn_attention` clears the materiality floor outright, and — critically, since this exact model is independently known to memorize training-set phase/polarization structure without generalizing (§6.1, §8.2) — the SNR-stratification discriminator resolves in favor of genuine recovery, not a memorization-driven population bias: a hypothetical model that always guesses the population-mean direction scores only ≈89.4° (essentially at the null), ruling out the simplest shortcut, and the actual error shrinks monotonically with SNR (80.15° → 77.95° → 74.47°) with the high-SNR tercile alone clearing the floor by a wider margin than the pooled result.
-The leading hypothesis for the mechanism is cross-detector H1/L1 amplitude-ratio information via the sky-dependent antenna pattern — an envelope cue, not absolute carrier phase, consistent with (not contradicting) the general caveat that positive-control success on timing/amplitude quantities does not establish carrier-phase sensitivity.
-This finding is **peripheral to the φ_c/ψ question and does not affect the null defended above**; it is reported because it is the first result in either investigation to pass every check this chapter's own discipline requires of a positive finding — significant, floor-clearing, and monotonic with signal strength — and because a future architecture search on these targets should know this specific model's specific skill and specific failure mode.
+`cnn_attention` clears the materiality floor outright, and — since this model is known to memorize its training set on φ_c and ψ (§9.3) — the SNR discriminator resolves in favor of genuine recovery, not memorization: a hypothetical population-mean predictor scores only ≈89.4° (essentially at the null), and the actual error shrinks monotonically with SNR (80.15°→77.95°→74.47°).
+The leading mechanism hypothesis is cross-detector H1/L1 amplitude-ratio information via the sky-dependent antenna pattern — an envelope cue, not carrier phase — so this finding is peripheral to, and does not affect, the φ_c/ψ null.
 
 ## 7. The Pre-Registered λ Retune
 
 ### 7.1 Why pre-register
 
-This study adopted a strict pre-registration discipline from the outset, after a small cautionary episode of its own: on one same-day instance, a `weight_combo_A/B` trajectory was misread by eye and had to be corrected with a mechanical check before any retune began (`NOTES.md`, 2026-09-15).
-The criterion was written down — Step 0 std_ratio gate, Step 1 Bonferroni-corrected bootstrap on the combination angles themselves, Step 2 the same 0.10 rad effect-size floor, Step 3 SNR-monotonicity — before any λ = 0.05/0.10 result existed (`preregistration_lam_retune.md`).
-
-Because the combination construction depends on **both** source vectors (φ_c and ψ) jointly, the gate requires **all four readings** — `poc_redo_b`'s coa_phase and polarization_angle, and `poc_redo_a`'s coa_phase and polarization_angle as the required control — to pass.
-A single failing reading keeps the whole round uninterpretable.
+We fixed the reading of the λ retune in advance, so that its interpretation could not depend on its result.
+The criterion was written down — a Step 0 STD_ratio gate, a Bonferroni-corrected bootstrap on the combination angles, a 0.10 rad effect-size floor, and an SNR-monotonicity check — before any λ=0.05/0.10 result existed.
+Because the combination construction depends on both source vectors jointly, the gate requires all four readings (both heads, on `poc_b` and on its control `poc_a`) to pass; a single failing reading keeps the whole round uninterpretable.
 The pre-registration covers these two models only; `tcn` and `cnn_attention` are outside it.
 It targets the combination angles, which only `poc_b` constructs, and includes `poc_a` as the matched control on the same trunk and λ.
 
 ### 7.2 Outcome across three λ values
 
-**Table 7.2 — Step 0 gate, all three rounds, all four readings.** Source: `diagnostic_output/diagnostic_logvar_gate_20260916_085902.md`.
+**Table 8.** Step 0 gate, all three λ rounds, all four readings. The unhealthy fraction and the trend are taken over the last 40 epochs.
 
-| λ | Reading | frac. unhealthy (last 40 ep) | trend/ep | final std_ratio | Gate |
+| λ | Reading | Unhealthy fraction | Trend per epoch | final STD_ratio | Gate |
 |---|---|---|---|---|---|
-| 0.01 | `poc_redo_b` / coa_phase | 0.225 | +0.00638 | 0.583 | FAIL |
-| 0.01 | `poc_redo_b` / pol_angle | 0.850 | −0.00402 | 0.251 | FAIL |
-| 0.01 | `poc_redo_a` / coa_phase | 0.750 | −0.00721 | 0.407 | FAIL |
-| 0.01 | `poc_redo_a` / pol_angle | 1.000 | +0.00076 | 0.374 | FAIL |
-| 0.05 | `poc_redo_b` / coa_phase | 1.000 | +0.00093 | 0.315 | FAIL |
-| 0.05 | `poc_redo_b` / pol_angle | 0.725 | +0.00679 | 0.531 | FAIL |
-| 0.05 | `poc_redo_a` / coa_phase | 0.350 | −0.00561 | 0.522 | FAIL |
-| 0.05 | `poc_redo_a` / pol_angle | 0.425 | +0.00383 | 0.572 | FAIL |
-| 0.10 | `poc_redo_b` / coa_phase | 0.000 | +0.00011 | 0.930 | PASS* |
-| 0.10 | `poc_redo_b` / pol_angle | 0.950 | +0.00326 | 0.421 | FAIL |
-| 0.10 | `poc_redo_a` / coa_phase | 0.425 | −0.00453 | 0.546 | FAIL |
-| 0.10 | `poc_redo_a` / pol_angle | 0.650 | +0.00220 | 0.559 | FAIL |
+| 0.01 | `poc_b` / φ_c | 0.225 | +0.00638 | 0.583 | FAIL |
+| 0.01 | `poc_b` / ψ | 0.850 | −0.00402 | 0.251 | FAIL |
+| 0.01 | `poc_a` / φ_c | 0.750 | −0.00721 | 0.407 | FAIL |
+| 0.01 | `poc_a` / ψ | 1.000 | +0.00076 | 0.374 | FAIL |
+| 0.05 | `poc_b` / φ_c | 1.000 | +0.00093 | 0.315 | FAIL |
+| 0.05 | `poc_b` / ψ | 0.725 | +0.00679 | 0.531 | FAIL |
+| 0.05 | `poc_a` / φ_c | 0.350 | −0.00561 | 0.522 | FAIL |
+| 0.05 | `poc_a` / ψ | 0.425 | +0.00383 | 0.572 | FAIL |
+| 0.10 | `poc_b` / φ_c | 0.000 | +0.00011 | 0.930 | PASS* |
+| 0.10 | `poc_b` / ψ | 0.950 | +0.00326 | 0.421 | FAIL |
+| 0.10 | `poc_a` / φ_c | 0.425 | −0.00453 | 0.546 | FAIL |
+| 0.10 | `poc_a` / ψ | 0.650 | +0.00220 | 0.559 | FAIL |
 
-\* The one nominal PASS does not survive inspection.
-`poc_redo_b`'s coa_phase at λ = 0.10 clears every numeric threshold in the gate, but its own training-time scatter plot (`runs/phic_psi_lam010_retune_b/20260915_181803/scatter/epoch_{0005,0080}.png`) shows two completely flat horizontal bands at the same angle mod 2π — a literal two-point mode collapse, present from epoch 5 through epoch 80 — not real per-sample learning.
-This is stated here as a worked example of the discipline this chapter is built on, not an embarrassment to omit: a std_ratio number in the healthy band is not, by itself, proof that a head is producing a real per-sample regression, only a scatter plot is.
-std_ratio pools both vector components, so a head collapsed at one encoded angle θ₀ with unit norm reads |sin(θ₀ − π/4)|, which depends on where it collapsed and can sit anywhere in [0, 1].
-A collapse near the 111° seen for this head at λ = 0.01 would read about 0.92, consistent with the observed 0.930.
-std_ratio therefore certifies neither angular diversity nor, for a collapsed head, norm health: nothing about clearing the numeric threshold guarantees the scatter plot will look healthy.
+*The one nominal PASS does not survive inspection.
+`poc_b`'s φ_c at λ=0.10 clears every numeric gate threshold, but it predicts the same angle, 299.6°, for every validation event, with a spread of 0.16° (Fig. 7).
+Its scatter plots show this from epoch 5 through epoch 80.
+STD_ratio pools both vector components, so a head collapsed at one encoded angle θ_0 with unit norm reads |sin(θ_0−π/4)|, which depends on where it collapsed and can sit anywhere in [0,1].
+With the collapse angle and the mean raw norm of 0.964 of this head, a constant output reads 0.929, and the measured value is 0.930.
+STD_ratio therefore certifies neither angular diversity nor, for a collapsed head, norm health: nothing about clearing the numeric threshold guarantees the scatter plot will look healthy.
 
-With every reading at λ = 0.10 either failing outright or failing on inspection, the round closes: **λ alone is insufficient to stabilize this pipeline's |v|-space for these heads.**
-Steps 1–3 of the pre-registration never ran, because no round cleared Step 0: eleven of the twelve readings fail the numeric thresholds, and a round needs all four of its readings to pass.
+> **Figure 7.** The run that passes the numeric gate at λ=0.10 (`poc_b`): prediction against truth for a healthy head (left) and for the φ_c head that passes (right). The dashed line marks perfect recovery.
+> File: `fig_collapse.pdf`.
 
-### 7.3 Verdict
+With every reading at λ=0.10 either failing outright or failing on inspection, the round closes: λ alone is insufficient to stabilize this pipeline's ‖v‖-space for these heads.
+Steps beyond the gate never ran, because no round cleared it: eleven of the twelve readings fail the numeric thresholds, and a round needs all four of its readings to pass.
+Per the pre-registered decision table, this is filed as **uninterpretable**, not as a null result and not as counter-evidence, on its own narrow terms — a negative result about the retune mechanism, not the basis for this chapter's headline conclusion (§6); §9.2 reconciles the two.
 
-Per the pre-registered decision table, applied mechanically: this is filed as **UNINTERPRETABLE**, not as a null result and not as counter-evidence, on its own narrow terms — a negative result about the retune mechanism specifically.
-It is not, on its own, the basis for this chapter's headline conclusion; §6's broader, ungated battery is.
-Section 8.1 reconciles why these two lines of evidence — one gated and inconclusive, one ungated and convergent — do not collapse into a single clean statement, rather than treating the gate's failure as either dispositive or irrelevant.
+### 7.3 The same criterion outside the pre-registration
 
-### 7.4 The same criterion outside the pre-registration
+After the fact, we applied the same numeric criterion to all four down-selected models at λ=0.01.
+The chirp-mass head, the positive control of this check, passes in every run.
+`tcn` fails on both heads (unhealthy fraction 0.700 for φ_c and 0.175 for ψ), as `poc_a` and `poc_b` do.
+`cnn_attention` passes on both: none of its 80 epochs leaves the healthy band, and both late-window trends are within the limit (final STD_ratio 0.683 for φ_c and 0.758 for ψ).
+It is not graded as collapsed (Table 3), and its scatter plots at epochs 40 and 80 show broadly spread predictions, not the flat line of the λ=0.10 case.
+Its angular errors nevertheless show no significant improvement over the shuffled null (Table 4).
+We report this pass but do not treat it as certification.
+The criterion was never registered for this model, the later registered steps are defined on the combination angles, which this model does not construct, and the λ=0.10 case shows that a numeric pass alone is not proof of health.
 
-After the fact, we applied the same numeric criterion to all four down-selected models at λ = 0.01 (`diagnostic_output/diagnostic_gate_all_models_20261130_104835.md`).
-The script's two controls pass: `mchirp` clears the criterion in every run, and the `poc_a`/`poc_b` readings reproduce those of the pre-registered script.
-`tcn` fails on both heads (fraction of unhealthy epochs 0.700 for coa_phase and 0.175 for polarization_angle), as `poc_a` and `poc_b` do.
-`cnn_attention` passes on both: none of its 80 epochs leaves the healthy band, and both late-window trends are within the limit (−0.00068 and −0.00064 per epoch; final std_ratio 0.683 and 0.758).
-It is not graded as collapsed (Table 6.1), and its scatter plots at epochs 40 and 80 (`runs/phic_psi_redo_cnn_attention/20260915_054256/scatter/epoch_{0040,0080}.png`) show broadly spread predictions, not the two flat bands of the λ = 0.10 case.
-Its angular errors nevertheless show no significant improvement over the shuffled null (Table 6.3).
-This chapter reports the pass but does not treat it as certification.
-The criterion was never registered for this model, Steps 1–3 are defined on the combination angles, which this model does not construct, and the λ = 0.10 case shows that a numeric pass alone is not proof of health.
+## 8. Corrected Retrain with a Phase Control
 
-## 8. Discussion
+### 8.1 Design
 
-### 8.1 Reconciling two lines of evidence that do not collapse into one
+The first campaign cannot answer the question on its own.
+Its combination model was trained with the wrong assignment, and it had no control that tests whether a network can read phase at all.
+The retrain fixes both.
+Each run is the network of §4 with the same seven heads; only the two periodic targets change:
 
-This chapter's own two lines of evidence do not collapse into one, and the tension between them is argued here rather than asserted away.
-A pre-registered metric-health gate (§7) was meant to license a clean, certified test of the degeneracy on `poc_b`, with `poc_a` as its control.
-**It never cleared at any λ tried** (§7.2), so there is no pre-registered, certified result to build that argument on.
-`cnn_attention` does pass the same numeric criterion when it is applied after the fact (§7.4), but it was outside the pre-registration, so that pass certifies nothing.
+- **H1 phase**: the phase of the signal in H1 at merger, with the L1 phase as second output. This is the positive control, because it is the most direct phase in the strain and needs no knowledge of sky position or polarization.
+- **Merger**: 2φ_c±2ψ with the phase taken at merger, predicted by two direct heads.
+- **20 Hz**: 2φ_c±2ψ at the dataset's 20 Hz reference, predicted by two direct heads.
+- **20 Hz, built**: the same target, built from a φ_c head and a ψ head as in `poc_b`, with the assignment corrected.
 
-The null defended in §6 instead rests on a different, and in one respect broader, evidentiary base: four independent methods — direct collapse/histogram inspection, a code-level gradient-health trace, a formal bootstrap, and population stratification — without excluding any model on interpretability grounds; three were run on all four down-selected models and the gradient trace on `poc_b` only.
-This substitution is defended, not merely adopted, on two grounds.
-First, it answers a different and in some ways more direct question than the gate ever did: not "is this specific combination vector's raw magnitude well-behaved," but "do these checkpoints' actual predictions, whatever their internal state, carry recoverable signal" — and the collapse/histogram and gradient-chain evidence in §6.1 and §5.2 rule out, for `poc_b`'s combination construction, the specific failure mode (a broken gradient path masquerading as a null) that a gate is partly meant to guard against, by a more direct method than gate-passage ever provided.
-Second, this substitution is itself a **novel evidentiary structure that has not been adversarially reviewed** — a distinction this chapter states plainly rather than obscures.
-A skeptical reader is entitled to ask whether an ungated battery, built after the pre-registered path proved terminal, is simply a second attempt dressed as independent confirmation.
-The honest answer is that it is a different, not a repeated, attempt: it was not constructed to produce a particular answer (the collapse evidence in §6.1, in particular, would have looked identical whether or not it supported the null, since it is a direct read of the prediction distribution, not a test calibrated against a threshold chosen after seeing data), but it was constructed reactively, after the gated path's terminal outcome was known, and that fact should weigh on how much independent confirmatory weight a reader assigns it relative to a fully pre-registered test.
-This chapter's own position is that the convergence of four qualitatively different methods, several of which (the gradient-chain trace, the raw histogram inspection) are not calibrated against any threshold at all and simply report what is there, makes the substitute battery trustworthy — but this is an argument for a reader to weigh, not a settled fact.
+In the last three, the combination that the strain constrains has weight 1 and the other has weight sin²ι.
 
-### 8.2 Sufficiency of the architecture pool
+The protocol was pre-registered before any run: both trunks, three seeds each, and the training settings of §4.5 with a learning-rate floor of 10⁻⁶.
+A run *recovers* its target if it beats the shuffled null at p<0.05/6, improves on guessing by at least 0.10 rad, does not get worse from the low to the high SNR tercile, and also improves by at least 0.10 rad in the high tercile alone.
+A target counts as recovered on a trunk only if all three seeds recover it.
+If the H1-phase control is not recovered on a trunk, a null there is recorded as uninformative.
+Six further runs, trained and validated on noise-free strain, are descriptive only.
 
-The five trunk families were chosen as five distinct inductive-bias hypotheses, not five samples from one family.
-Only two of them (`tcn` and `cnn_attention`) carry the analysis after the down-selection of §4.2, so the pool that the ungated battery actually covers is narrower than the pool first considered.
-Within that pool, capacity is not the binding constraint.
-The memorization-gap check was run uniformly across all four down-selected models, and the result is asymmetric: `cnn_attention`'s training-split circular loss falls to 0.54–0.56 by epoch 80 while validation stays flat at ≈1.0 (train–val gap +0.44 to +0.47), while `poc_a`, `poc_b`, and `tcn` show gaps an order of magnitude smaller (+0.003 to +0.05), consistent with genuinely flat behavior on both splits rather than found-but-ungeneralized structure (`NOTES.md`, "Second batch ported" table).
-`cnn_attention` demonstrably has, and uses, spare capacity to fit sample-specific noise and still generalizes none of it to `coa_phase`/`polarization_angle` — the cleanest single demonstration that architecture is not the limiting factor — while it *simultaneously* shows genuine, generalizing skill on `sky_position` (§6.8), a pointed illustration that this model's capacity is neither uniformly wasted nor uniformly informative, but head-specific.
+**Table 9.** Corrected retrain: MAE_ang in radians on 5,000 validation events, one value per seed; guessing gives 1.571. Bold: recovered. †: significant, but not recovered. Noise-free runs are not graded. The bold `tcn` run separates only two halves of the circle (§8.3). “Built” marks the head construction of `poc_b`. The last column is the best achievable error (§3.3).
 
-### 8.3 Threats to validity
+| Training data | Trunk | Target | MAE_ang per seed | Achievable |
+|---|---|---|---|---|
+| Fixed noise | `cnn_attention` | H1 phase | 1.517† / 1.550 / **1.430** | 0.603 |
+| Fixed noise | `cnn_attention` | Merger | 1.554 / 1.593 / 1.583 | 0.800 |
+| Fixed noise | `cnn_attention` | 20 Hz | 1.584 / 1.580 / 1.578 | 0.890 |
+| Fixed noise | `cnn_attention` | 20 Hz, built | 1.576 / 1.567 / 1.561 | 0.890 |
+| Fixed noise | `tcn` | H1 phase | 1.557 / 1.569 / 1.566 | 0.603 |
+| Fixed noise | `tcn` | Merger | 1.571 / 1.575 / 1.582 | 0.800 |
+| Fixed noise | `tcn` | 20 Hz | 1.565 / 1.569 / 1.560 | 0.890 |
+| Fixed noise | `tcn` | 20 Hz, built | 1.560 / 1.560 / 1.558 | 0.890 |
+|  |  |  |  |  |
+| Noise-free | `cnn_attention` | H1 phase | 0.157 | – |
+| Noise-free | `cnn_attention` | Merger | 1.566 | – |
+| Noise-free | `cnn_attention` | 20 Hz | 1.582 | – |
+| Noise-free | `tcn` | H1 phase | 0.096 | – |
+| Noise-free | `tcn` | Merger | 1.099 | – |
+| Noise-free | `tcn` | 20 Hz | 1.570 | – |
+|  |  |  |  |  |
+| Fresh noise | `cnn_attention` | H1 phase | **0.972** / **1.000** / **0.984** | 0.603 |
+| Fresh noise | `cnn_attention` | Merger | 1.575 / 1.523† / 1.587 | 0.800 |
+| Fresh noise | `cnn_attention` | 20 Hz | 1.577 / 1.582 / 1.578 | 0.890 |
+| Fresh noise | `tcn` | H1 phase | 1.575 / **1.385** / 1.584 | 0.603 |
+| Fresh noise | `tcn` | Merger | 1.590 / 1.569 / 1.584 | 0.800 |
+| Fresh noise | `tcn` | 20 Hz | 1.560 / 1.560 / 1.561 | 0.890 |
 
-Recorded in roughly descending order of concern.
+### 8.2 Pre-registered outcome
 
-- **The poc-mode run was trained with the combination assignment inverted, and the individual angles cannot be learned by construction; both found after the conclusions in this chapter were written.**
-  On the dataset's own generator (PyCBC IMRPhenomD, H1 and L1 projection), the strain depends on 2φ_c + 2ψ where cos ι > 0 and on 2φ_c − 2ψ where cos ι < 0, as `curriculum.py`'s toy model also gives; Step 1.1 named the opposite, so `config_poc.yaml` weights 2φ_c − 2ψ fully for cos ι ≥ 0 and 2φ_c + 2ψ only by sin²ι (`pycbc_combo_check_output/pycbc_combo_check_20261223_150143.md`).
-  The same check confirms that the strain is exactly invariant under (φ_c + π, ψ) and (φ_c + π/2, ψ + π/2), with relative change below 10⁻¹⁴, so no regression on the individual angles can beat chance at any inclination or SNR.
-  The baseline-mode results in Tables 6.1, 6.3, 6.4 and 6.7 are therefore expected by construction and say nothing about the combinations.
-  Whether the combinations can be recovered rests on `poc_b` alone, trained under the inverted assignment; the conclusion is to be revisited once the combination-angle bootstrap (`combo_bootstrap.py`) has run.
-- **The pre-registered metric-health gate never cleared on the two models it covers, at any λ.**
-  The one pass found elsewhere (`cnn_attention`) is post hoc (§7.4).
-  §8.1 argues why the broader battery is nonetheless trustworthy; a skeptical reader may reasonably weigh this differently.
-- **`poc_b`'s individual coa_phase/polarization_angle results cannot detect learning of the combinations.**
-  An earlier draft of this section stated instead that these bootstrap numbers rest on ground-truth-assisted branch reconstruction; that was wrong.
-  `bootstrap_ang_mae.py` reads `poc_b`'s raw φ_c and ψ heads through `transforms.inverse`, a plain arctan2 on the head output with no access to the true angles (`src/gwml/data/transforms.py`, `inverse_head`); the truth-using reconstruction of `formulae_reference.md` §A.8 is called only from `validation_script.py` (verified by code inspection).
-  The reported numbers agree: choosing among the four φ_c branches with the truth would bring even an uninformative predictor down to ang_MAE = π/8 ≈ 0.39 rad, against the observed 1.572 rad (Table 6.1).
-  The real limitation runs the other way.
-  `poc_b` is supervised only on 2φ_c ± 2ψ, which is unchanged by the joint shifts (φ_c + π, ψ) and (φ_c + π/2, ψ + π/2), so nothing ties its individual heads to the true branch.
-  A model that had learned both combinations exactly but picked its branch independently of the truth would still score π/2 on φ_c and π/4 on ψ, exactly the chance values (inferred from the branch structure).
-  For `poc_b`, the individual-angle rows of Tables 6.1, 6.3, 6.4 and 6.7 are therefore not evidence about the combinations.
-  That evidence is the flat combination loss (§6.1), which the gate leaves formally uninterpretable (§7), and the collapse itself: both heads are near-constant (circ_r 0.971 and 1.000), so the combinations they imply are near-constant too, as the forward-pass snapshot in §6.1 shows directly.
-  The joint ridge check (§8.5 (iv)) would test the combinations without relying on either.
-- **ι's noise-floor comparison (§6.7) mixes two non-identically-distributed loss paths.** ι is trained with Huber loss on a raw two-vector; φ_c/ψ with circular loss on a normalized vector. The two heads' finite-sample fluctuation distributions are not strictly comparable even before accounting for the fact that ι itself is partially mode-collapsed rather than cleanly random — a second, independent reason (beyond the noise-floor reframing already applied) to read §6.7 as descriptive rather than as a formal statistical calibration.
-- **The down-selection from five trunk families to two (§4.2) used positive-control R² with no numeric threshold**, and the three dropped families were never run through the ungated battery (§8.2).
-- **The perturbation-trace probe (§6.6) is open, not closed**, and no salvage attempt was made.
-- **Waveform-provenance and inclination-prior gaps carried forward unresolved** (§4.1, §8.5): the dataset was not regenerated from a version-controlled generator, and the inclination prior remains uniform in ι rather than the astrophysically correct uniform in cos ι — over-representing face-on systems and under-representing edge-on systems, which mildly favors a null result rather than protecting against one (face-on is where the degeneracy is strongest), though the null itself does not depend on this skew since §6.7's inclination-band stratification checks the edge-on band directly and still finds no recovery clearing the materiality floor there; it should have been isotropic and was not.
-- **`poc_a` and `tcn` are two runs of one configuration, and they differ on ψ (circ_r 0.966 vs. 0.629; COLLAPSE vs. ~) and in circ_r on φ_c (0.532 vs. 0.836, both XX), in opposite directions.**
-  Run-to-run variation is therefore comparable to some between-configuration differences in Table 6.1, so single-run differences between configurations should be read with that spread in mind; the null itself does not rest on any such difference.
-  The cause of the run-to-run variation is not established.
-- **Design constraints**: single seed (42) per configuration, fixed 80-epoch budget, single dataset with a single noise realization per event.
+No combination run beats the shuffled null on either trunk (Table 9, fixed noise; 18 runs, smallest p=0.129).
+Correcting the assignment did not rescue the design of `poc_b`.
 
-### 8.4 Methodological lessons
+The control was not recovered either.
+On `tcn` all three seeds collapse to a nearly constant output (circ_r=1.00).
+On `cnn_attention` one seed of three recovers the H1 phase and a second shows a significant effect below the 0.10 rad floor.
+By the registered rule, these nulls therefore do not say whether the networks can recover the combination.
 
-Three lessons run through this chapter — aggregate metrics are not evidence until their mechanism is verified, controls must be validated at the code level, and pre-registration belongs inside engineering loops — confirmed sharply enough to add a fourth.
+The noise-free runs show that both networks can represent phase: they read the H1 phase to 0.157 rad (`cnn_attention`) and 0.096 rad (`tcn`).
+The combination is harder even without noise.
+At merger, `tcn` learns it in part (1.099 rad) and `cnn_attention` does not; at the 20 Hz reference, neither does.
+These are single runs.
 
-**A passing interpretability gate is not proof that its subject matter is what the gate measures.** The λ = 0.10 std_ratio false-positive (§7.2) demonstrated this directly: a checkpoint that cleared every numeric gate threshold was, on scatter-plot inspection, a literal two-point mode collapse.
-std_ratio is a pooled-element statistic: it tracks the raw norm only for angularly spread predictions, and for a head collapsed at angle θ₀ it reads |sin(θ₀ − π/4)| instead (§2.2); the corrective, as with every lesson in this arc, is mechanism inspection — a scatter plot, not a summary statistic.
+The training curves show two different failures with noise (Fig. 8, left, for `cnn_attention`).
+`cnn_attention` memorizes: its training loss on the periodic targets ends between 0.17 and 0.62, while the validation loss stays between 0.81 and 1.02.
+`tcn` does not fit even its training set, where the loss stays near 1 throughout.
 
-### 8.5 Future work
+### 8.3 Fresh noise in every epoch
 
-Eight items remain open, scoped below.
+A network that memorizes 25,000 fixed noisy examples may fail for lack of training data and not for lack of information.
+We tested this by giving every training signal new noise in every epoch: the noise of another training event, with a random time shift and sign, drawn separately for each detector.
+Training was extended to 200 epochs, and the learning-rate patience to 15 epochs.
+The validation events were not changed.
+This step was chosen after the registered outcome was known, so it is exploratory; its rules, including scoring at the final epoch, were fixed before its first run.
 
-(i) **Inclination conditioning** — the natural next step given §3's analytic structure, scoped as a training-paradigm choice rather than a claim that ι is unlearnable; left open rather than resolved by ι's own behavior, which §6.7 shows to be partial mode collapse.
+On `cnn_attention`, the H1 phase is now recovered in all three seeds, at 0.972, 1.000 and 0.984 rad.
+This is 57–59% of the achievable improvement over guessing, and the error falls with SNR in every seed.
+Training and validation loss fall together, so the memorization is gone (Fig. 8, right).
 
-(ii) **An architecture-level attack on the std_ratio instability**, or a finer, freshly pre-registered λ mini-sweep — this chapter's own λ-sweep (§7) is exhausted on its own terms; it is not this chapter's job to relitigate a closed, pre-registered sweep, only to note the same lever remains available.
+> **Figure 8.** Circular loss of `cnn_attention` during training, three seeds per panel, for the H1-phase control (top) and the merger combination (bottom), with fixed noise (left) and fresh noise in every epoch (right). Each curve is the mean over the two periodic targets.
+> File: `fig_curves.pdf`.
 
-(iii) **A posterior-estimation reformulation.**
+> **Figure 9.** `cnn_attention` trained with fresh noise, for the control and the two combination targets. Top: estimate against truth for all 5,000 validation events, first seed; the dashed line marks perfect recovery. Bottom: distribution of the error, three seeds pooled, against the posterior estimate of §3.3 on 1,000 events. A flat distribution means that the estimate carries no information.
+> File: `fig_errors.pdf`.
 
-(iv) **A ridge-structure check**: a 2D joint scatter of the down-selected models' predicted (φ̂_c, ψ̂) pairs, to test directly whether any model learned the degenerate combination manifold itself.
-No such script or artifact exists anywhere in this repository.
-It is affirmed here as open, explicitly, rather than left to lapse silently.
+The combination is still not recovered (Fig. 9).
+At the 20 Hz reference all three seeds are at chance.
+At merger two seeds are at chance and one shows a small effect (1.523 rad, p=0.0002), below the 0.10 rad floor.
+That seed reaches its lowest validation loss at the last epoch, so longer training might take it further.
 
-(v) **A synthetic-data ablation disentangling `poc_b`'s curriculum design from the physical degeneracy**, never run. `poc_b`'s collapse (§6.1) is consistent with, but does not on its own prove, unlearnability rather than a curriculum-induced rank-deficient-gradient artifact, and only a synthetic target with a known-recoverable combination would settle it.
+On this network the null on the combination is now informative: the network reads the phase of the signal in each detector and does not turn it into 2φ_c±2ψ.
+Because the noise, the number of epochs, and the patience were changed together, the improvement in the control cannot be credited to the noise alone.
 
-(vi) **A sensitivity-floor check** — a high-SNR (25–30) validation set or a Fisher-matrix bound, to separate "degenerate" from "below this population's detection-scale sensitivity floor."
-Never run; this is the single most consequential of the open items, since it bears directly on how strongly "effectively exact" can be claimed.
+`tcn` behaves differently.
+Neither combination is recovered in any seed (smallest p=0.68), but the control is not recovered reliably either: two seeds stay at chance with a nearly constant output, and one passes the recovery rule at 1.385 rad.
+Figure 10 shows that the passing seed does not follow the diagonal.
+Its estimates form two groups, and 42.4% of the events fall in a single 5° bin.
+Replacing every estimate by the mean direction of its group changes the error only from 1.385 to 1.406 rad, while the same replacement costs `cnn_attention` at least 0.21 rad.
+This run therefore separates two halves of the circle weakly and does not measure the phase.
+Its loss leaves the chance level only after about epoch 160 of 200, so longer training might improve it.
+By the same rule as before, the `tcn` nulls do not say whether this network can recover the combination.
 
-(vii) **Dataset regeneration from a version-controlled generator script.** Partially addressed (the injection convention is now traced to actual generator source, §4.1) but the dataset file itself was not regenerated; the partial progress is stated rather than claimed as a full resolution.
+> **Figure 10.** H1-phase control of `tcn` trained with fresh noise: estimate against truth for the three seeds, with the mean angular error above each panel. The middle run passes the numeric recovery rule. The dashed line marks perfect recovery.
+> File: `fig_tcn_control.pdf`.
 
-(viii) **Confirming `cnn_attention`'s sky-position mechanism** (§6.8). The cross-detector amplitude-ratio/antenna-pattern hypothesis was never directly tested, only found consistent with the SNR-dependence observed; a targeted follow-up (e.g. an ablation removing one detector, or a synthetic single-antenna-pattern control) could confirm or refute it.
+## 9. Discussion
 
-## 9. Conclusion
+### 9.1 What the null result means
 
-We set out to determine whether the coalescence phase and polarization angle of compact-binary signals are recoverable from strain by direct neural regression, individually or in their physically motivated sum/difference combinations.
-The answer is **no**.
-Every configuration tested converged to the optimal constant or noise-like predictor at the analytic random-guessing error on both angles, while the same shared representation recovered chirp mass, merger time, signal-to-noise ratio, and — for one architecture — a genuine partial sky-localization skill, from the same features.
-The pre-registered metric-health gate never cleared on the two models it covers; the null instead rests on convergence across direct collapse inspection, a code-level gradient-health trace, a formal permutation bootstrap, and population stratification, applied across every down-selected model (the gradient trace on `poc_b` only) rather than to a certified subset — a defensible basis for the conclusion, argued explicitly in §8.1, but one that has not yet been through independent adversarial scrutiny.
-Two findings exist only because this study looked further than strictly necessary to answer its own central question: `cnn_attention`'s real, SNR-verified sky-localization skill, and inclination's departure from the "clean noise floor" role this study's own methodology initially assumed for it: its head is partially mode-collapsed, neither clean noise nor a recoverable signal.
-Neither changes the central verdict; both sharpen, honestly, what it does and does not claim.
-The degeneracy remains, on the evidence presented here, effectively exact for this population as a point-estimation problem.
+The combination is in the strain and the networks do not deliver it.
+Three steps separate the two.
 
----
+The first is reading phase through noise.
+With a fixed noisy training set the networks mostly fail at this step, and with fresh noise `cnn_attention` passes it while `tcn` does not.
+
+The second is geometry.
+The phase seen in a detector also depends on sky position, inclination, and ψ through the antenna patterns, so a network must work out this contribution to turn the detector phases into the combination.
+The best achievable error reflects this: at merger it rises from 0.603 rad for the H1 phase to 0.800 rad for the combination.
+
+The third is the 20 Hz reference.
+Moving from the phase at merger to the phase at 20 Hz requires the phase accumulated in between, which depends strongly on the masses.
+The achievable error rises only to 0.890 rad, so little information is lost, but the target becomes a rapidly varying function of the masses, which may be hard for a network to learn.
+
+On `cnn_attention` the runs locate the failure after the first step, but they do not separate the other two cleanly.
+Without noise, `tcn` learns the merger combination in part and the 20 Hz combination not at all, which points to the reference as an additional difficulty; this rests on one seed.
+
+### 9.2 What the first campaign contributes
+
+The pre-registered gate of the first campaign (§7) never cleared, so that campaign has no certified result.
+We had replaced it with four ungated checks: histogram inspection, a gradient trace, a permutation bootstrap, and stratification by SNR and inclination.
+These checks show that the predictions carry no usable signal and that the gradient path of `poc_b` is intact.
+They did not reveal that the combination was assigned the wrong way round, or that the individual-angle test could not have come out differently.
+Both were found later, by checking the physics against the waveform generator.
+We therefore do not rest the conclusion of this chapter on the first campaign.
+
+### 9.3 Sufficiency of the architecture pool
+
+The five trunk families were chosen as five distinct inductive-bias hypotheses, but only two of them (`tcn` and `cnn_attention`) carry the analysis after the down-selection of §4.2.
+Within that pool, `cnn_attention` had capacity to spare: in the first campaign its training-split circular loss fell to 0.54–0.56 by epoch 80 while validation stayed flat at ≈1.0 (train–val gap +0.44 to +0.47), against gaps of +0.003 to +0.05 for the other three models (Fig. 11).
+The fresh-noise runs show that this capacity can be turned to a phase target that generalizes once the noise can no longer be memorized.
+We did not test larger networks, longer training, or larger sets of signals.
+
+> **Figure 11.** Training and validation circular loss of the four first-campaign models.
+> File: `redo_models_train_val_loss.pdf`.
+
+### 9.4 Relation to full-posterior methods
+
+This result does not reopen a settled question.
+Neural posterior estimation — conditional variational autoencoders [@gabbard2022vitamin], direct neural posterior-density approximations [@chua2020learning; @green2020complete], and conditional normalizing flows trained by simulation-based inference [@papamakarios2021normalizing; @cranmer2020frontier; @dax2021dingo; @dax2023dingois] — does not attempt a single value for a parameter the likelihood only partially constrains; it learns an amortized approximation to the full posterior and reproduces multimodal, disconnected structure directly, exactly as a stochastic sampler does [@veitch2015lalinference; @ashton2019bilby].
+For a genuinely degenerate target such as φ_c/ψ at low inclination, a posterior-estimating network faces no obstacle in principle.
+What this chapter tests is narrower: whether a point-estimating regression head — still found in fast detection-and-characterization pipelines not designed as full posterior samplers [@george2018deep] — fails safely or silently on a target of this kind.
+It fails silently: the other heads look healthy while the periodic ones carry nothing.
+The checks around it can fail silently too: a pre-registered interpretability gate can itself fail silently, passing a checkpoint that scatter-plot inspection reveals to be collapsed.
+The contribution is a documented account of both failure modes, and of the bound and control that expose them.
+
+### 9.5 Threats to validity
+
+- The fresh-noise runs are exploratory, and they changed three settings at once.
+- The conclusion that phase reading is not the obstacle rests on one network, `cnn_attention`. The `tcn` control fails in two of three seeds, and we stopped at 200 epochs although one seed was still improving.
+- The validation split also drove the learning-rate schedule and, in the registered runs, the choice of checkpoint. There is no separate test split.
+- On `cnn_attention`, the registered checkpoint rule (lowest total validation loss) picked epochs 15–21, before the H1 phase was fully learned. At the final epoch the fixed-noise control is better (1.340–1.532 rad) but still far from the achievable error, and the combinations remain at chance.
+- The best achievable error assumes the exact waveform family, priors, and noise spectrum of the dataset. It bounds methods on this simulated population, not on detector data.
+- The noise-free runs use one seed per configuration.
+- The individual heads of `poc_b` cannot show whether it learned the combinations. It is supervised only on 2φ_c±2ψ, which does not change under the joint shifts (φ_c+π,ψ) and (φ_c+π/2,ψ+π/2), so nothing ties its individual heads to the true branch. The test on the combinations (§6.3) is the one that counts for this model.
+- The inclination head is trained with a Huber loss on a raw vector and the φ_c and ψ heads with a circular loss on a normalized one, and it is itself partly collapsed. The comparison by inclination band (§6.7) is therefore descriptive.
+- The population is uniform in ι and not in cos ι, so it over-represents face-on systems, where the individual angles are most degenerate.
+- The first campaign used one seed, 80 epochs, and one noise realization per event.
+- The down-selection from five trunk families to two used positive-control R² with no numeric threshold.
+- The perturbation-trace probe is open, not closed, and the waveform-provenance and inclination-prior gaps remain unresolved (§9.7).
+
+In the first campaign, `poc_a` and `tcn` are two runs of one configuration, and they differ on ψ (circ_r 0.966 vs. 0.629) and on φ_c (0.532 vs. 0.836), in opposite directions.
+Run-to-run variation is therefore comparable to some differences between configurations, which is why the retrain uses three seeds.
+
+### 9.6 Methodological lessons
+
+Three lessons carry over to other studies of this kind.
+
+**A null needs a bound.**
+Chance-level error means nothing until one knows what error is possible.
+Here the individual angles were impossible and the combination was not, and only a direct calculation told them apart.
+
+**A null needs a control of the same type as the target.**
+Chirp mass, merger time, and SNR were recovered throughout, and they said nothing about whether the networks could read phase.
+
+**A passing gate is not proof that its subject matter is what the gate measures.**
+The λ=0.10 false positive (§7) demonstrated this directly: a checkpoint that cleared every numeric gate threshold gave one constant answer for every event (Fig. 7), with a mean error of 1.572 rad that looks like ordinary guessing.
+The recovery rule of the retrain has the same weakness: it passed a `tcn` run whose estimates carry little more than two answers (Fig. 10).
+STD_ratio is a pooled-element statistic: it tracks the raw norm only for angularly spread predictions, and for a head collapsed at angle θ_0 it reads |sin(θ_0−π/4)| instead (§2.2); the corrective, as with every lesson in this arc, is mechanism inspection — a scatter plot, not a summary statistic.
+
+### 9.7 Future work
+
+The most direct next step is a confirmatory, pre-registered version of the fresh-noise runs, with longer training and more signals.
+A second is to give the network the geometry it lacks, by conditioning on sky position, inclination, or masses; the achievable error falls to 0.538 rad with known masses and to 0.165 rad with known masses and sky position.
+A third is to predict the phase at merger in each detector, which `cnn_attention` learned, and to compute the combination from it analytically, given estimates of the masses, sky position, and inclination.
+
+Several items from the first campaign remain open: dataset regeneration from a version-controlled generator, confirming the mechanism of `cnn_attention`'s sky-position skill, repairing the perturbation-trace probe, and recording a full software manifest for that campaign.
+
+## 10. Conclusion
+
+We set out to determine whether the coalescence phase and polarization angle of compact-binary signals can be recovered from strain by direct neural regression, individually or through their combination.
+
+The individual angles cannot be recovered by any method, because exact symmetries of the strain leave them ambiguous.
+The combination 2φ_c±2ψ is present in the strain, with a best achievable error of 0.890 rad against 1.571 rad for guessing.
+The regression networks tested here do not recover it.
+With the noise drawn afresh in every epoch, `cnn_attention` reads the phase of the signal in a detector and still does not recover the combination, so on that network the obstacle is not phase reading itself.
+`tcn` does not read the phase reliably, so its failure on the combination is not evidence either way.
+
+This is a limit of these networks, their training set, and their training budget, and not a limit of the data.
+The first campaign of this study would have supported the stronger and wrong statement that the combination cannot be recovered.
+A direct bound on the achievable error and a control on phase itself are what prevented it.
 
 ## Appendix: Claim-to-artifact map
 
-All paths relative to `experiments/phic_psi_poc-redo/`.
+This appendix follows the traceability convention of the accompanying code repository: every quantitative claim above is backed by a versioned artifact, listed here with its repository-relative path.
+All paths are relative to this study's directory in that repository.
 
 | Claim / table / figure | Artifact |
 |---|---|
-| Round-1 screen and down-selection (§4.2) | `NOTES.md`, "Round 1" and "Down-select re-validation" |
-| Table 4.1 | `runs/*/history.csv`, final epoch, via `scripts/make_tables.py` |
-| Analytic prerequisite sweep (§3, Fig. 3.1) | `sweep_1_1_ratio_vs_iota.{csv,png}`, `prereq_checks_output/prereq_checks_20260914_160834.log`, `formulae_reference.md` §A.5/A.7 |
-| Curriculum-weight edge-on dip is a unit artifact (§3) | `curriculum_dip_check.py`, `curriculum_dip_output/curriculum_dip_20261101_115902.{log,md}` |
-| Combination construction (§4.3) | `formulae_reference.md` §A.1.5/A.2; `trainer.py` |
-| Label-distribution audit (Fig. 5.1) | `diagnostic_output/true_label_distributions.png` |
-| Combo-loss trajectories (Fig. 5.2) | `diagnostic_output/combo_loss_trajectories.png` |
-| Uncertainty-weighting trajectories (Fig. 5.3) | `diagnostic_output/logvar_trajectories.png` |
-| Gradient-chain / prediction-perturbation numbers (§5.2) | `diagnostic_output/diagnostic_checks_20260916_113913.log` |
-| Positive controls (Fig. 5.4, §5.2) | `analysis_output/analysis_report_20261019_125442.md`, `scatter_{mchirp,merger_time,snr}_20261019_125442.{png,pdf}` |
-| Table 6.1 | `analysis_output/analysis_report_20261019_125442.md` |
-| Table 6.3, Bonferroni correction (§6.3) | `bootstrap_output/bootstrap_ang_mae_20260916_113955.md` |
-| Table 6.4 | `snr_output/snr_stratification_20260916_113730.md` |
-| §6.6 (perturbation trace, parked) | `perturbation_trace_output/perturbation_trace_early_20260916_114129.md`, `closing_summary.md` |
-| Table 6.7, inclination reframing (§6.7) | `inclination_output/inclination_stratification_20260916_113601.md`, `inclination_control_stratification_20260916_113639.md`; partial-collapse finding: `inclination_output/inclination_stratification_20260923_132228.md`, scatter `inclination_output/inclination_scatter_20260923_132228.{png,pdf}` |
-| Table 6.8, sky-position finding (§6.8) | `bootstrap_output/bootstrap_sky_separation_20260918_151359.md`, `snr_output/snr_stratification_sky_position_20260918_153412.md` |
-| Table 7.2, std_ratio false-positive (§7.2) | `diagnostic_output/diagnostic_logvar_gate_20260916_085902.md`; scatter PNGs at `runs/phic_psi_lam010_retune_b/20260915_181803/scatter/epoch_{0005,0080}.png` |
-| Post hoc gate readings (§7.4) | `diagnostic_gate_all_models.py`, `diagnostic_output/diagnostic_gate_all_models_20261130_104835.{log,md,png,pdf}`; scatter PNGs at `runs/phic_psi_redo_cnn_attention/20260915_054256/scatter/epoch_{0040,0080}.png` |
-| Memorization-gap table (§8.2) | `diagnostic_output/redo_models_train_val_loss.{png,pdf}`; `NOTES.md` "Second batch ported" table |
-| Inverted combination assignment; exact 4-fold invariance (§8.3) | `pycbc_combo_check.py`, `pycbc_combo_check_output/pycbc_combo_check_20261223_150143.{log,md}` |
-| `poc_b` individual-angle results blind to combinations (§8.3) | `bootstrap_ang_mae.py` lines ~210–212; `src/gwml/data/transforms.py` `inverse_head`; `trainer.py` `_build_combo_vectors`; `formulae_reference.md` §A.8 |
+| Table 2, architecture screen (§4.2) | `runs/*/history.csv`, final epoch, via `scripts/make_tables.py` |
+| Analytic sweep (§3, Fig. 1) | `combo_sweep_output/combo_sweep_20261224_211742.{md,csv,pdf}` |
+| Figs. 2, 5, 7, 8, 9, 10 | `paper_figures.py`; sources listed in `paper_figures_output/` |
+| Constant output behind the gate pass (§7) | `collapse_output/collapse_20261225_195128.md` |
+| Best achievable error (§3.3) | `ceiling_output/ceiling_20261224_214506.md` |
+| Combination construction (§4.3) | `formulae_reference.md` § A.1.5/A.2 |
+| Gradient-chain numbers (§5.1) | `diagnostic_output/diagnostic_checks_20260916_113913.log` |
+| Table 3 | `analysis_output/analysis_report_20261019_125442.md` |
+| Table 4, Bonferroni correction | `bootstrap_output/bootstrap_ang_mae_20260916_113955.md` |
+| SNR stratification (§6.4) | `snr_output/snr_stratification_20260916_113730.md` |
+| Table 5 | `snr_output/snr_stratification_20260916_113730.md`, via `scripts/make_tables.py` |
+| Table 6, band spread of the control | `inclination_output/inclination_stratification_20260916_113601.md`, `inclination_output/inclination_control_stratification_20260916_113639.md` |
+| Inclination reframing (§6.7) | `inclination_output/inclination_stratification_20260923_132228.md`; partial-collapse scatter, `inclination_output/inclination_scatter_20260923_132228.{png,pdf}` |
+| Table 7, sky-position finding (§6.8) | `bootstrap_output/bootstrap_sky_separation_20260918_151359.md`, `snr_output/snr_stratification_sky_position_20260918_153412.md` |
+| Table 8, STD_ratio false-positive | `diagnostic_output/diagnostic_logvar_gate_20260916_085902.md`; scatter PNGs |
+| Post hoc gate readings (§7.3) | `diagnostic_output/diagnostic_gate_all_models_20261130_104835.md`; `cnn_attention` scatter PNGs |
+| Memorization-gap numbers (§9.3) | `diagnostic_output/redo_models_train_val_loss.{png,pdf}` |
+| Combination test on the first campaign (§6.3) | `combo_bootstrap_output/combo_bootstrap_20261224_165242.md` |
+| Correlation with cos ι (§6.7) | `inclination_output/inclination_cos_20261224_165336.md` |
+| Table 9, registered runs (§8.2) | `preregistration_retrain.md`, `retrain_output/retrain_eval_20261225_032314.{md,csv}` |
+| Table 9, fresh noise (§8.3) | `exploratory_fresh_noise.md`, `retrain_output/retrain_eval_fresh_final_20261225_223130.{md,csv}` |
+| Two-answer check (§8.3) | `two_answer_output/two_answer_20261226_010643.md` |
+| Training curves and shares of the achievable margin | `retrain_output/retrain_eval_trajectories_20261225_032735.md`, `retrain_eval_fresh_trajectories_20261225_223606.md` |
+| Final-epoch scores of the registered runs | `retrain_output/retrain_eval_final_20261225_032752.md` |
+| Learning-rate floors and uncertainty weights (§4.5) | `audit_items_output/audit_items_20261225_182908.md` |
+| Figs. 3, 4, 6 | `diagnostic_checks.py`; `diagnostic_output/` |
+| Sweep behind the inverted assignment (§3.2) | `sweep_1_1_ratio_vs_iota.csv`, `prereq_checks_output/prereq_checks_20260914_160834.log` |
+| Fitted curriculum weight (§3.4) | `curriculum_dip_output/curriculum_dip_20261101_115902.md` |
+| Reference phase in the generator (§4.1) | `ml-gw-search/mlgwsc-1/gen.py`, `ml-gw-search/extended_mass/gen.py` |
+| Combination assignment and exact strain invariances | `pycbc_combo_check_output/pycbc_combo_check_20261223_150143.md` |
 
-Three numbers in this chapter are *derived* rather than printed in a source artifact, flagged here under this chapter's own traceability rule.
-The Bonferroni threshold 0.00417 in §6.3/§6.7 is 0.05/12, arithmetic on the twelve bootstrap tests, not a value stated in `bootstrap_ang_mae_20260916_113955.md` itself.
-The π/8 ≈ 0.39 rad in §8.3 is the mean distance from a uniformly placed prediction to the nearest of four points spaced π/2 apart, whose error is uniform on [0, π/4].
-The std_ratio ≈ 0.25 in §6.5 is r·|sin(θ₀ − π/4)| for `poc_b`'s raw ψ vectors in the Check 6 log (about (−0.37, −0.72), norm ≈ 0.8).
+One number in this chapter is derived rather than printed in its source artifact: the Bonferroni threshold 0.00417 in §6.3 is 0.05/12, arithmetic on the twelve bootstrap tests, not a value stated in `bootstrap_ang_mae_20260916_113955.md` itself.
 
-## Suggested citation keys (to resolve against thesis bibliography)
+### Data and code availability
 
-`abbott2016gw150914`, `cutler1994gw`, `sathyaprakash2009physics`, `veitch2015lalinference`, `george2018deep`, `gabbard2022vitamin`, `dax2021dingo`, `kendall2018multi`, `mardia2000circular`, `fisher1953dispersion`, `bai2018tcn`, `he2016resnet`, `fawaz2019inceptiontime`, `vaswani2017attention`, `nosek2018preregistration`.
-See `references.bib` in this directory for the resolved entries.
+All training and evaluation code, configuration files, and analysis scripts are versioned in the accompanying code repository.
+The dataset file (`combined_repackaged.hdf`) is not itself version-controlled or regenerable from a tracked generator script; this gap is stated as an open item in §9.7, not closed by this chapter.

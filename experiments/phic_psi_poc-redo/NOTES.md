@@ -1140,3 +1140,16 @@ All nine runs reached epoch 200 (**verified**, `queue.log` and `history.csv`).
 - New references: Schäfer et al. 2023, Husa et al. 2016, Khan et al. 2016 (**verified** against the DOI records), Zelenka's PhD thesis 2023 (from the README of the generator), PyCBC (Zenodo concept DOI 10.5281/zenodo.596388, all versions).
 - The PyCBC version that made the dataset is **unknown**, so no version is cited.
 - `paper_summary.md` no longer calls the gate failure a two-point collapse.
+
+## Thesis chapter brought in line with the paper (2026-12-26 06:05 +05:00)
+
+- The chapter still concluded that the combination cannot be recovered, and had nothing on the achievable error, the retrain or the fresh-noise runs, so it was rewritten and not patched.
+  It now follows the paper's text section by section, stands alone, and carries the same main claim and limits.
+- Kept from the old chapter where still correct: SNR and edge-on tables, the full gate table, label, loss and uncertainty-weight figures, the optimizer-step check, and the limits of the `poc_b` and inclination heads.
+- Dropped: the old sweep figure (it shows the inverted assignment), the wording on "convergent lines of evidence", the two-point collapse, and the future-work items since answered (ridge check by `combo_bootstrap.py`, sensitivity floor by the achievable-error calculation).
+  The synthetic-data ablation is no longer listed either, as in the paper; the noise-free runs cover part of it, not all.
+- The `.md` is now generated from the `.tex` by `scripts/chapter_tex_to_md.py`, so the two cannot drift apart.
+  The chapter's hand-typed result tables are gone; `make_tables.py` writes them, and the paper's tables are unchanged by this (**verified**, `make_tables.py --check` and `sync_paper_assets.py --check`).
+- **Verified:** chapter number trace PASS, 160 numbers, no problems; paper trace still 149, no problems; test build in a plain `report` wrapper, 29 pages, no undefined references.
+- `thesis/references.bib` is a copy of the paper's file.
+- **Open:** fit to the thesis template (small tables are stretched to the text width there); no adversarial review.

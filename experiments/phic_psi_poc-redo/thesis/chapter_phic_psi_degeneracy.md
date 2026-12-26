@@ -10,7 +10,7 @@ The networks do not reach it.
 A first campaign stayed at chance, but it was trained with the two combinations assigned the wrong way round, an error we found and report here.
 A pre-registered retrain with the correct assignment also stayed at chance, but its positive control, the phase of the signal in one detector, was recovered in only one run of six, so that null is not informative.
 When the noise was drawn afresh in every epoch, an exploratory step, a convolution-transformer network recovered this phase in all three seeds (0.97–1.00 rad, with 0.603 rad achievable), but still did not recover the combination.
-Failure to read the signal's phase therefore does not explain the null result on that network.
+This network can therefore learn to read the phase when trained on it directly, but we did not test whether the runs trained on the combination read it.
 A second network, a temporal convolutional network, did not read the phase reliably, so its null remains uninformative.
 We also show that a numeric check on output health can pass on a collapsed network, and that a null result of this kind needs both a bound on what is achievable and a control of the same type as the target.
 
@@ -40,7 +40,7 @@ The answer has three parts.
 
 - The individual angles cannot be recovered from the strain by any method, because the strain has exact symmetries that leave them ambiguous (§3.1).
 - The combination can be recovered in principle: the best achievable error is 0.890 rad, against 1.571 rad for guessing (§3.3).
-- The regression networks tested here do not recover it, although one of them reads the phase of the signal itself (§8).
+- The regression networks tested here do not recover it, although one of them learns to read the phase of the signal when trained on it directly (§8).
 
 The null result on the combination is therefore a statement about these networks and this training set, not about the data.
 
@@ -588,7 +588,8 @@ At the 20 Hz reference all three seeds are at chance.
 At merger two seeds are at chance and one shows a small effect (1.523 rad, p=0.0002), below the 0.10 rad floor.
 That seed reaches its lowest validation loss at the last epoch, so longer training might take it further.
 
-On this network the null on the combination is now informative: the network reads the phase of the signal in each detector and does not turn it into 2φ_c±2ψ.
+On this network the null on the combination is now informative: with the same trunk and the same training, the network learns the phase of the signal in each detector when that phase is the target, but it does not learn 2φ_c±2ψ when the combination is.
+The control and the combination were learned in separate runs, so this does not show that the runs trained on the combination read the phase internally.
 Because the noise, the number of epochs, and the patience were changed together, the improvement in the control cannot be credited to the noise alone.
 
 `tcn` behaves differently.
@@ -611,7 +612,7 @@ The combination is in the strain and the networks do not deliver it.
 Three steps separate the two.
 
 The first is reading phase through noise.
-With a fixed noisy training set the networks mostly fail at this step, and with fresh noise `cnn_attention` passes it while `tcn` does not.
+With a fixed noisy training set the networks mostly fail at this step, and with fresh noise `cnn_attention` passes it when trained on the phase directly, while `tcn` does not do so reliably.
 
 The second is geometry.
 The phase seen in a detector also depends on sky position, inclination, and ψ through the antenna patterns, so a network must work out this contribution to turn the detector phases into the combination.
@@ -621,7 +622,8 @@ The third is the 20 Hz reference.
 Moving from the phase at merger to the phase at 20 Hz requires the phase accumulated in between, which depends strongly on the masses.
 The achievable error rises only to 0.890 rad, so little information is lost, but the target becomes a rapidly varying function of the masses, which may be hard for a network to learn.
 
-On `cnn_attention` the runs locate the failure after the first step, but they do not separate the other two cleanly.
+On `cnn_attention` the control shows that the first step can be learned under this training.
+This makes the later steps the more likely obstacle, but we did not test whether the runs trained on the combination complete the first step, and the runs do not separate the other two cleanly.
 Without noise, `tcn` learns the merger combination in part and the 20 Hz combination not at all, which points to the reference as an additional difficulty; this rests on one seed.
 
 ### 9.2 What the first campaign contributes
@@ -656,7 +658,7 @@ The contribution is a documented account of both failure modes, and of the bound
 ### 9.5 Threats to validity
 
 - The fresh-noise runs are exploratory, and they changed three settings at once.
-- The conclusion that phase reading is not the obstacle rests on one network, `cnn_attention`. The `tcn` control fails in two of three seeds, and we stopped at 200 epochs although one seed was still improving.
+- The evidence that phase can be learned through noise rests on one network, `cnn_attention`, and on runs trained on the phase itself. We did not probe the runs trained on the combination for it. The `tcn` control fails in two of three seeds, and we stopped at 200 epochs although one seed was still improving.
 - The validation split also drove the learning-rate schedule and, in the registered runs, the choice of checkpoint. There is no separate test split.
 - On `cnn_attention`, the registered checkpoint rule (lowest total validation loss) picked epochs 15–21, before the H1 phase was fully learned. At the final epoch the fixed-noise control is better (1.340–1.532 rad) but still far from the achievable error, and the combinations remain at chance.
 - The best achievable error assumes the exact waveform family, priors, and noise spectrum of the dataset. It bounds methods on this simulated population, not on detector data.
@@ -703,7 +705,8 @@ We set out to determine whether the coalescence phase and polarization angle of 
 The individual angles cannot be recovered by any method, because exact symmetries of the strain leave them ambiguous.
 The combination 2φ_c±2ψ is present in the strain, with a best achievable error of 0.890 rad against 1.571 rad for guessing.
 The regression networks tested here do not recover it.
-With the noise drawn afresh in every epoch, `cnn_attention` reads the phase of the signal in a detector and still does not recover the combination, so on that network the obstacle is not phase reading itself.
+With the noise drawn afresh in every epoch, `cnn_attention` learns to read the phase of the signal in a detector when trained on it directly, and still does not recover the combination when trained on that.
+An inability to learn phase from noisy strain therefore does not explain the failure on that network, although we did not test whether the runs trained on the combination read the phase internally.
 `tcn` does not read the phase reliably, so its failure on the combination is not evidence either way.
 
 This is a limit of these networks, their training set, and their training budget, and not a limit of the data.

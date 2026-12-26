@@ -1169,3 +1169,14 @@ All nine runs reached epoch 200 (**verified**, `queue.log` and `history.csv`).
 - The comment on top of the generated tables no longer names this directory, and the old paper title is gone from `references.bib`.
 - **Verified:** number traces PASS (paper 149, chapter 160, no problems), table and sync checks ok, both test builds succeed, and neither PDF contains the word "redo".
 - **Open:** the directory name `phic_psi_poc-redo`, to settle with the release package.
+
+## Phase claim softened in the paper and the chapter (2026-12-26 12:52 +05:00)
+
+- The paper said that `cnn_attention` reads the signal's phase and does not turn it into the combination, and that phase reading is therefore not the obstacle.
+  The phase control and the combination were learned in separate runs, so this was too strong.
+- The text now says that the network can learn the phase when trained on it directly, and that the runs trained on the combination were not tested for it.
+  Whether they read the phase internally is **unknown**.
+- Changed: abstract, introduction, fresh-noise section, discussion, threats to validity and conclusion, with the same wording in the chapter; no number changed.
+  The main claim stands.
+- This corrects the reading in the entries of 2026-12-25 14:46 and 2026-12-26 01:08 +05:00.
+- The "What's still open?" list of `experiment_index.md` is brought up to date; settled items are under its "History".

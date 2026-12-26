@@ -102,20 +102,24 @@
 
 ## What's still open?
 
-Current list as of 2026-12-26 06:05 +05:00; the earlier text of this section is kept under "History" below.
+Current list as of 2026-12-26 12:52 +05:00; the earlier text of this section is kept under "History" below.
 
 **Waiting on a decision or an edit**
 
 - Whether to delete the two throwaway scripts once their figures are folded back.
+- Paper: code-availability wording and journal rules (author).
+- Release package: the directory name `phic_psi_poc-redo`.
+- Thesis chapter: fit to the thesis template (small tables are stretched to the text width there).
 
 **Evidence not yet gathered**
 
-- Why the networks miss information the ceiling shows is present: the 20 Hz phase reference is the working hypothesis, to be tested by the pre-registered retrain.
+- Why the networks miss information the ceiling shows is present. The retrain is done and does not settle it: the 20 Hz reference looks like an added difficulty (noise-free `tcn` learns the merger combination in part and the 20 Hz one not at all, one seed), but the merger combination is not recovered with noise either.
+- Whether the `cnn_attention` runs trained on the combination read the signal's phase internally: **unknown**; the phase control was learned in separate runs.
+- A confirmatory, pre-registered version of the fresh-noise runs, with longer training and more signals; the existing ones are exploratory, and some were still improving at epoch 200.
 - No adversarial review of the chapter or paper (`review_inheritance_map.md`).
 - The gradient trace was never run on the three baseline-mode runs.
-- One seed (42) throughout, and the three dropped trunks were never run through the ungated battery.
-- Not run: synthetic-data ablation, high-SNR or Fisher bound, dataset regeneration, joint (φ̂c, ψ̂) ridge test.
-- `poc_b` was trained with the combination assignment inverted, and the individual angles are unlearnable by construction (`pycbc_combo_check_output/`, 2026-12-23 15:10 +05:00); whether 2φc ± 2ψ is recoverable is untested beyond `poc_b`. The direct test is poc mode with the corrected assignment on a trunk that trains, e.g. `cnn_attention`; not decided.
+- The first campaign has one seed (42) and its three dropped trunks were never run through the ungated battery; the noise-free retrain runs also have one seed each.
+- Not run: synthetic-data ablation (the noise-free runs cover part of it), high-SNR runs, dataset regeneration.
 - `cnn_attention`'s sky-localization mechanism is untested.
 
 **Parked or unexplained**
@@ -126,6 +130,12 @@ Current list as of 2026-12-26 06:05 +05:00; the earlier text of this section is 
 - The head-selection decisions for the sister paper are recorded in `qvalue_carryover.md`.
 
 ## History
+
+**Settled or reworded 2026-12-26 12:52 +05:00:** the list dated 2026-12-26 06:05 +05:00 still held these items as open.
+- The test of 2φc ± 2ψ with the corrected assignment was listed as "not decided". It was run on both trunks (`preregistration_retrain.md`, `exploratory_fresh_noise.md`): not recovered with fixed or fresh noise; the null is informative on `cnn_attention` with fresh noise only.
+- The 20 Hz hypothesis was listed as "to be tested by the pre-registered retrain". The retrain is scored; what remains is in the list above.
+- "One seed (42) throughout" holds for the first campaign only; the noisy retrain runs use three seeds.
+- The Fisher bound is replaced by the achievable-error calculation (`ceiling_posterior.py`), and the joint ridge test by `combo_bootstrap.py`.
 
 **Open since 2026-12-07 (`poc_a` and `tcn` are one configuration):**
 `config_tcn.yaml` differs from `config_baseline.yaml` only in `name`/`run_dir` (**verified**: `diff`), so the two Round-1 runs are repeat runs and the four analysed runs are three configurations on two trunks.
